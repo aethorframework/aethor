@@ -1,0 +1,9 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        lock:
+          refreshed: Refreshed aethor.lock for the %{profile} profile.
+          soft:
+            refreshed: Refreshed aethor.lock for the active profile.
+            failed: 'Could not refresh aethor.lock: %{message}'

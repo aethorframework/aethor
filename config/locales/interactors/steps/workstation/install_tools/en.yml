@@ -1,0 +1,19 @@
+en:
+  interactors:
+    steps:
+      workstation:
+        install_tools:
+          empty: "All tools installed."
+          start:
+            one: "Installing %{count} missing tool..."
+            other: "Installing %{count} missing tools..."
+          spinning: "Installing %{name}..."
+          batch_spinning: "Installing %{count} tools..."
+          batch_done:
+            one: "installed %{count} tool package."
+            other: "installed %{count} tool packages."
+          statuses:
+            installed: "installed."
+            exists: "already installed."
+            not_installable: "failed; check the configured name and options."
+            skipped: "skipped; install it manually."

@@ -1,0 +1,29 @@
+/* Sections: the column of the graph, beside the sidebar. It fills the window down to the footer, so
+   that the graph frame, which takes what is left of it, is as far from the bottom as from the sides. */
+.portal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 4vw, 2.5rem);
+  min-width: 0;
+  /* backwards, not both: once it has risen the column keeps no transform, so the browser does not
+     hold it, graph and all, as one bitmap painted while it was still moving. */
+  animation: rise 520ms ease 80ms backwards;
+}
+
+.portal-section h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* The section of the graph takes the room the column has left. */
+.portal-section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}

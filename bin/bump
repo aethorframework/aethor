@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../dev/bump"
+
+args = ARGV.dup
+if args[0].nil? || args.include?("-h") || args.include?("--help")
+  warn <<~USAGE
+    Usage: bin/bump <X.Y.Z|patch|minor|major>
+
+    Updates:
+      - lib/aethor/version.rb
+      - CHANGELOG.md ([Unreleased] → dated section; empty Unreleased left for next cut)
+      - README.md install pins (~> and git tag fallback), when it has them
+      - Gemfile.lock
+
+    Commit them, then tag main with a signed annotated vX.Y.Z and push main and the tag
+    (.github/workflows/release.yml pushes the gem to RubyGems.org).
+  USAGE
+  exit args[0].nil? ? 1 : 0
+end
+
+target = args[0]
+begin
+  result = Dev::Bump.call(target, root: File.expand_path("..", __dir__))
+rescue Dev::Bump::Error => e
+  warn "error  #{e.message}"
+  exit 1
+end
+
+puts "Bumped #{result[:from]} → #{result[:to]}"
+result[:paths].each { |path| puts "  updated #{path}" }
+puts <<~NEXT
+
+  Next: commit #{result[:paths].join(' ')} (for example "Release #{result[:to]}"), then:
+    git tag -s v#{result[:to]} -m "aethor #{result[:to]}"
+    git push origin main v#{result[:to]}
+NEXT

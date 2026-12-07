@@ -1,0 +1,5 @@
+en:
+  cli:
+    concerns:
+      resolves_repairs:
+        confirm: Apply these changes?

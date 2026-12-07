@@ -1,0 +1,14 @@
+Usage:  aethor debug [APP] [COMMAND...]
+
+Open the debugging console of APP in its container (bin/rails console for
+Rails), or the command you pass. APP defaults to the service of the current
+directory, or to the only one. Needs a terminal.
+
+Examples:
+  aethor debug
+  aethor debug cart
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

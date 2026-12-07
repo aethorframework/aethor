@@ -1,0 +1,15 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        initialize_projects:
+          empty: "No local repos to initialize."
+          start:
+            one: "Initializing %{count} local repo..."
+            other: "Initializing %{count} local repos..."
+          step: "%{name}: %{step}"
+          statuses:
+            initialized: "initialized."
+            skipped: "skipped."
+            unsupported: "unsupported project type; skipping."
+            failed: "failed."

@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        rebind:
+          unbound: "(unbound)"
+          relocated: Community installation binding relocated from %{previous} to %{current}

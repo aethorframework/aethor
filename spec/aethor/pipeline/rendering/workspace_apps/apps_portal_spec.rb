@@ -1,0 +1,427 @@
+# frozen_string_literal: true
+
+require "fileutils"
+require "aethor/pipeline/rendering/workspace_apps/apps_portal"
+
+RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
+  describe "the page templates" do
+    let(:templates) { Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Templates }
+    let(:partials) { Dir.children(templates::PARTIALS_DIR).map { |file| file[/\A_(.+)\.html\.erb\z/, 1] } }
+    let(:named) { sources.scan(/render\.(?:call|collection)\("([a-z_]+)"/).flatten }
+
+    # Partials picked by name at render time: the card of a capability and the icon of a layout preset.
+    let(:rendered) do
+      workspace_apps = Aethor::Pipeline::Rendering::WorkspaceApps
+      (
+        named +
+          workspace_apps::PortalHelpers::CARD_PARTIALS.values +
+          workspace_apps::PortalHelpers::SECTIONS.map(&:partial) +
+          workspace_apps::PortalLayouts.all.map(&:icon_partial)
+      ).uniq
+    end
+
+    let(:sources) do
+      [templates::PORTAL_HTML_TEMPLATE, *Dir[File.join(templates::PARTIALS_DIR, "*")]]
+        .map { |path| File.read(path) }
+        .join
+    end
+
+    it "names every partial as _name.html.erb" do
+      expect(partials).to all(be_a(String))
+    end
+
+    it "renders only partials that exist" do
+      expect(rendered - partials).to be_empty
+    end
+
+    it "lists every style sheet of the templates, and no other" do
+      files = Dir[File.join(templates::TEMPLATES_DIR, "styles", "*.css")].map { |path| "styles/#{File.basename(path)}" }
+      expect(templates::STYLES).to match_array(files)
+    end
+
+    it "lists every script of the templates, and no other" do
+      dir = File.join(templates::TEMPLATES_DIR, "scripts")
+      files = Dir[File.join(dir, "**", "*.js")].map { |path| path.delete_prefix("#{templates::TEMPLATES_DIR}/") }
+      scripts = Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Scripts
+      expect(scripts::HEAD + scripts::GRAPH).to match_array(files)
+    end
+
+    it "loads the parts of the graph before the graph" do
+      expect(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Scripts::GRAPH.last).to eq("scripts/architecture.js")
+    end
+
+    it "keeps no partial that nothing renders" do
+      expect(partials - rendered).to be_empty
+    end
+  end
+
+  describe described_class::Page::Renderer do
+    let(:renderer) { described_class.new(close_label: "Close", open_in_new_tab_label: "Open") }
+
+    let(:apps) do
+      [
+        {
+          key: "app:a",
+          host: "a.localhost",
+          display_host: "a.localhost",
+          name: "A",
+          description: "First",
+          role: "services",
+        },
+        {
+          key: "app:b",
+          host: "b.localhost",
+          display_host: "b.localhost",
+          name: "B",
+          description: "Second",
+          role: "services",
+        },
+      ]
+    end
+
+    it "renders a partial with the locals of the page" do
+      expect(renderer.call("close_button")).to include('aria-label="Close"')
+    end
+
+    it "gives a partial the locals it is given besides" do
+      expect(renderer.call("app_card", app: apps.first)).to include('data-node="app:a"', ">First<")
+    end
+
+    it "renders a partial for each item, one after the other" do
+      expect(renderer.collection("app_card", apps, as: :app).scan("class=\"card\"").size).to eq(2)
+    end
+
+    it "keeps the order of the items" do
+      expect(renderer.collection("app_card", apps, as: :app)).to match(/app:a.*app:b/m)
+    end
+
+    it "renders nothing for no item" do
+      expect(renderer.collection("app_card", [], as: :app)).to eq("")
+    end
+
+    it "lets a template render its partials with +render+" do
+      expect(
+        renderer.render(
+          File.join(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Templates::PARTIALS_DIR, "_close_button.html.erb")
+        )
+      ).to include("flyout-close")
+    end
+  end
+
+  describe "SERVICE_KEY" do
+    it "uses the stable lowercase compose service key" do
+      expect(described_class::SERVICE_KEY).to eq(:aethor_apps)
+    end
+  end
+
+  describe ".apply" do
+    let(:output_dir) { Pathname(Dir.mktmpdir("aethor-portal-")) }
+    let(:merged) { { services: {} } }
+
+    let(:context) do
+      instance_double(
+        Aethor::Pipeline::Rendering::ComposeContext,
+        output_path: output_dir.join("platform.compose.yml"),
+        view: view,
+      )
+    end
+
+    let(:view) do
+      Aethor::Pipeline::Rendering::ComposeContext::ComposeView.new(
+        workspace_name: "acme",
+        platform_name: "local",
+        profile_name: "minimal",
+        modules: %w[traefik postgres],
+        network_domain: "acme.localhost",
+        credentials: nil,
+      )
+    end
+
+    before do
+      allow(Aethor::Workspace::Repositories::RepositoryCatalog).to receive(:entries).and_return(entries)
+    end
+
+    after do
+      FileUtils.remove_entry(output_dir) if output_dir.exist?
+    end
+
+    context "when workspace repositories are configured" do
+      let(:entries) do
+        [
+          instance_double(
+            Aethor::Config::Entries::Repository,
+            name: "cart",
+            presentation: Aethor::Config::Entries::Repository::Presentation.new(
+              display_name: "Cart API",
+              description: "Cart service of the workspace."
+            ),
+          )
+        ]
+      end
+
+      def assets
+        %w[
+          styles/tokens.css
+          styles/graph.css
+          scripts/theme.js
+          aethor-logo.svg
+          fonts/exo-2-latin-400.woff2
+          fonts/exo-2-latin-600.woff2
+        ]
+      end
+
+      def portal_file(name)
+        output_dir.join("apps-portal", name)
+      end
+
+      # The sidebar, and the rest of the page.
+      def page_parts
+        before, sidebar, after = portal_file("index.html").read.partition(%r{<aside class="sidebar".*?</aside>}m)
+        [before + after, sidebar]
+      end
+
+      before do
+        described_class.apply(merged, context)
+      end
+
+      it "registers the portal under the stable service key" do
+        expect(merged[:services].keys).to eq([:aethor_apps])
+      end
+
+      it "uses nginx for the portal service" do
+        expect(merged[:services][:aethor_apps][:image]).to eq("nginx:alpine")
+      end
+
+      it "restarts unless stopped" do
+        expect(merged[:services][:aethor_apps][:restart]).to eq("unless-stopped")
+      end
+
+      it "declares the portal route for the ingress" do
+        expect(merged[:services][:aethor_apps][Aethor::Pipeline::Networking::IngressWiring::ROUTE_KEY])
+          .to eq(host: "apps.acme.localhost", port: 80)
+      end
+
+      it "links the style sheets of the components in the order they are listed" do
+        links = portal_file("index.html").read.scan(%r{<link rel="stylesheet" href="([^"]+)">}).flatten
+        expect(links).to eq(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Templates::STYLES)
+      end
+
+      it "loads the scripts of the page in the head and those of the graph at its end, in the order listed" do
+        scripts = Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Scripts
+        head, body = portal_file("index.html").read.split("</head>")
+        expect([head, body].map { |part| part.scan(/<script src="([^"]+)">/).flatten })
+          .to eq([scripts::HEAD, scripts::GRAPH])
+      end
+
+      it "copies the brand assets next to the page" do
+        expect(assets.reject { |name| portal_file(name).file? }).to be_empty
+      end
+
+      it "links each app by its name and host" do
+        expect(portal_file("index.html").read)
+          .to include('href="https://cart.acme.localhost"', '<h3 class="card-name">Cart API</h3>')
+      end
+
+      it "opens each microservice in a new tab" do
+        expect(portal_file("index.html").read)
+          .to match(%r{<a class="card-link"\s+href="https://cart.acme.localhost"\s+target="_blank"})
+      end
+
+      it "shows the microservice name in capitals and its description" do
+        expect(portal_file("index.html").read)
+          .to include('<h3 class="card-name">Cart API</h3>', "Cart service of the workspace.")
+      end
+
+      it "has no title over the graph" do
+        expect(portal_file("index.html").read).not_to include(">Architecture</h2>")
+      end
+
+      it "lists in the sidebar the microservices, then the capabilities that run, then the available ones" do
+        sections = page_parts.last.scan(%r{group-title">\s*(\w+)\s*<span class="count">([^<]+)</span>})
+        expect(sections)
+          .to eq([["Microservices", "1 active"], ["Capabilities", "2 active"], ["Capabilities", "9 available"]])
+      end
+
+      it "links each microservice from the sidebar" do
+        expect(page_parts.last).to match(%r{<a class="chip chip-active"\s+href="https://cart.acme.localhost"})
+      end
+
+      it "puts the sidebar beside the graph, with a button that folds it" do
+        expect(portal_file("index.html").read)
+          .to match(%r{<div class="workspace" id="workspace">\s*<aside class="sidebar".*data-sidebar-toggle}m)
+      end
+
+      it "gives the graph frame zoom controls" do
+        expect(portal_file("index.html").read).to include('data-zoom="in"', 'data-zoom="out"', 'data-zoom="fit"')
+      end
+
+      it "links an active routed capability without showing its URL" do
+        expect(portal_file("index.html").read)
+          .to match(%r{<a class="cap-body"\s+href="https://traefik.acme.localhost"})
+      end
+
+      it "gives the microservice, each active capability card and the Postgres flyout a description" do
+        expect(portal_file("index.html").read.scan("class=\"cap-description\"").size).to eq(4)
+      end
+
+      it "gives the microservice and each of the 11 capabilities a led in the sidebar" do
+        expect(portal_file("index.html").read.scan('<span class="chip-led" aria-hidden="true"></span>').size)
+          .to eq(12)
+      end
+
+      it "lights the led of each chip in the colour of its role" do
+        expect(page_parts.last).to include('<li data-role="services">', '<li data-role="data">', '<li data-role="edge">')
+      end
+
+      it "keeps the name of each adapter in the sidebar, behind its logo" do
+        expect(page_parts.last).to include('<span class="chip-adapter-name">PostgreSQL</span>')
+      end
+
+      it "gives the microservice and each of the 11 capabilities a one-line description in the sidebar" do
+        expect(portal_file("index.html").read.scan("class=\"chip-desc\"").size).to eq(12)
+      end
+
+      it "shows the whole description of a capability as a tooltip" do
+        expect(portal_file("index.html").read)
+          .to include('title="Routes HTTPS traffic from each hostname to its service."')
+      end
+
+      it "shows each Postgres connection setting as its own copyable field" do
+        expect(portal_file("index.html").read)
+          .to include('data-copy="postgres.acme.localhost"', 'data-copy="5433"', 'data-copy="postgres"')
+      end
+
+      it "puts only the active capabilities in the graph" do
+        graph, sidebar = page_parts
+        expect([graph.include?("Traefik"), graph.include?("Grafana"), sidebar.include?("Grafana")])
+          .to eq([true, false, true])
+      end
+
+      it "lists every microservice and capability in the sidebar, the active ones apart from the available ones" do
+        sidebar = page_parts.last
+        expect([sidebar.scan('class="chip chip-active"').size, sidebar.scan('class="chip chip-inactive"').size])
+          .to eq([3, 9])
+      end
+
+      it "opens the Postgres connection details in a side flyout from its card" do
+        expect(portal_file("index.html").read)
+          .to include('data-flyout="flyout-postgres"', 'id="flyout-postgres"', 'role="dialog"')
+      end
+
+      it "describes every capability card with its adapter's summary" do
+        expect(portal_file("index.html").read).to include("Routes HTTPS traffic from each hostname to its service.")
+      end
+
+      it "marks every card of the graph with the id its links use" do
+        expect(portal_file("index.html").read)
+          .to include('data-node="app:cart"', 'data-node="traefik"', 'data-node="postgres"')
+      end
+
+      it "draws the architecture graph from its data" do
+        expect(portal_file("index.html").read)
+          .to include('id="architecture-graph"', '"id":"app:cart"', 'src="scripts/architecture.js"')
+      end
+
+      it "gives the graph laid out with every preset, in order, each with a place for every card" do
+        data = JSON.parse(portal_file("index.html").read[%r{id="architecture-data">(.*?)</script>}m, 1])
+        ids = data.fetch("nodes").map { |node| node.fetch("id") }.sort
+        expect(data.fetch("layouts").map { |layout| [layout.fetch("name"), layout.fetch("nodes").keys.sort] })
+          .to eq([["layered", ids], ["lanes", ids], ["orthogonal", ids]])
+      end
+
+      it "lists the layout presets in one menu of the toolbar, the first one chosen" do
+        menu = portal_file("index.html").read[%r{<div class="layout-menu">.*?</div>\s*</div>}m]
+        expect(menu.scan(/data-layout="(\w+)"\s+aria-checked="(\w+)"/))
+          .to eq([%w[layered true], %w[lanes false], %w[orthogonal false]])
+      end
+
+      it "opens the layout menu from a single button" do
+        expect(portal_file("index.html").read)
+          .to match(/data-layout-menu\s+aria-haspopup="menu"\s+aria-expanded="false"/)
+      end
+
+      it "colours each card of the graph by its role" do
+        roles = %w[app:cart services postgres data traefik edge].each_slice(2).map do |node, role|
+          %(data-node="#{node}" data-role="#{role}")
+        end
+        expect(portal_file("index.html").read).to include(*roles)
+      end
+
+      it "gives the graph a legend of the roles it shows, the kinds of link and the symbols" do
+        legend = portal_file("index.html").read[%r{<aside class="legend".*?</aside>}m]
+        expect(legend.scan(/data-role="(\w+)"/).flatten + legend.scan(/legend-line-(\w+)/).flatten)
+          .to eq(%w[edge services data traffic uses requires])
+      end
+
+      it "lets the reader hide the legend" do
+        expect(portal_file("index.html").read).to match(/data-zoom="legend"\s+aria-pressed="true"/)
+      end
+
+      it "switches the theme from the head of the sidebar" do
+        expect(page_parts.last).to match(/class="theme-toggle"\s+type="button"\s+role="switch"\s+data-theme-toggle/)
+      end
+
+      it "links the crystal of the header to the Aethor Framework site, in a new tab" do
+        expect(portal_file("index.html").read)
+          .to match(%r{<a class="crystal"\s+href="https://aethorframework.org/"\s+target="_blank"})
+      end
+
+      it "signs the footer with a copyright whose year the page writes" do
+        expect(portal_file("index.html").read).to match(
+          %r{<footer class="portal-footer">\s*<small>\s*&copy; <span data-year></span> Aethor Framework\s*</small>}
+        )
+      end
+
+      it "lets the reader hide the blueprint behind the graph" do
+        expect(portal_file("index.html").read).to match(/data-zoom="blueprint"\s+aria-pressed="true"/)
+      end
+
+      it "draws a ruler on each side of the blueprint" do
+        expect(portal_file("index.html").read.scan(/class="ruler ruler-(\w+)"/).flatten)
+          .to eq(%w[top right bottom left])
+      end
+
+      it "tells each entry of the legend what it lights in the graph" do
+        legend = portal_file("index.html").read[%r{<aside class="legend".*?</aside>}m]
+        roles = %w[edge services data].map { |role| "[data-role=#{role}]" }
+        expect(legend.scan(/data-legend-(?:cards|links)="([^"]+)"/).flatten)
+          .to eq([*roles, "traffic", "uses", "requires", ":has(a[target=_blank])", ":has([data-flyout])"])
+      end
+
+      it "names the lane of each capability by what it provides" do
+        data = JSON.parse(portal_file("index.html").read[%r{id="architecture-data">(.*?)</script>}m, 1])
+        lanes = data.fetch("layouts").find { |layout| layout.fetch("name") == "lanes" }
+        expect(lanes.fetch("bands").map { |band| band.fetch("label") }).to eq(%w[Edge Services Data])
+      end
+
+      it "copies the scripts next to the page" do
+        scripts = Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Scripts
+        expect((scripts::HEAD + scripts::GRAPH).reject { |name| portal_file(name).file? })
+          .to be_empty
+      end
+
+      it "grays out a capability that is not active" do
+        expect(portal_file("index.html").read).to include('class="chip chip-inactive" aria-disabled="true"')
+      end
+
+      it "lets a host wrap only before a dot" do
+        expect(portal_file("index.html").read).to include("cart<wbr>.acme<wbr>.localhost")
+      end
+
+      it "loads no font or stylesheet from the network" do
+        # Links the reader follows (the apps, the ingress, the Aethor site) are not loaded with the page.
+        expect(portal_file("index.html").read)
+          .not_to match(%r{(href|src)="https?://(?!cart\.|traefik\.|aethorframework\.org/")})
+      end
+    end
+
+    context "when no repositories are configured" do
+      let(:entries) { [] }
+
+      it "does not register an AppsPortal compose service" do
+        described_class.apply(merged, context)
+        expect(merged[:services]).to be_empty
+      end
+    end
+  end
+end

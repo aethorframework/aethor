@@ -1,0 +1,11 @@
+en:
+  pipeline:
+    lock:
+      semantics:
+        runtime_implementation_unknown: runtime.implementation is not a known runtime
+        package_manager_unknown: host.package_manager is not a known package manager
+        runtime_manager_unknown: host.runtime_manager is not a known workspace runtime manager
+        module_count_mismatch: compatibility.module_count does not match modules size
+        must_be_mapping: "%{prefix} must be a mapping"
+        unknown_module: "%{prefix} is not a known module"
+        version_must_be_string: "%{prefix}.version must be a string"

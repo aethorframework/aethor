@@ -1,0 +1,10 @@
+en:
+  interactors:
+    commands:
+      local:
+        logs:
+          required: "%{name} is required to stream stack logs."
+          missing: "Nothing is running yet, so there are no logs: aethor up starts the workspace."
+          failed: "Unable to read stack logs."
+          fail_error: "unable to stream local stack logs"
+          header: "%{name} stack logs"

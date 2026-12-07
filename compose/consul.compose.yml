@@ -1,0 +1,20 @@
+services:
+  consul:
+    image: hashicorp/consul:1.22
+    restart: unless-stopped
+    command: agent -server -bootstrap-expect=1 -client=0.0.0.0 -data-dir=/consul/data
+    ports:
+      - "127.0.0.1:8500:8500"
+    volumes:
+      - consul:/consul/data
+    networks:
+      - platform
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  consul:

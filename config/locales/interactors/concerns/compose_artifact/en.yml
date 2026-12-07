@@ -1,0 +1,9 @@
+en:
+  interactors:
+    concerns:
+      compose_artifact:
+        doctor_hint: Run aethor doctor to diagnose the environment.
+        required: "%{name} is required to %{action} the local stack."
+        unavailable: "%{name} is not available"
+        failure_error: unable to %{action} %{target}
+        local_stack: local stack

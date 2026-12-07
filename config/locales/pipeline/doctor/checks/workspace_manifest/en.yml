@@ -1,0 +1,30 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        workspace_manifest:
+          ok:
+            one: "The aethor.yml file of the present Rails workspace app is valid and up to date"
+            other: "All %{count} aethor.yml files of the present Rails workspace apps are valid and up to date"
+          ok_none: No present Rails workspace app has an aethor.yml
+          incomplete:
+            one: "aethor.yml has problems in %{count} workspace app"
+            other: "aethor.yml has problems in %{count} workspace apps"
+          problem:
+            invalid: "%{alias}: aethor.yml is not valid: %{detail}"
+            unknown_key: "%{alias}: aethor.yml has a key this version does not know (ignored): %{detail}"
+            duplicate_version: "%{alias}: spec.api lists API version %{detail} more than once"
+            openapi_not_listed: "%{alias}: spec.api.openapi (%{detail}) is not one of spec.api.versions"
+            versions_drift: "%{alias}: spec.api does not match the OpenAPI documents of swagger/ (%{detail})"
+            unknown_requirement: "%{alias}: spec.requires names %{detail}, which is not a module of the workspace"
+            name_mismatch: "%{alias}: aethor.yml says metadata.name: %{detail}, but workspace.yml calls the service %{alias}"
+          fixes:
+            api:
+              action: aethorify init, in %{alias}
+              purpose: brings spec.api of aethor.yml up to date
+            name:
+              action: 'In %{alias}/aethor.yml, set metadata.name: %{alias}'
+              purpose: ''
+            edit:
+              action: Fix %{alias}/aethor.yml
+              purpose: ''

@@ -1,0 +1,8 @@
+en:
+  adapters:
+    runtime:
+      docker:
+        docker_engine:
+          prompt:
+            macos: Start Docker Desktop now? (opens the Docker app and waits until the engine is ready)
+            linux: Start the Docker engine now? (may ask for your sudo password via systemctl)

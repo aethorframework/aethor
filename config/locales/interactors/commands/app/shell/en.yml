@@ -1,0 +1,9 @@
+en:
+  interactors:
+    commands:
+      app:
+        shell:
+          required: "%{name} is required to open an application shell."
+          missing: "Nothing is running yet, so there is no container to open a shell in: aethor up starts the workspace."
+          failed: Unable to open a shell in %{service}.
+          fail_error: unable to open a shell in %{service}

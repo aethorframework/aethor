@@ -1,0 +1,12 @@
+          ok  Workspace     /work/acme, profile default
+          ok  This machine  1 host tool installed, aethor.lock up to date
+     warning  Services      cart, pay
+              - pay is missing a Dockerfile
+          ok  Containers    started
+          ok  Projects      initialized
+
+Apps portal  https://apps.acme.localhost
+
+Next steps:
+  1. aethor status      shows what is running
+  2. aethor shell cart  opens a shell in a service

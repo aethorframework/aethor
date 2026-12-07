@@ -1,0 +1,20 @@
+en:
+  interactors:
+    steps:
+      stack:
+        soft_purge:
+          skip: "Runtime unavailable; skipping stack purge."
+          spinner: "Purging local stack..."
+          spinner_local: "Purging %{path} compose..."
+          spinner_build_cache: "Pruning build cache..."
+          spinner_build_history: "Removing Aethor build history..."
+          purged: "purged."
+          skipped_artifact: "nothing to purge."
+          failed: "unable to purge; continuing."
+          unavailable: "runtime became unavailable; continuing."
+          unexpected: "unexpected result; continuing."
+          build_cache_pruned: "pruned."
+          build_cache_failed: "unable to prune; continuing."
+          build_history_pruned: "removed."
+          build_history_skipped: "none found; skipping."
+          build_history_failed: "unable to remove; continuing."

@@ -1,0 +1,16 @@
+Usage:  aethor sync
+
+Pull every clone and initialize its project again. Services not cloned yet are
+left to aethor init.
+
+Examples:
+  aethor sync
+  aethor sync --fresh
+  aethor sync --fresh --yes
+
+Options:
+      --fresh           Delete the clones and clone them again (asks first)
+      --yes             Clone again without asking
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

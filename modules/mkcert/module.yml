@@ -1,0 +1,18 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: mkcert
+  version: "1.0.0"
+  description: Locally trusted certificates for every HTTPS hostname.
+
+capabilities:
+  provides:
+    - tls
+
+dependencies:
+  modules: []
+
+health:
+  type: http
+  test: /

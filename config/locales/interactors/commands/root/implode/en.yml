@@ -1,0 +1,12 @@
+en:
+  interactors:
+    commands:
+      root:
+        implode:
+          starting: Imploding Aethor...
+          stack_purge: 'Platform stack purge (compose down --rmi all --volumes): yes'
+          build_cache: 'Global BuildKit prune: yes (informational)'
+          artifacts: 'Per-user state and data directories: yes'
+          finished: Aethor implode finished.
+          uninstall_command: 'To remove the program, run: %{command}'
+          uninstall_other: To remove the program, remove the checkout or the Gemfile entry.

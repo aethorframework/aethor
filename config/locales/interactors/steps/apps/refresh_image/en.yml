@@ -1,0 +1,13 @@
+en:
+  interactors:
+    steps:
+      apps:
+        refresh_image:
+          would_refresh: "Would rebuild the %{service} image (Gemfile changed)."
+          unavailable: "Container runtime is unavailable; skipped rebuilding %{service}. Start the engine, then run aethor up."
+          not_running: "Platform stack is not running; skipped rebuilding %{service}. Run aethor up to rebuild the image from the updated Gemfile."
+          missing_service: "Compose has no service %{service}; skipped image rebuild. Run aethor up after the app is on the stack."
+          rebuilding: "Rebuilding %{service} image..."
+          rebuilt: "Rebuilt %{service} so container gems match the Gemfile."
+          failed: "Unable to rebuild %{service}."
+          failed_error: "unable to rebuild %{service}"

@@ -1,0 +1,8 @@
+en:
+  interactors:
+    steps:
+      profile:
+        switch:
+          missing: Profile name is required.
+          switched: Switched to %{name}
+          no_provision: Switching does not provision the workspace (use aethor init).

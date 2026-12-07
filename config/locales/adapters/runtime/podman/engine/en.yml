@@ -1,0 +1,10 @@
+en:
+  adapters:
+    runtime:
+      podman:
+        engine:
+          daemon_unavailable: podman CLI is present but the engine is not reachable
+          daemon_resolution:
+            - "Start a Podman engine (`podman machine start` or your platform equivalent)"
+            - "Verify with: `$ podman info`"
+            - "Rerun: `$ aethor doctor`"

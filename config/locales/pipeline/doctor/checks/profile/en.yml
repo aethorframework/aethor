@@ -1,0 +1,8 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        profile:
+          ok: Local profile %{name} is valid
+          note: profile %{name}
+          resolution: Fix .aethor/local.yml profiles or .aethor/state/profile

@@ -1,0 +1,27 @@
+en:
+  adapters:
+    runtime:
+      docker:
+        compose:
+          unavailable: docker CLI is present but the compose plugin is unavailable
+          plugin_resolution:
+            macos:
+              - "Remove broken plugin symlinks: `$ find ~/.docker/cli-plugins -type l ! -exec test -e {} \\; -delete`"
+              - "In ~/.docker/config.json set \"cliPluginsExtraDirs\" to [\"$(brew --prefix)/lib/docker/cli-plugins\"] (expand brew --prefix first)"
+              - "Verify with: `$ docker compose version`"
+              - "Rerun: `$ aethor doctor`"
+            linux:
+              - "Remove broken plugin symlinks: `$ find ~/.docker/cli-plugins -type l ! -exec test -e {} \\; -delete`"
+              - "Ensure the distro compose plugin is on the Docker CLI plugin path (often `/usr/lib/docker/cli-plugins`)"
+              - "Verify with: `$ docker compose version`"
+              - "Rerun: `$ aethor doctor`"
+          install_resolution:
+            macos:
+              - "Install Compose: `$ brew install docker-compose`"
+              - "In ~/.docker/config.json set \"cliPluginsExtraDirs\" to [\"$(brew --prefix)/lib/docker/cli-plugins\"] (expand brew --prefix first)"
+              - "Verify with: `$ docker compose version`"
+              - "Rerun: `$ aethor doctor`"
+            linux:
+              - "Install the Compose plugin via `$ aethor doctor --fix` (or your package manager's `docker-compose-plugin` package)"
+              - "Verify with: `$ docker compose version`"
+              - "Rerun: `$ aethor doctor`"

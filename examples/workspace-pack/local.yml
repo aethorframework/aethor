@@ -1,0 +1,55 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Configuration
+
+metadata:
+  name: local
+
+runtime:
+  implementation: docker
+
+# What this machine needs. The tools of the runtime (Docker or Podman), of the TLS module (mkcert)
+# and of the runtime manager are known to aethor; list under tools only the extra ones, per OS
+# (all, macos, linux), for example:
+#   tools:
+#     all:
+#       - name: jq
+host:
+  runtime_manager: mise
+
+network:
+  domain: sample.localhost
+  ingress: traefik
+  dns: docker
+
+policy:
+  lifecycle: persistent
+  destroy: expected
+
+profiles:
+  default:
+    database:
+      module: postgres
+      version: "18.6"
+      memory: 512Mi
+    cache:
+      module: redis
+      version: "8.8"
+    ingress:
+      module: traefik
+      version: "3.7"
+    tls:
+      module: mkcert
+    observability:
+      metrics:
+        module: prometheus
+        version: "3.16.0"
+
+  minimal:
+    database:
+      module: postgres
+      version: "18.6"
+    ingress:
+      module: traefik
+      version: "3.7"
+    tls:
+      module: mkcert

@@ -1,0 +1,9 @@
+en:
+  interactors:
+    commands:
+      app:
+        debug:
+          required: "%{name} is required to open an application debug session."
+          missing: "Nothing is running yet, so there is nothing to debug: aethor up starts the workspace."
+          failed: Unable to open a debug session in %{service}.
+          fail_error: unable to open a debug session in %{service}

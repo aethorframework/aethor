@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: aethor
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres:/var/lib/postgresql
+
+    networks:
+      - platform
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aethor"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  postgres:

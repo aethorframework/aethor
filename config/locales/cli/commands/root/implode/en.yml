@@ -1,0 +1,14 @@
+en:
+  cli:
+    commands:
+      root:
+        implode:
+          desc: Remove the per-user files of aethor
+          long_desc: |-
+            Purge the platform stack with its images and volumes, and delete the per-user state and
+            data of aethor. Packs, clones and host tools stay. It ends with the command that
+            uninstalls aethor.
+          examples:
+            - aethor implode
+          options:
+            force: Kept for compatibility; implode asks nothing

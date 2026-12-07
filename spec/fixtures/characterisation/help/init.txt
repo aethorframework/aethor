@@ -1,0 +1,20 @@
+Usage:  aethor init [REMOTE...]
+
+Create or update the workspace from .aethor/: add each REMOTE as a service (or
+ask for the first one), install the host tools, clone the services and start
+the stack. Safe to run again.
+
+Examples:
+  aethor init git@github.com:acme/cart.git
+  aethor init git@github.com:acme/cart.git git@github.com:acme/orders.git --yes
+  aethor init --profile minimal
+  aethor init --eject
+
+Options:
+      --profile NAME    Use this local profile instead of asking
+      --yes             Accept every prompt
+      --rebind          Bind the installation to this product root
+      --eject           Write the default local.yml when the pack has none, then stop
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

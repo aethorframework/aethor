@@ -1,0 +1,6 @@
+# The host tools the Podman runtime needs, in the shape of host: in .aethor/local.yml (see
+# Aethor::Host::AdapterTools).
+tools:
+  all:
+    - name: podman
+    - name: podman-compose

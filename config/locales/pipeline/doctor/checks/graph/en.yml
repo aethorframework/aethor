@@ -1,0 +1,7 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        graph:
+          ok: Platform graph is valid
+          resolution: Repair graph invariants in pack configuration

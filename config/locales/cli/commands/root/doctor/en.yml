@@ -1,0 +1,17 @@
+en:
+  cli:
+    commands:
+      root:
+        doctor:
+          desc: Check the workspace, this machine, the containers and the services
+          long_desc: |-
+            Check the workspace, this machine, the containers and the services, and list the next
+            steps. With --fix, also repair what aethor can on this machine, after asking once.
+          examples:
+            - aethor doctor
+            - aethor doctor -v
+            - aethor doctor --fix
+            - aethor doctor --fix --yes
+          options:
+            fix: Repair what aethor can on this machine (asks once)
+            "yes": Repair without asking

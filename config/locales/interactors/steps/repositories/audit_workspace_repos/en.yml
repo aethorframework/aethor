@@ -1,0 +1,8 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        audit_workspace_repos:
+          ready: "%{alias} meets the Aethor container contract"
+          incomplete: "%{alias} is missing %{missing}"
+          advisory: "%{alias}: %{advisories}"

@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      init:
+        workspace:
+          label: Workspace
+          summary: "%{root}, profile %{profile}"

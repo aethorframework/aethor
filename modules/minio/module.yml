@@ -1,0 +1,21 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: minio
+  version: "1.0.0"
+  description: S3-compatible object storage for files and uploads.
+
+capabilities:
+  provides:
+    - storage
+
+dependencies:
+  modules: []
+
+assets:
+  compose: compose/minio.compose.yml
+
+health:
+  type: http
+  test: /minio/health/live

@@ -1,0 +1,12 @@
+---
+# Paths only: no detector is disabled. Fix the code instead of silencing a smell.
+exclude_paths:
+  - vendor/
+  - tmp/
+  - coverage/
+  - pkg/
+  - plans/
+  - graphify-out/
+  - archify-out/
+  - .yardoc/
+  - .idea/

@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+require_relative "../../base"
+require_relative "../../steps/stack/concerns/lifecycle"
+require_relative "../../steps/stack/concerns/staged_stack_restart"
+require_relative "../../concerns/apps_portal_link"
+require_relative "../../../pipeline/runtime/platform_stack"
+
+module Aethor
+  module Interactors
+    module Commands
+      module Local
+        # Restarts the local compose stack or a single service.
+        #
+        # Soft restart (+compose restart+, no recreate) after a compose refresh so
+        # static Apps Portal assets pick up template / catalog changes.
+        class Restart < ::Aethor::Interactors::Base
+          include Interactors::Steps::Stack::Concerns::Lifecycle
+          include Interactors::Steps::Stack::Concerns::StagedStackRestart
+          include Interactors::Concerns::AppsPortalLink
+
+          ACTION = :restart
+          SCOPE = "interactors.commands.local.restart"
+
+          def call
+            return fail_unavailable unless Pipeline::Runtime::PlatformStack.available?
+
+            spin(refreshing_message) { |spinner| restart_stack(spinner) }
+            announce_apps_portal
+          end
+
+          private
+
+          def restart_stack(spinner)
+            result = run_staged_restart(spinner)
+            finish(spinner, result)
+            fail_reported(failure_error) if result == :failed
+          end
+        end
+      end
+    end
+  end
+end

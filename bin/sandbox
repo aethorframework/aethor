@@ -1,0 +1,60 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "shellwords"
+require_relative "../script/sandbox"
+
+sandbox = AethorSandbox.new(root: File.expand_path("..", __dir__))
+
+usage = <<~USAGE
+  Usage: bin/sandbox build [--reset]  build the gem from this checkout and install it in the
+                                      sandbox (--reset removes the installed gems first); gems the
+                                      Gemfile takes with `path:` (../cli-kit) are built and installed first
+         bin/sandbox shell            open a shell in the sandbox workspace, with the sandbox
+                                      `aethor` first in PATH; `exit` returns here
+         bin/sandbox pwd              print the sandbox workspace directory
+         bin/sandbox env              print the exports that put the sandbox install first:
+                                      eval "$(bin/sandbox env)"
+         bin/sandbox reset            `aethor implode --force` in the workspace, then remove the
+                                      workspace and the sandbox state (the installed gems stay)
+         bin/sandbox clean            reset, then remove the whole sandbox
+
+  The sandbox is #{AethorSandbox.default_home} (set AETHOR_SANDBOX to move it).
+  Its XDG state, data and cache directories are its own; Docker, mise's runtimes and
+  mkcert's CA are shared with this machine.
+
+  Example:
+    bin/sandbox build
+    bin/sandbox shell     # then: aethor init, ...
+
+  Only files listed in MANIFEST ship: run script/generate_manifest after adding one.
+USAGE
+
+begin
+  case ARGV
+  in ["build"]
+    sandbox.build
+  in ["build", "--reset"]
+    sandbox.rebuild
+  in ["shell"]
+    directory, env = sandbox.shell
+    warn "sandbox  #{directory} (exit to leave)"
+    exec(env, ENV.fetch("SHELL", "/bin/sh"), chdir: directory)
+  in ["pwd"]
+    puts sandbox.workspace
+  in ["env"]
+    sandbox.env.each { |name, value| puts "export #{name}=#{Shellwords.escape(value)}" }
+  in ["reset"]
+    sandbox.reset
+  in ["clean"]
+    sandbox.clean
+  in ["-h" | "--help"]
+    puts usage
+  else
+    warn usage
+    exit 1
+  end
+rescue AethorSandbox::Error => e
+  warn "error  #{e.message}"
+  exit 1
+end

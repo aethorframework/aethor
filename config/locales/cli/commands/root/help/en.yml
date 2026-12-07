@@ -1,0 +1,18 @@
+en:
+  cli:
+    commands:
+      root:
+        help:
+          desc: Describe available commands or one specific command
+          long_desc: |-
+            List the commands, or describe COMMAND and its options.
+          examples:
+            - aethor help
+            - aethor help init
+          catalog:
+            usage: 'Usage: aethor COMMAND [OPTIONS]'
+            no_description: No description
+            cli_options: Options
+            options_heading: 'Options:'
+          errors:
+            command_not_found: Could not find command "%{path}".

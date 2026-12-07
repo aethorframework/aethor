@@ -1,0 +1,10 @@
+en:
+  interactors:
+    steps:
+      init:
+        services:
+          label: Services
+          none: none declared in .aethor/workspace.yml
+          none_cloned: "none cloned yet (%{missing})"
+          partly_cloned: "%{present}; not cloned yet: %{missing}"
+          skipped: "%{names} skipped"

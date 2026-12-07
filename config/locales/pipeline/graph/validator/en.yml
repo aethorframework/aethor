@@ -1,0 +1,8 @@
+en:
+  pipeline:
+    graph:
+      validator:
+        missing_edge_node: "edge references missing node %{node_id}"
+        capability_no_provider: "capability %{capability_id} has no providing module"
+        missing_service_node: "module %{module_name} is missing service node %{service_id}"
+        module_dependency_cycle: module dependency graph contains a cycle

@@ -1,0 +1,26 @@
+
+Workspace
+          ok  Switched to profile default
+
+This machine
+      system  Installing 1 missing tool...
+          ok  Installing mkcert... installed.
+          ok  Refreshed aethor.lock
+
+Services
+       setup  Cloning 2 missing repos...
+          ok  Cloning acme/cart... cloned into cart/
+          ok  Cloning acme/pay... cloned into pay/
+
+Containers
+          ok  Starting the platform stack... started.
+
+Projects
+          ok  Initializing cart... initialized.
+          ok  Linked .agents/skills in cart
+
+Apps portal  https://apps.acme.localhost
+
+Next steps:
+  1. aethor status      shows what is running
+  2. aethor shell cart  opens a shell in a service

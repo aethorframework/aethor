@@ -1,0 +1,17 @@
+en:
+  interactors:
+    steps:
+      apps:
+        skills:
+          cloning: Downloading skills from %{url}...
+          updating: Updating skills from %{url}...
+          offline_fallback: Could not update skills; using the existing copy in %{path}.
+          missing_source: No skills copy is available and the download failed.
+          missing_source_resolution: 'Check your connection (source: %{url}) and run aethor sync again.'
+          missing_source_error: skills are not available
+          changed: Linked %{path} in %{app}
+          skipped: "%{path} already linked in %{app}"
+          unsafe: Refusing to replace the nonempty directory %{path} in %{app}
+          unsafe_error: nonempty directory blocks %{path}
+          failed: Unable to link %{path} in %{app} (%{reason})
+          failed_error: unable to link %{path}

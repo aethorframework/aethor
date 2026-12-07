@@ -1,0 +1,14 @@
+en:
+  pipeline:
+    lock:
+      comparator:
+        metadata_drifted: "metadata.%{field} drifted from %{from} to %{to}"
+        host_field_drifted: "host.%{field} drifted from %{from} to %{to}"
+        host_tool_not_in_lock: "host tool %{name} is not present in aethor.lock"
+        host_tool_removed: "host tool %{name} was removed from the resolved platform"
+        host_tool_version_drifted: "host tool %{name} version drifted from %{from} to %{to}"
+        runtime_implementation_drifted: "runtime.implementation drifted from %{from} to %{to}"
+        module_not_in_lock: "module %{name} is not present in aethor.lock"
+        module_removed: "module %{name} was removed from the resolved platform"
+        module_image_drifted: "module %{name} image drifted from %{from} to %{to}"
+        module_field_drifted: "module %{name} %{field} drifted from %{from} to %{to}"

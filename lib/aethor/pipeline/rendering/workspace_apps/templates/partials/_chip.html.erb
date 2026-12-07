@@ -1,0 +1,13 @@
+<% chip = cap.chip -%>
+<li data-role="<%= cap.fetch(:role) %>">
+  <%= chip.opening %>
+    <span class="chip-top">
+      <span class="chip-led" aria-hidden="true"></span>
+      <span class="chip-name"><%= cap.fetch(:capability) %></span>
+      <span class="chip-adapter"><%= cap.fetch(:logo) %>
+        <span class="chip-adapter-name"><%= cap.fetch(:adapter) %></span>
+      </span>
+    </span>
+    <span class="chip-desc"><%= cap.fetch(:description) %></span>
+  <%= chip.closing %>
+</li>

@@ -1,0 +1,101 @@
+name: Community CI
+
+# Autonomous product validation with no Bundler overlay. Proves the gem builds,
+# tests, and passes installed-gem acceptance from this repository alone.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  community-spec:
+    name: Community RSpec
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Cache runtime dependency .gem files
+        run: bundle cache
+
+      # The dead code tools run debride in its own bundle (it pins prism 1.x, the main bundle uses
+      # prism 2), and spec/dev/dead_code runs it.
+      - name: Install the dead code tools
+        env:
+          BUNDLE_GEMFILE: dev/dead_code/Gemfile
+        run: bundle install
+
+      - name: Run Community suite
+        # The end-to-end acceptance spec is the job below; running it here would build the gem twice.
+        env:
+          AETHOR_ACCEPTANCE_GEM_CACHE: ${{ github.workspace }}/vendor/cache
+          SPEC_OPTS: --tag ~acceptance
+        run: bundle exec rake spec
+
+  installed-gem-acceptance:
+    name: Installed-gem acceptance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Cache runtime dependency .gem files
+        run: bundle cache
+
+      - name: Run installed-gem acceptance
+        env:
+          AETHOR_ACCEPTANCE_GEM_CACHE: ${{ github.workspace }}/vendor/cache
+        run: script/installed_gem_acceptance
+
+  quality:
+    name: RuboCop and Reek
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: RuboCop
+        run: bundle exec rubocop
+
+      - name: Reek
+        run: bundle exec reek .
+
+  dependency-audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: bundler-audit
+        run: bundle exec bundler-audit check --update

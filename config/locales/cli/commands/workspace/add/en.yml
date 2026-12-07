@@ -1,0 +1,28 @@
+en:
+  cli:
+    commands:
+      workspace:
+        add:
+          desc: Add an existing repository or a new %{project_name} microservice
+          long_desc: |-
+            With REMOTE, add the repository to .aethor/workspace.yml and run aethor init. With NAME,
+            create a Rails API service with aethorify new and add it.
+          examples:
+            - aethor add git@github.com:acme/orders.git
+            - aethor add orders
+            - aethor add orders --remote git@github.com:acme/orders.git
+            - aethor add orders --dry-run
+          options:
+            remote: "Remote of the new service (default: the host and org of the first service)"
+            dry_run: Show what the new service would create, without writing
+          dry_run:
+            dest: "Would create %{dest}"
+            argv: "Would run %{argv}"
+            yaml: "Would append this services entry"
+            suite: "Would then run %{verbs}"
+          errors:
+            invalid_alias: "Name must be 2–32 characters: a leading lowercase letter, then lowercase letters or digits."
+            invalid_remote: "Remote must be scp-like SSH (git@host:org/repo.git)."
+            alias_taken: "This name is already listed in .aethor/workspace.yml."
+            dest_exists: "Destination already exists; aethor add creates a new service once. Remove it, or run aethorify init on that checkout."
+            missing_namespace: "Cannot derive a default namespace from workspace.yml services; pass --remote."

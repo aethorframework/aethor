@@ -1,0 +1,23 @@
+en:
+  adapters:
+    runtime:
+      docker:
+        engine:
+          daemon_unavailable: Docker is installed, but its engine is not running
+          daemon_permission_denied: Docker is installed, but this user may not use its socket
+          daemon_unavailable_resolution:
+            macos:
+            - Start Docker Desktop (open -a Docker) or another engine (Colima, OrbStack)
+            linux:
+            - 'Start the Docker service: sudo systemctl enable --now docker'
+          daemon_permission_denied_resolution:
+            macos:
+            - Ensure your user can access the Docker socket (Docker Desktop settings / group membership)
+            - Log out and back in after changing group membership
+            - 'Verify with: `$ docker info`'
+            linux:
+            - 'Add your user to the docker group: `$ sudo usermod -aG docker $USER`'
+            - Log out and back in (or open a new terminal session) so group membership applies
+            - 'Verify with: `$ docker info`'
+            - 'Continue with: `$ aethor up` then `$ aethor sync`'
+            - 'If problems remain: `$ aethor doctor`'

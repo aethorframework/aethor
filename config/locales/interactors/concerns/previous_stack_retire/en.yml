@@ -1,0 +1,6 @@
+en:
+  interactors:
+    concerns:
+      previous_stack_retire:
+        retired: "Stopped %{name}, the stack of %{root}, the workspace bound before (its volumes stay)"
+        failed: "Could not stop %{name}, the stack of %{root}, the workspace bound before, which holds the ports of the stack. Run %{command}"

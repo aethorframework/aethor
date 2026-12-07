@@ -1,0 +1,14 @@
+Usage:  aethor status [APP]
+
+Show the state, health, ports and uptime of every service, or of APP. With -v,
+also the reconcile target, each resource and the Consul catalog.
+
+Examples:
+  aethor status
+  aethor status cart
+  aethor status -v
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

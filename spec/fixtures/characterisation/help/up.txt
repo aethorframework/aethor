@@ -1,0 +1,14 @@
+Usage:  aethor up [APP]
+
+Render the Compose stack, start the services and apply what aethor plan lists
+(migrations, image roll-outs). With APP, or inside its checkout, start only
+that service.
+
+Examples:
+  aethor up
+  aethor up cart
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

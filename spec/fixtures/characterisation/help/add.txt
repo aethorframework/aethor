@@ -1,0 +1,17 @@
+Usage:  aethor add NAME|REMOTE
+
+With REMOTE, add the repository to .aethor/workspace.yml and run aethor init.
+With NAME, create a Rails API service with aethorify new and add it.
+
+Examples:
+  aethor add git@github.com:acme/orders.git
+  aethor add orders
+  aethor add orders --remote git@github.com:acme/orders.git
+  aethor add orders --dry-run
+
+Options:
+      --remote REMOTE   Remote of the new service (default: the host and org of the first service)
+      --dry-run         Show what the new service would create, without writing
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

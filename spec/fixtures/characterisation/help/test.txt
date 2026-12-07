@@ -1,0 +1,15 @@
+Usage:  aethor test [APP] [ARGS...]
+
+Run the RSpec suite of APP in its container, or only the spec paths and flags
+you pass; the stack must be running. APP defaults to the service of the current
+directory, or to the only one.
+
+Examples:
+  aethor test
+  aethor test spec/models/user_spec.rb
+  aethor test cart --fail-fast spec/models
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

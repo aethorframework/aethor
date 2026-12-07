@@ -1,0 +1,4 @@
+en:
+  cli:
+    namespace:
+      title: "%{name} Commands"

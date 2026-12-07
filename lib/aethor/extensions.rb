@@ -1,0 +1,115 @@
+# frozen_string_literal: true
+
+require_relative "extensions/errors"
+require_relative "extensions/extension"
+require_relative "extensions/registry"
+require_relative "extensions/discovery"
+require_relative "extensions/loader"
+
+module Aethor
+  # Process-wide extension registry.
+  #
+  # An extension is a gem that sets +spec.metadata["aethor_extension"]+ to a require path.
+  # {load!} requires that path for each such gem, and the file calls {register}.
+  # The registry is frozen after {load!}.
+  module Extensions
+    # Holds the current registry (avoids module instance variables).
+    class State
+      # @return [Registry]
+      attr_reader :registry
+
+      def initialize
+        reset
+      end
+
+      # @return [void]
+      def reset
+        @registry = Registry.new
+      end
+    end
+    private_constant :State
+
+    STATE = State.new
+    private_constant :STATE
+
+    class << self
+      # @param name [String] extension (gem) name
+      # @yieldparam extension [Extension]
+      # @return [void]
+      # @raise [Error] after {load!}, on a duplicate name, or without a block
+      def register(name)
+        raise Error, "extension #{name} needs a registration block" unless block_given?
+
+        registry.assert_open
+        extension = Extension.new(name.to_s)
+        yield extension
+        registry.add(extension.finish)
+      end
+
+      # Discovers and requires every extension gem, then freezes the registry.
+      #
+      # @param discovery [#call] source of candidates (defaults to installed gems)
+      # @return [void]
+      # @raise [Error] when an extension cannot be required
+      def load!(discovery: Discovery.new)
+        Loader.new(registry, discovery).call
+      end
+
+      # @return [Array<String>]
+      def commands_paths
+        registry.commands_paths
+      end
+
+      # @return [Array<Class>]
+      def doctor_check_classes
+        registry.doctor_check_classes
+      end
+
+      # @return [Array<String>]
+      def locale_globs
+        registry.locale_globs
+      end
+
+      # @return [Array<String>] gem names registered with +extension.packages+
+      def packages
+        registry.packages
+      end
+
+      # @return [Array<ConfigurationKind>]
+      def configuration_kinds
+        registry.configuration_kinds
+      end
+
+      # @param name [Symbol, String]
+      # @return [ConfigurationKind, nil]
+      def configuration_kind(name)
+        registry.configuration_kind(name)
+      end
+
+      # @param kind [Symbol]
+      # @return [Array<Class>] adapter classes registered for +kind+
+      def adapters(kind)
+        registry.adapters(kind)
+      end
+
+      # @param name [Symbol]
+      # @return [Boolean]
+      def policy(name)
+        registry.policy(name)
+      end
+
+      # Test-only: replaces the registry with an empty open one.
+      #
+      # @return [void]
+      def reset!
+        STATE.reset
+      end
+
+      private
+
+      def registry
+        STATE.registry
+      end
+    end
+  end
+end

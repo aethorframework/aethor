@@ -1,0 +1,5 @@
+en:
+  pipeline:
+    modules:
+      lifecycle:
+        not_installable: "module %{name} is not installable (missing compose asset)"

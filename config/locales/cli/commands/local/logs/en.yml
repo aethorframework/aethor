@@ -1,0 +1,11 @@
+en:
+  cli:
+    commands:
+      local:
+        logs:
+          desc: Stream application logs
+          long_desc: |-
+            Follow the logs of every running service, or of APP.
+          examples:
+            - aethor logs
+            - aethor logs cart --no-follow

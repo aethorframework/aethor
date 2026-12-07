@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      workstation:
+        bootstrap:
+          gate:
+            projects_initialized: "Projects already initialized; run aethor sync to refresh them."

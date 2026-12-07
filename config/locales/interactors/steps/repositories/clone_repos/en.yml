@@ -1,0 +1,16 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        clone_repos:
+          spinning: "Cloning %{slug}..."
+          empty: "All repos cloned."
+          start:
+            one: "Cloning %{count} missing repo..."
+            other: "Cloning %{count} missing repos..."
+          cloned: "cloned into %{basename}/"
+          not_installable: "failed; check the configured URL and branch."
+          exists: "already exists; skipping."
+          skipped: "skipped; clone it manually."
+          required: "%{name} is required to clone repositories."
+          unavailable: "%{name} is not available"

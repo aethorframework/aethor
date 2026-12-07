@@ -1,0 +1,18 @@
+Copyright 2026 Aethor Framework (https://aethorframework.org/)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE.txt).
+
+"Aethor", "Aethor Framework" and the Aethor logo are trademarks of Aethor
+Framework. The Apache License does not grant permission to use these names or
+marks (see section 6 of the License), except for reasonable and customary use
+in describing the origin of this work (see TRADEMARKS.md).
+
+The apps portal bundles the Exo 2 typeface, Copyright 2013 The Exo 2 Project
+Authors, licensed under the SIL Open Font License 1.1
+(lib/aethor/platform/rendering/workspace_apps/templates/fonts/OFL.txt).
+
+The capability logos in the apps portal
+(lib/aethor/platform/rendering/workspace_apps/templates/icons/) come from the
+Simple Icons project (CC0 1.0). Each logo remains a trademark of its owner and
+only identifies the tool it names.
+

@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        link_skills:
+          failed: "Skills not linked for %{name}: %{error}."
+          not_linked: "Skills not linked for %{name}."

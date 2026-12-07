@@ -1,0 +1,40 @@
+---
+registration:
+- adapter_registrations
+- adapters
+- commands_path
+- commands_paths
+- configuration_kind
+- configuration_kinds
+- doctor_check_classes
+- doctor_checks
+- finish
+- locale_globs
+- locales
+- name
+- package_names
+- packages
+- policies
+- policy
+adapter_kinds:
+- provider
+- ingress
+module:
+- adapters
+- commands_paths
+- configuration_kind
+- configuration_kinds
+- doctor_check_classes
+- load!
+- locale_globs
+- packages
+- policy
+- register
+- reset!
+configuration_kind:
+- name
+- directory
+- contract
+- resolver
+- target
+- inventory

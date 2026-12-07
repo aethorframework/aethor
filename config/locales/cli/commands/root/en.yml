@@ -1,0 +1,6 @@
+en:
+  cli:
+    commands:
+      root:
+        namespace_description: Doctor, help, and install lifecycle (implode / self-update)
+        namespace_title: General

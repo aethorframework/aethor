@@ -1,0 +1,13 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        remove_artifacts:
+          starting: "Removing aethor per-user files..."
+          spinning: "Removing %{label}..."
+          removed: "removed."
+          missing: "already absent; skipping."
+          fallback: "failed; remove it manually."
+          labels:
+            state: "state %{path}"
+            data: "data %{path}"

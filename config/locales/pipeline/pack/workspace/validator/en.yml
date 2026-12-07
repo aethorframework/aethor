@@ -1,0 +1,6 @@
+en:
+  pipeline:
+    pack:
+      workspace:
+        validator:
+          must_be_mapping: workspace must be a mapping

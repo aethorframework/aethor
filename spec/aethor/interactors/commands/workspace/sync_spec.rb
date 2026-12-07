@@ -1,0 +1,68 @@
+# frozen_string_literal: true
+
+require "aethor/interactors/commands/workspace/sync"
+
+RSpec.describe Aethor::Interactors::Commands::Workspace::Sync do
+  let(:options) { {} }
+
+  def repositories = Aethor::Interactors::Steps::Repositories
+
+  def result = described_class.call(options:)
+
+  before do
+    (described_class::PULL + described_class::FRESH).uniq.each { |step| allow(step).to receive(:call!) }
+  end
+
+  it "pulls the clones, initializes the projects, then links the skills" do
+    expect(described_class::PULL)
+      .to eq([repositories::SyncRepos, repositories::InitializeProjects, repositories::LinkSkills])
+  end
+
+  it "runs the pull steps by default" do
+    result
+    expect(repositories::SyncRepos).to have_received(:call!)
+  end
+
+  it "deletes no clone by default" do
+    result
+    expect(repositories::RemoveRepos).not_to have_received(:call!)
+  end
+
+  context "with --fresh" do
+    let(:options) { { fresh: true } }
+
+    def fresh_steps
+      [
+        repositories::ConfirmFresh,
+        Aethor::Interactors::Steps::Stack::SoftPurge,
+        repositories::RemoveRepos,
+        repositories::Setup,
+        repositories::LinkSkills,
+      ]
+    end
+
+    it "asks, purges the stack, deletes the clones, clones and initializes them, then links the skills" do
+      expect(described_class::FRESH).to eq(fresh_steps)
+    end
+
+    it "deletes the clones" do
+      result
+      expect(repositories::RemoveRepos).to have_received(:call!)
+    end
+
+    it "does not pull" do
+      result
+      expect(repositories::SyncRepos).not_to have_received(:call!)
+    end
+
+    it "prunes the build history" do
+      expect(result.prune_build_history).to be(true)
+    end
+
+    it "stops when the question is declined" do
+      allow(repositories::ConfirmFresh).to receive(:call!) { |context| context.fail!(halted: true) }
+      result
+      expect(repositories::RemoveRepos).not_to have_received(:call!)
+    end
+  end
+end

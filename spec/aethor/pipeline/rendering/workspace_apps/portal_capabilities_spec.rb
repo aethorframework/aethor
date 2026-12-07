@@ -1,0 +1,71 @@
+# frozen_string_literal: true
+
+require "aethor/boot/community"
+
+RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalCapabilities do
+  subject(:cards) { described_class.for_modules(modules, site, registry:) }
+
+  let(:registry) { Aethor::Pipeline::Modules::Registry.load }
+  let(:site) { described_class::Site.new(domain: "sample.localhost", credentials:) }
+  let(:credentials) { Struct.new(:user, :password).new("aethor", "s3cret") }
+  let(:modules) { %w[mkcert postgres prometheus redis traefik] }
+
+  let(:postgres_fields) do
+    {
+      "Host name/address" => "postgres.sample.localhost",
+      "Port" => "5433",
+      "Maintenance database" => "postgres",
+      "Username" => "aethor",
+      "Password" => "s3cret"
+    }
+  end
+
+  def card(module_name)
+    cards.find { |entry| entry.module_name == module_name }
+  end
+
+  it "lists every capability the registry offers" do
+    expect(cards.map(&:capability).uniq).to eq(registry.all.flat_map { |doc| doc.capabilities.provides }.uniq.sort)
+  end
+
+  it "opens a routed adapter without showing its URL" do
+    expect(card("traefik")).to have_attributes(state: :link, href: "https://traefik.sample.localhost", fields: [])
+  end
+
+  it "offers the Postgres connection settings to copy, one field each" do
+    expect(card("postgres").fields.to_h { |field| [field.label, field.value] }).to eq(postgres_fields)
+  end
+
+  context "without shared credentials" do
+    let(:credentials) { nil }
+
+    it "leaves the username and password out" do
+      expect(card("postgres").fields.map(&:label)).to eq(["Host name/address", "Port", "Maintenance database"])
+    end
+  end
+
+  it "takes the description of each card from its adapter's manifest" do
+    expect(cards.map { |entry| [entry.module_name, entry.description] })
+      .to all(satisfy { |name, text| text == registry.find(name).metadata.description })
+  end
+
+  it "marks an active adapter with nothing to open as active" do
+    expect(card("redis")).to have_attributes(state: :active, href: nil, fields: [])
+  end
+
+  it "grays out a capability without an active adapter" do
+    expect(card("grafana")).to have_attributes(state: :inactive)
+  end
+
+  it "shows one grayed card for a capability whose adapters are all inactive" do
+    expect(cards.count { |entry| entry.capability == "tracing" }).to eq(1)
+  end
+
+  context "when two adapters of a capability are active" do
+    let(:modules) { %w[jaeger otel] }
+
+    it "shows each one" do
+      expect(cards.select { |entry| entry.capability == "tracing" }.map(&:state)).to eq(%i[link link])
+    end
+  end
+end

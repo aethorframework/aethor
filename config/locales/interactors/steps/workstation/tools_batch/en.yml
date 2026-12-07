@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      workstation:
+        tools_batch:
+          required: "%{name} is required to %{verb} tools."
+          unavailable: "%{name} is not available"

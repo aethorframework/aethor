@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    rendering:
+      workspace_apps:
+        portal_connection:
+          host: Host name/address
+          port: Port
+          database: Maintenance database
+          username: Username
+          password: Password

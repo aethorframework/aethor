@@ -1,0 +1,20 @@
+en:
+  presenters:
+    doctor:
+      checking: checking %{check}...
+      problem_free: No problems found.
+      can_fix: 'aethor can fix these on this machine:'
+      counts_joiner: " and "
+      counts_found: "%{body}."
+      nouns:
+        error:
+          one: "%{count} error"
+          other: "%{count} errors"
+        warning:
+          one: "%{count} warning"
+          other: "%{count} warnings"
+      fix:
+        nothing_to_fix: Nothing for aethor to fix on this machine.
+        nothing_changed: Nothing changed.
+        run_with_yes: Run aethor doctor --fix --yes to apply them.
+        needs_terminal: In a terminal, aethor doctor --fix also %{purposes}.

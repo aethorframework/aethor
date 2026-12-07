@@ -1,0 +1,5 @@
+          ok  Workspace     /work/acme, profile default
+          ok  This machine  1 host tool installed, aethor.lock up to date
+          ok  Services      cart, pay
+       error  Containers
+       error  Starting the platform stack... failed.

@@ -1,0 +1,92 @@
+# frozen_string_literal: true
+
+RSpec.describe Aethor::Extensions::Extension do
+  subject(:extension) { described_class.new("sample") }
+
+  describe "#commands_path" do
+    it "records the expanded directory" do
+      extension.commands_path("/some/dir/../commands")
+      expect(extension.commands_paths).to eq(["/some/commands"])
+    end
+  end
+
+  describe "#doctor_checks" do
+    it "records every class" do
+      extension.doctor_checks(String, Integer)
+      expect(extension.doctor_check_classes).to eq([String, Integer])
+    end
+  end
+
+  describe "#packages" do
+    it "records the gem names" do
+      extension.packages("sample-a", :"sample-b")
+      expect(extension.package_names).to eq(%w[sample-a sample-b])
+    end
+
+    it "refuses a blank name" do
+      expect { extension.packages(" ") }.to raise_error(Aethor::Extensions::Error, /must not be blank/)
+    end
+
+    it "freezes the names with the extension" do
+      extension.packages("sample-a")
+      expect(extension.finish.package_names).to be_frozen
+    end
+  end
+
+  describe "#locales" do
+    it "records every glob" do
+      extension.locales("/a/*.yml", "/b/*.yml")
+      expect(extension.locale_globs).to eq(["/a/*.yml", "/b/*.yml"])
+    end
+  end
+
+  describe "#configuration_kind" do
+    it "records the kind" do
+      extension.configuration_kind(**FakeConfigurationKind.attributes)
+      expect(extension.configuration_kinds.map(&:name)).to eq([:fake])
+    end
+
+    it "refuses invalid attributes" do
+      expect { extension.configuration_kind(**FakeConfigurationKind.attributes(directory: "")) }
+        .to raise_error(Aethor::Extensions::Error, /directory is invalid/)
+    end
+  end
+
+  describe "#adapters" do
+    it "records the adapter class" do
+      extension.adapters(:provider, String)
+      expect(extension.adapter_registrations).to eq([[:provider, String]])
+    end
+
+    it "refuses an unknown adapter kind" do
+      expect { extension.adapters(:other, String) }.to raise_error(Aethor::Extensions::Error, /unknown adapter kind/)
+    end
+  end
+
+  describe "#policy" do
+    it "records the override" do
+      extension.policy(:installation_binding, false)
+      expect(extension.policies).to eq(installation_binding: false)
+    end
+
+    it "refuses an unknown name" do
+      expect { extension.policy(:other, true) }.to raise_error(Aethor::Extensions::Error, /unknown policy/)
+    end
+
+    it "refuses a value that is not a boolean" do
+      expect { extension.policy(:installation_binding, "no") }
+        .to raise_error(Aethor::Extensions::Error, /true or false/)
+    end
+  end
+
+  describe "#finish" do
+    it "freezes the extension" do
+      expect(extension.finish).to be_frozen
+    end
+
+    it "freezes the contributed lists" do
+      extension.commands_path("/x")
+      expect(extension.finish.commands_paths).to be_frozen
+    end
+  end
+end

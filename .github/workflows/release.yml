@@ -1,0 +1,92 @@
+name: Release
+
+# Real releases only: semver tags (vX.Y.Z) whose commit is on main.
+# Accidental tags like v1 / v-test / feature tags do not match and will not run.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  release:
+    if: github.repository == 'aethorframework/aethor'
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Require tag commit on main
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "Refusing release: ${GITHUB_SHA} is not on origin/main"
+            exit 1
+          fi
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Verify tag matches VERSION
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(ruby -e 'require_relative "lib/aethor/version"; print Aethor::VERSION')"
+          echo "tag=${tag} version=${version}"
+          test "${tag}" = "${version}"
+
+      - name: Verify MANIFEST
+        run: script/generate_manifest --check
+
+      - name: Cache runtime dependency .gem files
+        run: bundle cache
+
+      # The dead code tools run debride in its own bundle (it pins prism 1.x, the main bundle uses
+      # prism 2), and spec/dev/dead_code runs it, as in Community CI.
+      - name: Install the dead code tools
+        env:
+          BUNDLE_GEMFILE: dev/dead_code/Gemfile
+        run: bundle install
+
+      - name: RSpec
+        env:
+          AETHOR_ACCEPTANCE_GEM_CACHE: ${{ github.workspace }}/vendor/cache
+        run: bundle exec rspec --format progress
+
+      - name: RuboCop
+        timeout-minutes: 5
+        run: bundle exec rubocop --no-server --format github
+
+      - name: Reek
+        run: bundle exec reek .
+
+      - name: Build gem
+        run: gem build aethor.gemspec
+
+      - name: Configure RubyGems credentials (trusted publishing, OIDC)
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          # Only needed for the first release, while the publisher is still "pending".
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
+
+      - name: Publish to RubyGems.org
+        run: gem push aethor-*.gem
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          generate_release_notes: true
+          files: aethor-*.gem

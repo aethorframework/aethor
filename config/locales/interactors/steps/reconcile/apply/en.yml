@@ -1,0 +1,10 @@
+en:
+  interactors:
+    steps:
+      reconcile:
+        apply:
+          missing_pack: "product pack missing (run aethor init)"
+          noop: "Apply for %{configuration}/%{profile} is NOOP"
+          applied:
+            one: "Applied %{configuration}/%{profile} (%{count} mutating action)"
+            other: "Applied %{configuration}/%{profile} (%{count} mutating actions)"

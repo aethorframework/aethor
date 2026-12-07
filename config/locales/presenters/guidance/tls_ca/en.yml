@@ -1,0 +1,10 @@
+en:
+  presenters:
+    guidance:
+      tls_ca:
+        prompt:
+          macos: Trust the local HTTPS CA in the system store? (may ask for your macOS login password)
+          linux: Trust the local HTTPS CA in the system store? (may ask for your sudo password)
+        untrusted:
+          macos: Local HTTPS CA is not trusted yet; run aethor doctor --fix (may ask for your macOS login password).
+          linux: Local HTTPS CA is not trusted yet; run aethor doctor --fix (may ask for your sudo password).

@@ -1,0 +1,7 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        modules:
+          ok: Module manifests bind to the platform graph
+          resolution: Fix modules/*/module.yml manifests

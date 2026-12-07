@@ -1,0 +1,18 @@
+en:
+  cli:
+    commands:
+      workspace:
+        sync:
+          desc: Pull the services and initialize their projects again
+          long_desc: |-
+            Pull every clone and initialize its project again. Services not
+            cloned yet are left to aethor init.
+          examples:
+            - aethor sync
+            - aethor sync --fresh
+            - aethor sync --fresh --yes
+          options:
+            fresh: Delete the clones and clone them again (asks first)
+            'yes': Clone again without asking
+          prompts:
+            fresh: "Delete every clone of the workspace and clone them again? Work that is not pushed is lost."

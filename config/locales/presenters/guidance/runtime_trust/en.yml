@@ -1,0 +1,9 @@
+en:
+  presenters:
+    guidance:
+      runtime_trust:
+        consent_item:
+          one: Trust the %{tool} config of %{count} workspace repo so Ruby can install
+          other: Trust the %{tool} configs of %{count} workspace repos so Ruby can install
+        declined: Skipped %{tool} trust; host Ruby init may fail until configs are trusted.
+        remediation: "Trust with: %{command}"

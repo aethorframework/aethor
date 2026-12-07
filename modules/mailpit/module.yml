@@ -1,0 +1,21 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: mailpit
+  version: "1.0.0"
+  description: Catches outgoing email locally so nothing leaves your machine.
+
+capabilities:
+  provides:
+    - mail
+
+dependencies:
+  modules: []
+
+assets:
+  compose: compose/mailpit.compose.yml
+
+health:
+  type: http
+  test: /api/v1/info

@@ -1,0 +1,6 @@
+en:
+  interactors:
+    steps:
+      profile:
+        select:
+          stored: "Using profile %{name}"

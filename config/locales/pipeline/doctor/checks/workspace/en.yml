@@ -1,0 +1,7 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        workspace:
+          ok: Workspace configuration is valid
+          resolution: Fix .aethor/workspace.yml

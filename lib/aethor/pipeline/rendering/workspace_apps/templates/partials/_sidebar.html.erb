@@ -1,0 +1,36 @@
+<aside class="sidebar" id="sidebar" aria-labelledby="sidebar-title">
+  <div class="sidebar-panel">
+    <header class="sidebar-head">
+      <h2 class="sidebar-title" id="sidebar-title"><%= sidebar_title %></h2>
+      <%= render.call("theme_toggle") -%>
+      <button class="sidebar-toggle"
+              type="button"
+              data-sidebar-toggle
+              aria-expanded="true"
+              aria-controls="sidebar-body"
+              title="<%= sidebar_toggle_label %>"
+              aria-label="<%= sidebar_toggle_label %>">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M10 3 5 8l5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </header>
+    <div class="sidebar-body" id="sidebar-body">
+      <% helpers.sections(section_titles).each do |section| -%>
+        <section class="sidebar-section">
+          <h3 class="group-title">
+            <%= section.title %> <span class="count"><%= section.count %></span>
+          </h3>
+          <ul class="chips">
+            <%= render.collection(section.partial, section.items, as: section.local) -%>
+          </ul>
+        </section>
+      <% end -%>
+    </div>
+  </div>
+</aside>

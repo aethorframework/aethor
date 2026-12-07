@@ -1,0 +1,10 @@
+en:
+  cli:
+    concerns:
+      resolves_package_manager:
+        detected: "Detected host OS: %{os_key}"
+        using_suggested: "Using the suggested package manager: %{name}"
+        prompts:
+          use_suggested: "Use the suggested package manager? [%{name}]"
+          select: "Select package manager:"
+        cancel: Package manager selection cancelled.

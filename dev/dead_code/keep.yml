@@ -1,0 +1,53 @@
+# Reviewed exceptions of the dead code report (dev/dead_code/report.rb). Each entry is live although the
+# report flags it. `pattern` is a glob over the candidate key; `reason` says why it stays.
+keep:
+  # Called by name, which neither debride nor a textual scan can see.
+  - kind: method
+    pattern: "Aethor::Cli::Commands::*#*"
+    reason: Thor runs a command's method by its name; the safe command runs do not include every verb.
+  - kind: method
+    pattern: "Aethor::Cli::Command#{exit_on_failure?,help}"
+    reason: Thor hooks, called by Thor.
+  - kind: method
+    pattern: "Aethor::Adapters::Capabilities::Ingress::Traefik#{certificate_config,join_network,use_docker_socket}"
+    reason: Optional ingress hooks, called by name through Adapters::Hooks.call.
+  - kind: method
+    pattern: "Aethor::Adapters::Registry#check_contract"
+    reason: The contract check every adapter spec runs (spec/support/adapter_contracts), public for extension specs.
+  - kind: method
+    pattern: "Aethor::Interactors::*#{announce_missing,fail_compose,fail_logs}"
+    reason: Outcome handlers, called through a SYMBOL_HANDLERS table with __send__.
+  - kind: method
+    pattern: "Aethor::Presenters::Guidance::DockerSocket#*_message"
+    reason: Called through the outcome table in Cli::Concerns::ResolvesDockerSocket.
+  - kind: method
+    pattern: "Aethor::Pipeline::Runtime#{process_argv,quiet_process_argv}"
+    reason: Called through ComposeCommands::ARGV_BUILDERS.
+  - kind: method
+    pattern: "Aethor::Workspace::Repositories::RepositoryCatalog#missing?"
+    reason: Delegated by Workspace::Repositories::RepositoryInstaller (def_delegators).
+
+  # Loaded before coverage starts.
+  - kind: file
+    pattern: "lib/aethor/{version,support/ruby_version}.rb"
+    reason: Required by aethor.gemspec, which Bundler loads before SimpleCov starts.
+
+  # The extension API, and what extension gems call.
+  - kind: method
+    pattern: "Aethor::Extensions*#*"
+    reason: The extension registration API; extension gems call it, Community does not.
+  - kind: constant
+    pattern: ProviderAdapter
+    reason: Contract for the provider adapters that extensions register with extension.adapters(:provider, klass).
+  - kind: method
+    pattern: "Aethor::Cli::Concerns::Interaction#{confirm_to_proceed?,confirm_default?}"
+    reason: Used by extension commands, which subclass Cli::Command.
+  - kind: method
+    pattern: "Aethor::Pipeline::Reconcile#converged?"
+    reason: Used by extension interactors on the reconcile plan.
+  - kind: method
+    pattern: "Aethor::Pipeline::Reconcile#provider_presence_mode"
+    reason: The observation mode of extension resources; extensions set it on their observations.
+  - kind: method
+    pattern: "Aethor::Pipeline::ProductRoot#allow_temp_root"
+    reason: Test seam for a temporary product root, used by the specs of Community and of extensions.

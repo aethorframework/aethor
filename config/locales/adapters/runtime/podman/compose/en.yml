@@ -1,0 +1,7 @@
+en:
+  adapters:
+    runtime:
+      podman:
+        compose:
+          unavailable: podman CLI is present but podman-compose is unavailable
+          resolution: Install podman-compose and ensure it is on PATH, then rerun aethor doctor

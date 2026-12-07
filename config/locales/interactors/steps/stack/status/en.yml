@@ -1,0 +1,10 @@
+en:
+  interactors:
+    steps:
+      stack:
+        status:
+          required: "%{name} is required to check stack status."
+          missing: "Nothing is running yet: aethor up starts the workspace."
+          failed: "Unable to read stack status."
+          fail_error: "unable to status local stack"
+          header: "%{name} stack status"

@@ -1,0 +1,21 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: prometheus
+  version: "3.0.0"
+  description: Collects and queries metrics from every service.
+
+capabilities:
+  provides:
+    - metrics
+
+dependencies:
+  modules: []
+
+health:
+  type: http
+  test: /-/ready
+
+assets:
+  compose: compose/prometheus.compose.yml

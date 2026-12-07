@@ -1,0 +1,48 @@
+<aside class="legend" aria-label="<%= legend_title_label %>">
+  <h3 class="legend-title"><%= legend_title_label %></h3>
+  <h4 class="legend-heading"><%= legend_roles_label %></h4>
+  <ul class="legend-list">
+    <% legend_roles.each do |lane| -%>
+      <li data-role="<%= lane.name %>" data-legend-cards="[data-role=<%= lane.name %>]">
+        <span class="legend-swatch" aria-hidden="true"></span><%= lane.label %>
+      </li>
+    <% end -%>
+  </ul>
+  <h4 class="legend-heading"><%= legend_lines_label %></h4>
+  <ul class="legend-list">
+    <% legend_links.each do |kind, label| -%>
+      <li data-legend-links="<%= kind %>">
+        <svg class="legend-line legend-line-<%= kind %>" viewBox="0 0 28 8" width="28" height="8" aria-hidden="true">
+          <path d="M1 4h21"/>
+          <path class="legend-head" d="M21 1l6 3-6 3z"/>
+        </svg>
+        <%= label %>
+      </li>
+    <% end -%>
+  </ul>
+  <h4 class="legend-heading"><%= legend_symbols_label %></h4>
+  <ul class="legend-list">
+    <li data-legend-cards=":has(a[target=_blank])">
+      <svg class="legend-symbol" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M6 3h7v7M13 3 4 12"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+      </svg>
+      <%= legend_open_label %>
+    </li>
+    <li data-legend-cards=":has([data-flyout])">
+      <svg class="legend-symbol" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M6 3l5 5-5 5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"/>
+      </svg>
+      <%= legend_details_label %>
+    </li>
+  </ul>
+</aside>

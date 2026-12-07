@@ -1,0 +1,7 @@
+services:
+  rabbitmq:
+    image: rabbitmq
+    restart: unless-stopped
+
+    networks:
+      - platform

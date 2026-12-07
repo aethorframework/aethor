@@ -1,0 +1,18 @@
+en:
+  interactors:
+    commands:
+      local:
+        plan:
+          missing_pack: "product pack missing (run aethor init)"
+          no_resources: "No resources declared for %{configuration}/%{profile}"
+          unevaluated:
+            one: "Plan for %{configuration}/%{profile}: %{count} resource unevaluated (observation unavailable); no mutating actions"
+            other: "Plan for %{configuration}/%{profile}: %{count} resources unevaluated (observation unavailable); no mutating actions"
+          presence_only:
+            one: "Plan for %{configuration}/%{profile}: %{count} resource state-membership only (not attribute-verified); no mutating actions"
+            other: "Plan for %{configuration}/%{profile}: %{count} resources state-membership only (not attribute-verified); no mutating actions"
+          converged: "Plan for %{configuration}/%{profile}: converged (NOOP)"
+          summary:
+            one: "Plan for %{configuration}/%{profile}: %{count} mutating action"
+            other: "Plan for %{configuration}/%{profile}: %{count} mutating actions"
+          empty: "Plan for %{configuration}/%{profile} is empty (NOOP)"

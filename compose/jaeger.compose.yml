@@ -1,0 +1,13 @@
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.63.0
+    restart: unless-stopped
+
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+    networks:
+      - platform
+
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:16686" ]

@@ -1,0 +1,16 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        sync_repos:
+          spinning: "Syncing %{slug}..."
+          empty: "No local repos to sync."
+          start:
+            one: "Syncing %{count} local repo..."
+            other: "Syncing %{count} local repos..."
+          synced: "synced."
+          not_syncable: "failed; check remotes and local branch state."
+          missing: "skipped; clone it with aethor init."
+          skipped: "skipped; sync it manually."
+          required: "%{name} is required to sync repositories."
+          unavailable: "%{name} is not available"

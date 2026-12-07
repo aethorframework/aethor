@@ -1,0 +1,9 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        prepare:
+          eject_needs_pack: "There is no .aethor/ pack here. Run aethor init first, then aethor init --eject."
+          ejected: "Edit it to change the defaults; a file in .aethor/ always wins over the packaged one."
+          nothing_to_eject: "Nothing to eject: .aethor/ already has local.yml."
+          declare_services: "No service yet. Start the workspace with aethor init git@github.com:org/repo.git"

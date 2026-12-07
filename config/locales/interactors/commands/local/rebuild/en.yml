@@ -1,0 +1,15 @@
+en:
+  interactors:
+    commands:
+      local:
+        rebuild:
+          unavailable: "Container runtime is unavailable. Start the engine, then run aethor up."
+          not_running: "Platform stack is not running. Run aethor up first, then retry."
+          missing_service: "No -a / --app flag provided; cannot determine which service to rebuild."
+          missing_service_error: "missing app alias"
+          missing_compose_service: "Compose has no service %{service}; cannot rebuild."
+          missing_compose_service_error: "compose service %{service} not found"
+          rebuilding: "Rebuilding %{service} image..."
+          rebuilt: "Rebuilt %{service} — image is up to date."
+          failed: "Unable to rebuild %{service}."
+          failed_error: "unable to rebuild %{service}"

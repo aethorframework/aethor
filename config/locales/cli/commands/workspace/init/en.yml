@@ -1,0 +1,33 @@
+en:
+  cli:
+    commands:
+      workspace:
+        init:
+          desc: Create or update the workspace and start it
+          long_desc: |-
+            Create or update the workspace from .aethor/: add each REMOTE as a service (or ask for
+            the first one), install the host tools, clone the services and start the stack. Safe to
+            run again.
+          examples:
+            - aethor init git@github.com:acme/cart.git
+            - aethor init git@github.com:acme/cart.git git@github.com:acme/orders.git --yes
+            - aethor init --profile minimal
+            - aethor init --eject
+          options:
+            profile: Use this local profile instead of asking
+            'yes': Accept every prompt
+            rebind: Bind the installation to this product root
+            eject: Write the default local.yml when the pack has none, then stop
+          consent:
+            header: 'aethor init needs to change this host:'
+            prompt: Go ahead?
+            items:
+              start_engine: Start the container engine
+              install_ca: Install the local HTTPS CA in the system store (the OS may ask for your password)
+          prompts:
+            first_remote: 'Remote of the first service (git@host:org/repo.git, blank to stop):'
+            select: 'Select profile:'
+            continue_without: Continue without dockerizing %{alias}? (missing %{missing})
+          cancel: Init cancelled.
+          errors:
+            interactive_required: Interactive terminal required to choose a profile (pass --profile or --yes, or re-run in a TTY).

@@ -1,0 +1,13 @@
+services:
+  otel:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    restart: unless-stopped
+
+    command:
+      - --config=/etc/otelcol/config.yml
+
+    networks:
+      - platform
+
+    healthcheck:
+      test: [ "CMD", "/otelcol-contrib", "components" ]

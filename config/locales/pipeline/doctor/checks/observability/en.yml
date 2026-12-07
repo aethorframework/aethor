@@ -1,0 +1,7 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        observability:
+          ok: Observability pipeline wiring is valid
+          resolution: Review %{metrics}, %{dashboards}, and tracing modules

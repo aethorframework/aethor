@@ -1,0 +1,12 @@
+en:
+  cli:
+    commands:
+      local:
+        restart:
+          desc: Restart applications
+          long_desc: |-
+            Render the stack again and restart every service. With APP, or inside its checkout,
+            restart only that service.
+          examples:
+            - aethor restart
+            - aethor restart cart

@@ -1,0 +1,8 @@
+en:
+  interactors:
+    steps:
+      init:
+        containers:
+          label: Containers
+          started: started
+          not_started: not started

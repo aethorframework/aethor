@@ -1,0 +1,10 @@
+en:
+  interactors:
+    steps:
+      init:
+        machine:
+          label: This machine
+          ready: host tools ready, aethor.lock up to date
+          installed:
+            one: 1 host tool installed, aethor.lock up to date
+            other: "%{count} host tools installed, aethor.lock up to date"

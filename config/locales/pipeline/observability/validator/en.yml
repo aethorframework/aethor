@@ -1,0 +1,8 @@
+en:
+  pipeline:
+    observability:
+      validator:
+        not_wired_for_traces: "service %{module_name} is not wired for trace collection"
+        metrics_must_scrape: "%{metrics} must scrape at least one target"
+        dashboards_must_visualize: "%{dashboards} must visualize %{metrics} metrics"
+        tracing_must_export: "%{tracing} must export traces to %{backend}"

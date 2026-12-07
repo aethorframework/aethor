@@ -1,0 +1,22 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: grafana
+  version: "11.0.0"
+  description: Dashboards to explore metrics and logs from every service.
+
+capabilities:
+  provides:
+    - dashboards
+
+dependencies:
+  capabilities:
+    - metrics
+
+health:
+  type: http
+  test: /api/health
+
+assets:
+  compose: compose/grafana.compose.yml

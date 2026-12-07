@@ -1,0 +1,47 @@
+# frozen_string_literal: true
+
+require_relative "phase"
+require_relative "../profile/select"
+require_relative "../workspace/prepare"
+require_relative "../../../pipeline/pack/active_profile"
+require_relative "../../../pipeline/product_root"
+
+module Aethor
+  module Interactors
+    module Steps
+      module Init
+        # The pack (seeded when missing) and the local profile.
+        class Workspace < Phase
+          SCOPE = "interactors.steps.init.workspace"
+
+          # A path as the user would type it: under the home directory, from +~+.
+          module HomePath
+            module_function
+
+            # @param path [Pathname, String]
+            # @return [String]
+            def call(path)
+              home = Dir.home
+              text = path.to_s
+              text.start_with?("#{home}/") ? text.sub(home, "~") : text
+            end
+          end
+          private_constant :HomePath
+
+          flow Steps::Workspace::Prepare, Steps::Profile::Select
+
+          private
+
+          def summary
+            root = Pipeline::ProductRoot.current
+            translate(
+              :summary,
+              root: HomePath.call(root),
+              profile: Pipeline::Pack::ActiveProfile.local_name(root),
+            )
+          end
+        end
+      end
+    end
+  end
+end

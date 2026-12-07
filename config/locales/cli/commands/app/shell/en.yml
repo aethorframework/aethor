@@ -1,0 +1,15 @@
+en:
+  cli:
+    commands:
+      app:
+        shell:
+          desc: Open an interactive shell in the application
+          long_desc: |-
+            Open an interactive shell in the container of APP: bash, or the command you pass. APP
+            defaults to the service of the current directory, or to the only one. Needs a terminal.
+          examples:
+            - aethor shell
+            - aethor shell cart
+            - aethor shell cart sh
+          errors:
+            non_tty: aethor shell requires an interactive TTY (stdin and stdout).

@@ -1,0 +1,9 @@
+en:
+  interactors:
+    steps:
+      stack:
+        remove_service:
+          spinner: "Removing the container of %{name}..."
+          removed: "%{name} container removed."
+          not_removed: "%{name} container not removed; it may not exist."
+          nothing_running: "%{name} has no container to remove (the container engine is not running)."

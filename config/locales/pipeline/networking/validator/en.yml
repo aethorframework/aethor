@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    networking:
+      validator:
+        missing_routable_port: "service %{module_name} is missing a routable port"
+        ingress_requires_network: ingress capability requires a network node
+        network_not_routed: "network is not routed to ingress module %{ingress_module}"
+        ingress_requires_tls: "ingress serves HTTPS but the profile resolves no tls capability (add tls: module: %{tls} to the profile)"
+        tls_requires_secret: tls capability requires a tls secret node
+        tls_requires_secures_edge: tls capability requires a secures edge to ingress

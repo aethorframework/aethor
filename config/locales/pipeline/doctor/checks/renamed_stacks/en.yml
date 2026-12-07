@@ -1,0 +1,9 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        renamed_stacks:
+          ok: No stack of a former name of this workspace is left
+          found: "The stack of %{names}, a former name of this workspace, holds the ports of the stack"
+          action: aethor up
+          purpose: stops it and starts the stack of %{name}

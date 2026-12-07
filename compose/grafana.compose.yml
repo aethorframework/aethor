@@ -1,0 +1,19 @@
+services:
+  grafana:
+    image: grafana/grafana:11.0.0
+    restart: unless-stopped
+
+    environment:
+      GF_USERS_ALLOW_SIGN_UP: "false"
+
+    volumes:
+      - grafana:/var/lib/grafana
+
+    networks:
+      - platform
+
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health" ]
+
+volumes:
+  grafana:

@@ -1,0 +1,9 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        lock:
+          missing: aethor.lock does not exist yet
+          ok: Platform lock matches the resolved platform
+          repair_resolution: Fix aethor.lock, or delete it and run aethor doctor --fix
+          note: aethor.lock

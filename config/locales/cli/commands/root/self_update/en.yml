@@ -1,0 +1,14 @@
+en:
+  cli:
+    commands:
+      root:
+        self_update:
+          desc: Update aethor the way it was installed
+          long_desc: |-
+            Update aethor the way it was installed: gem update for a RubyGems install, git pull for
+            a checkout, and the command to run for Bundler.
+          examples:
+            - aethor self-update
+            - aethor self-update --check
+          options:
+            check: Only report; exit 1 when an update is available

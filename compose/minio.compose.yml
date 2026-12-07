@@ -1,0 +1,14 @@
+services:
+  minio:
+    image: minio/minio
+    restart: unless-stopped
+    command: server /data
+
+    volumes:
+      - minio:/data
+
+    networks:
+      - platform
+
+volumes:
+  minio:

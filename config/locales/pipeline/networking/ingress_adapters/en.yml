@@ -1,0 +1,5 @@
+en:
+  pipeline:
+    networking:
+      ingress_adapters:
+        unknown: "no ingress adapter serves %{ingress}"

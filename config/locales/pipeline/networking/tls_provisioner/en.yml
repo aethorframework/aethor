@@ -1,0 +1,11 @@
+en:
+  pipeline:
+    networking:
+      tls_provisioner:
+        ca_install_preamble:
+          macos: |-
+            Installing the local HTTPS certificate authority into the system trust store.
+            If macOS asks for your login password below, enter it once to continue.
+          linux: |-
+            Installing the local HTTPS certificate authority into the system trust store.
+            If the system asks for your sudo password below, enter it once to continue.

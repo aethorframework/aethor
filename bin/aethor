@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# CLI entry.
+require "aethor/boot/community"
+
+begin
+  Aethor.start
+rescue Thor::Error => error
+  warn error.message
+  exit 1
+rescue Aethor::Pipeline::Pack::ValidationError => error
+  warn error.message
+  exit 1
+rescue Interrupt
+  exit 130
+end

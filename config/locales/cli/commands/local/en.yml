@@ -1,0 +1,8 @@
+en:
+  cli:
+    commands:
+      local:
+        namespace_description: Local runtime, reconcile and laptop profile
+        namespace_title: Runtime
+        options:
+          follow: Print the logs once instead of following them

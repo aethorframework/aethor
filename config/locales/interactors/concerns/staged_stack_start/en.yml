@@ -1,0 +1,10 @@
+en:
+  interactors:
+    concerns:
+      staged_stack_start:
+        skipped: "%{service} not started: %{reason}"
+        uncloned: "Not cloned, so not started: %{names} (declared in workspace.yml). Run aethor init to clone them"
+        image: image %{detail} is not available
+        build: its image failed to build (aethor up -v shows the build output)
+        depends_on: depends on %{detail}
+        resolution: The other services are running. Fix the services above (a published version in .aethor/local.yml and aethor doctor --fix for an image, the service's Dockerfile.dev for a build), then aethor up. aethor doctor lists every unavailable image.

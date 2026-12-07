@@ -1,0 +1,12 @@
+en:
+  cli:
+    commands:
+      local:
+        profile:
+          desc: List the local pack profiles, or switch to NAME
+          long_desc: |-
+            List the profiles of local.yml and mark the active one. With NAME, activate it and write
+            aethor.lock again; aethor init applies it.
+          examples:
+            - aethor profile
+            - aethor profile minimal

@@ -1,0 +1,6 @@
+en:
+  support:
+    validation:
+      optional_facet:
+        must_be_mapping: "%{label} must be a mapping"
+        must_be_array: "%{label} must be an array"

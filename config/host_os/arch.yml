@@ -1,0 +1,10 @@
+# Arch-family Linux (Arch, Manjaro, EndeavourOS, …).
+os_key: linux
+default_package_manager: pacman
+package_managers:
+  - apt
+  - homebrew
+  - pacman
+distro_keys:
+  - arch
+  - omarchy

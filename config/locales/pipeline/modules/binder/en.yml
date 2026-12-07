@@ -1,0 +1,6 @@
+en:
+  pipeline:
+    modules:
+      binder:
+        missing_manifest: "module %{module_name} has no registry manifest"
+        must_provide_capability: "module %{module_name} must provide capability %{token} for graph binding"

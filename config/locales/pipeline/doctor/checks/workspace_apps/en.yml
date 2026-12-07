@@ -1,0 +1,16 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        workspace_apps:
+          ok:
+            one: "The present Rails workspace app meets the Aethor container contract"
+            other: "All %{count} present Rails workspace apps meet the Aethor container contract"
+          ok_none: No present Rails workspace repositories to audit
+          skipped: "%{names} skipped"
+          incomplete: Workspace app contract incomplete — %{details}.
+          advisories: Workspace app contract advisories — %{details}.
+          repo_missing: "%{alias}: missing %{missing}"
+          repo_advisory: "%{alias}: %{advisories}"
+          skill_resolution: Add what each service misses with the aethor-ms-init skill (Dockerfile.dev, bin/docker-entrypoint.dev, .ruby-version, config/database.yml from DATABASE_URL), then aethor up
+          repo_advisory_resolution: 'Review %{alias}: %{advisories}'

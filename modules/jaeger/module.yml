@@ -1,0 +1,21 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: jaeger
+  version: "1.63.0"
+  description: Traces a request across services to find slow spots.
+
+capabilities:
+  provides:
+    - tracing
+
+dependencies:
+  modules: []
+
+assets:
+  compose: compose/jaeger.compose.yml
+
+health:
+  type: http
+  test: /

@@ -1,0 +1,22 @@
+---
+- workspace
+- platform
+- profile
+- resolution
+- graph
+- modules
+- networking
+- observability
+- unsupported_configurations
+- workstation
+- tls_ca
+- lock
+- runtime
+- images
+- compose
+- renamed_stacks
+- workspace_clones
+- workspace_apps
+- workspace_standardize
+- workspace_manifest
+- discovery

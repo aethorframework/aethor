@@ -1,0 +1,9 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        delete_clone:
+          kept: "%{name} clone kept in %{path}/ (aethor remove --delete deletes it)"
+          removed: "%{name} clone deleted (%{path}/)"
+          missing: "%{name} has no clone to delete."
+          failed: "Could not delete %{path}/; remove it by hand."

@@ -1,0 +1,33 @@
+Usage: aethor COMMAND [OPTIONS]
+
+Workspace:
+  init         Create or update the workspace and start it
+  add          Add an existing repository or a new workspace microservice
+  remove       Take a service out of the workspace
+  sync         Pull the services and initialize their projects again
+
+Runtime:
+  up           Start applications
+  down         Stop applications
+  restart      Restart applications
+  status       Display runtime status
+  logs         Stream application logs
+  rebuild      Rebuild an application image
+  profile      List the local pack profiles, or switch to NAME
+  plan         Show what aethor up would change
+
+Applications:
+  shell        Open an interactive shell in the application
+  exec         Execute a non-interactive command in the application
+  test         Run the application test suite (RSpec) in its container
+  debug        Open a framework-aware debugging session
+
+General:
+  doctor       Check the workspace, this machine, the containers and the services
+  help         Describe available commands or one specific command
+  self-update  Update aethor the way it was installed
+  implode      Remove the per-user files of aethor
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root

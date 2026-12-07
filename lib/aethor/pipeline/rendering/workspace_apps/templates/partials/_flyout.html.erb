@@ -1,0 +1,21 @@
+<aside class="flyout"
+       id="<%= cap.flyout_id %>"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="<%= cap.flyout_id %>-title">
+  <header class="flyout-header">
+    <div>
+      <h3 class="cap-name" id="<%= cap.flyout_id %>-title">
+        <%= cap.fetch(:capability) %>
+      </h3>
+      <h4 class="cap-adapter"><%= cap.fetch(:logo) %>
+        <span><%= cap.fetch(:adapter) %></span>
+      </h4>
+    </div>
+    <%= render.call("close_button") -%>
+  </header>
+  <p class="cap-description"><%= cap.fetch(:description) %></p>
+  <dl class="cap-fields">
+    <%= render.collection("copy_field", cap.fetch(:fields), as: :field) -%>
+  </dl>
+</aside>

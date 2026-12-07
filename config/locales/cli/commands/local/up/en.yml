@@ -1,0 +1,12 @@
+en:
+  cli:
+    commands:
+      local:
+        up:
+          desc: Start applications
+          long_desc: |-
+            Render the Compose stack, start the services and apply what aethor plan lists
+            (migrations, image roll-outs). With APP, or inside its checkout, start only that service.
+          examples:
+            - aethor up
+            - aethor up cart

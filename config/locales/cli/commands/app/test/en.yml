@@ -1,0 +1,14 @@
+en:
+  cli:
+    commands:
+      app:
+        test:
+          desc: Run the application test suite (RSpec) in its container
+          long_desc: |-
+            Run the RSpec suite of APP in its container, or only the spec paths and flags you pass;
+            the stack must be running. APP defaults to the service of the current directory, or to
+            the only one.
+          examples:
+            - aethor test
+            - aethor test spec/models/user_spec.rb
+            - aethor test cart --fail-fast spec/models

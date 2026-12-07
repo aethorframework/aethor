@@ -1,0 +1,22 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: otel
+  version: "0.166.0"
+  description: Collects traces from your services and forwards them to the tracing backend.
+
+capabilities:
+  provides:
+    - tracing
+
+dependencies:
+  modules:
+    - jaeger
+
+assets:
+  compose: compose/otel.compose.yml
+
+health:
+  type: http
+  test: /

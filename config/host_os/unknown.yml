@@ -1,0 +1,4 @@
+# Non-darwin / non-linux hosts.
+os_key: unknown
+default_package_manager:
+package_managers: []

@@ -1,0 +1,5 @@
+# The host tool the mkcert TLS module needs, in the shape of host: in .aethor/local.yml (see
+# Aethor::Host::AdapterTools).
+tools:
+  all:
+    - name: mkcert

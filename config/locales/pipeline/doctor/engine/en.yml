@@ -1,0 +1,11 @@
+en:
+  pipeline:
+    doctor:
+      engine:
+        missing: "No workspace here: .aethor/workspace.yml was not found in this directory or above it"
+        init:
+          action: aethor init
+          purpose: creates the workspace in this directory
+        elsewhere:
+          action: aethor doctor -w PATH
+          purpose: checks the workspace at PATH

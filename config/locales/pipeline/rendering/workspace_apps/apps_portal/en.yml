@@ -1,0 +1,53 @@
+en:
+  pipeline:
+    rendering:
+      workspace_apps:
+        apps_portal:
+          title: Aethor
+          tagline: Private IDP for %{project_name}.
+          applications: Microservices
+          capabilities: Capabilities
+          architecture_label: Graph of the active microservices and capabilities and how they connect
+          open_in_new_tab: Open in new tab
+          copy: Copy to clipboard
+          copied: Copied
+          details: Show connection details
+          close: Close
+          sidebar:
+            title: Workspace
+            toggle: Show or hide the sidebar
+            active: "%{count} active"
+            available: "%{count} available"
+          zoom: Graph zoom
+          zoom_in: Zoom in
+          zoom_out: Zoom out
+          zoom_fit: Fit the graph to the frame
+          blueprint_toggle: Show or hide the blueprint
+          layout_reset: Put every card back where it started
+          layout_menu: Layout
+          layouts:
+            layered:
+              name: Layered (Sugiyama)
+              hint: Rows, links running down
+            lanes:
+              name: Lanes
+              hint: A band per role
+            orthogonal:
+              name: Orthogonal
+              hint: Square links between rows
+          legend:
+            title: Legend
+            toggle: Show or hide the legend
+            roles: Cards
+            lines: Links
+            traffic: HTTPS traffic from the ingress
+            uses: Uses a capability (the variable it gets)
+            requires: Needs another capability
+            symbols: Symbols
+            open: Opens in a new tab
+            details: Shows its connection details
+          theme_toggle: Dark mode
+          site_link: Open aethorframework.org in a new tab
+          footer: Aethor Framework
+          capability_names:
+            tls: TLS

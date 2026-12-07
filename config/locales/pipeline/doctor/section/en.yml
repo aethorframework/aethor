@@ -1,0 +1,16 @@
+en:
+  pipeline:
+    doctor:
+      section:
+        workspace:
+          label: Workspace
+          all_clear: workspace.yml, local.yml and the active profile
+        machine:
+          label: This machine
+          all_clear: host tools, HTTPS CA and aethor.lock
+        containers:
+          label: Containers
+          all_clear: the container engine
+        services:
+          label: Services
+          all_clear: no service cloned yet

@@ -1,0 +1,5 @@
+en:
+  pipeline:
+    modules:
+      validator:
+        must_be_mapping: module manifest must be a mapping

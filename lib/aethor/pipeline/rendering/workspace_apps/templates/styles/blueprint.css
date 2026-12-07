@@ -1,0 +1,133 @@
+/* The blueprint behind the graph, as on a drafting sheet: rulers along the four sides of the frame,
+   a square in each corner, and inside them a fine grid, a coarser one every five cells and a mark
+   where the coarse lines cross. All of it is faint, so the links stay legible. The rulers stay on
+   the sides of the frame; their ticks, the grid and the marks move and scale with the scene
+   (view.js sets --grid-x, --grid-y and --grid-k), so a tick always meets a line of the grid.
+   A button of the toolbar hides it (class blueprint-hidden). */
+.blueprint {
+  display: none;
+}
+
+.graph.is-live {
+  --ruler: 18px;
+}
+
+.graph.is-live .blueprint {
+  --cell: calc(24px * var(--grid-k, 1));
+  --block: calc(120px * var(--grid-k, 1));
+  --x: calc(var(--grid-x, 0px) - var(--ruler));
+  --y: calc(var(--grid-y, 0px) - var(--ruler));
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-image:
+    linear-gradient(var(--grid-ruler), var(--grid-ruler)),
+    linear-gradient(var(--grid-ruler), var(--grid-ruler)),
+    linear-gradient(var(--grid-ruler), var(--grid-ruler)),
+    linear-gradient(var(--grid-ruler), var(--grid-ruler));
+  background-position:
+    left 6px top 6px,
+    right 6px top 6px,
+    left 6px bottom 6px,
+    right 6px bottom 6px;
+  background-repeat: no-repeat;
+  background-size: 6px 6px;
+  pointer-events: none;
+}
+
+.graph.is-live.blueprint-hidden .blueprint {
+  display: none;
+}
+
+/* The grid and its marks fill what the rulers leave. */
+.graph.is-live .blueprint::before,
+.graph.is-live .blueprint::after {
+  position: absolute;
+  inset: var(--ruler);
+  content: "";
+}
+
+.graph.is-live .blueprint::before {
+  background-image:
+    linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
+  background-position: var(--x) var(--y);
+  background-size:
+    var(--block) var(--block),
+    var(--block) var(--block),
+    var(--cell) var(--cell),
+    var(--cell) var(--cell);
+}
+
+/* The marks are a cross in the middle of each block of the mask, moved half a block back so they sit
+   where the coarse lines cross. */
+.graph.is-live .blueprint::after {
+  background: var(--grid-mark);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M53 60h14M60 53v14' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
+  mask-position: calc(var(--x) - var(--block) / 2) calc(var(--y) - var(--block) / 2);
+  mask-size: var(--block) var(--block);
+}
+
+/* A ruler: its line facing the grid and, hanging from it, a long tick every block, a middle one every
+   half block and a short one every cell. */
+.ruler {
+  position: absolute;
+  background-repeat: repeat-x;
+}
+
+.ruler-top,
+.ruler-bottom {
+  right: var(--ruler);
+  left: var(--ruler);
+  height: var(--ruler);
+  background-image:
+    linear-gradient(to right, var(--grid-ruler) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-ruler) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-ruler) 1px, transparent 1px);
+  background-size:
+    var(--block) 10px,
+    calc(var(--block) / 2) 7px,
+    var(--cell) 4px;
+}
+
+.ruler-top {
+  top: 0;
+  border-bottom: 1px solid var(--grid-ruler);
+  background-position: var(--x) bottom;
+}
+
+.ruler-bottom {
+  bottom: 0;
+  border-top: 1px solid var(--grid-ruler);
+  background-position: var(--x) top;
+}
+
+.ruler-left,
+.ruler-right {
+  top: var(--ruler);
+  bottom: var(--ruler);
+  width: var(--ruler);
+  background-image:
+    linear-gradient(to bottom, var(--grid-ruler) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-ruler) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-ruler) 1px, transparent 1px);
+  background-repeat: repeat-y;
+  background-size:
+    10px var(--block),
+    7px calc(var(--block) / 2),
+    4px var(--cell);
+}
+
+.ruler-left {
+  left: 0;
+  border-right: 1px solid var(--grid-ruler);
+  background-position: right var(--y);
+}
+
+.ruler-right {
+  right: 0;
+  border-left: 1px solid var(--grid-ruler);
+  background-position: left var(--y);
+}

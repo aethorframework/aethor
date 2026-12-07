@@ -1,0 +1,21 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: consul
+  version: "1.22.0"
+  description: Service registry so apps find each other by name.
+
+capabilities:
+  provides:
+    - discovery
+
+dependencies:
+  modules: []
+
+assets:
+  compose: compose/consul.compose.yml
+
+health:
+  type: compose
+  test: consul members

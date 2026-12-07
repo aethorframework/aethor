@@ -1,0 +1,131 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Rebuilds or verifies MANIFEST for aethor.gemspec (explicit audited package file list).
+#
+# Purpose: Keep the audited Community package file list authoritative and reproducible.
+# Preconditions: run from a writable Community checkout for --write (default); --check is read-only.
+# Arguments:
+#   (none)     rewrite MANIFEST from include rules
+#   --check    exit 0 if MANIFEST matches computed entries; do not write
+#
+# vendor/bundle/ and vendor/cache/ are install/CI artifacts (bundler-cache, bundle cache)
+# and MUST NOT enter the audited package list. Other legitimate vendor/ files remain included.
+
+require "find"
+require "pathname"
+
+module GenerateManifest
+  module_function
+
+  INCLUDE_EXACT = %w[
+    README.md
+    CHANGELOG.md
+    LICENSE.txt
+    NOTICE
+    TRADEMARKS.md
+    .ruby-version
+    MANIFEST
+    aethor.gemspec
+    bin/aethor
+  ].freeze
+
+  INCLUDE_PREFIXES = %w[
+    lib/
+    vendor/
+    modules/
+    compose/
+    config/
+    examples/
+  ].freeze
+
+  # Checkout / tooling trees that must never enter the audited package list.
+  EXCLUDE_PREFIXES = %w[
+    .git/
+    tmp/
+    spec/
+    plans/
+    coverage/
+    vendor/bundle/
+    vendor/cache/
+  ].freeze
+
+  EXCLUDE_TREES = %w[
+    vendor/bundle
+    vendor/cache
+  ].freeze
+
+  def entries(root)
+    root = Pathname.new(root)
+    files = []
+
+    root.find do |path|
+      rel = path.relative_path_from(root).to_s
+
+      if path.directory?
+        Find.prune if exclude_tree?(rel)
+        next
+      end
+
+      next if excluded?(rel)
+      next if File.basename(rel) == ".DS_Store"
+      next if rel.end_with?(".gem")
+
+      included =
+        INCLUDE_EXACT.include?(rel) ||
+        INCLUDE_PREFIXES.any? { |prefix| rel.start_with?(prefix) }
+      files << rel if included
+    end
+
+    files.uniq.sort
+  end
+
+  def exclude_tree?(rel)
+    EXCLUDE_TREES.include?(rel) ||
+      EXCLUDE_PREFIXES.any? { |prefix| rel.start_with?(prefix) }
+  end
+
+  def excluded?(rel)
+    EXCLUDE_PREFIXES.any? { |prefix| rel.start_with?(prefix) }
+  end
+
+  def check!(root)
+    manifest_path = Pathname.new(root).join("MANIFEST")
+    abort "MANIFEST missing: #{manifest_path}" unless manifest_path.file?
+
+    ordered = entries(root)
+    expected = "#{ordered.join("\n")}\n"
+    actual = manifest_path.read
+
+    if actual == expected
+      warn "MANIFEST OK entries=#{ordered.size}"
+      return ordered
+    end
+
+    actual_lines = actual.split("\n").reject(&:empty?)
+    missing = ordered - actual_lines
+    extra = actual_lines - ordered
+    warn "MANIFEST drift detected (entries expected=#{ordered.size} actual=#{actual_lines.size})"
+    warn "missing=#{missing.inspect}" unless missing.empty?
+    warn "extra=#{extra.inspect}" unless extra.empty?
+    exit 1
+  end
+
+  def write!(root)
+    ordered = entries(root)
+    Pathname.new(root).join("MANIFEST").write("#{ordered.join("\n")}\n")
+    warn "MANIFEST entries=#{ordered.size}"
+    ordered
+  end
+end
+
+if $PROGRAM_NAME == __FILE__
+  root = File.expand_path("..", __dir__)
+  check_only = ARGV.include?("--check")
+
+  if check_only
+    GenerateManifest.check!(root)
+  else
+    GenerateManifest.write!(root)
+  end
+end

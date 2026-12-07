@@ -1,0 +1,10 @@
+en:
+  interactors:
+    steps:
+      workstation:
+        trust_ca:
+          already_trusted: Local HTTPS CA is already trusted
+          tool_missing: "%{tool} is not available; install it first (aethor doctor --fix)"
+          spinner: Trusting local HTTPS CA...
+          installed: Local HTTPS CA trusted
+          failed: Failed to trust local HTTPS CA

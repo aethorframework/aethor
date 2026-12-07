@@ -1,0 +1,18 @@
+Usage:  aethor doctor
+
+Check the workspace, this machine, the containers and the services, and list
+the next steps. With --fix, also repair what aethor can on this machine, after
+asking once.
+
+Examples:
+  aethor doctor
+  aethor doctor -v
+  aethor doctor --fix
+  aethor doctor --fix --yes
+
+Options:
+      --fix             Repair what aethor can on this machine (asks once)
+      --yes             Repair without asking
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

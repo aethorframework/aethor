@@ -1,0 +1,12 @@
+en:
+  interactors:
+    steps:
+      init:
+        projects:
+          label: Projects
+          initialized: initialized
+          initialized_with_skills: initialized, agent skills linked
+          waiting_for_containers: waiting for the containers
+          waiting_for_containers_with_skills: agent skills linked, the rest waits for the containers
+          nothing_to_initialize: no service on disk to initialize
+          already_initialized: already initialized (aethor sync refreshes them)

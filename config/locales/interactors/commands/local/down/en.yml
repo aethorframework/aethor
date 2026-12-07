@@ -1,0 +1,11 @@
+en:
+  interactors:
+    commands:
+      local:
+        down:
+          spinner: "Stopping local stack..."
+          service_spinner: "Stopping service: %{service}..."
+          stopped: "Local stack stopped."
+          failed: "Unable to stop local stack."
+          service_stopped: "Service %{service} stopped."
+          service_failed: "Unable to stop service %{service}."

@@ -1,0 +1,56 @@
+# frozen_string_literal: true
+
+require "aethor/presenters/local/stack_container"
+
+RSpec.describe Aethor::Presenters::Local::StackContainer do
+  subject(:container) { described_class.from_json(data) }
+
+  let(:data) { ComposeJson.stack.last }
+
+  let(:udp) do
+    ComposeJson.container(
+      "dns",
+      "Up",
+      "Publishers" => [{ "TargetPort" => 53, "PublishedPort" => 5353, "Protocol" => "udp" }],
+    )
+  end
+
+  it "reads the published ports once for IPv4 and IPv6" do
+    expect(container.ports).to eq("80→80, 443→443")
+  end
+
+  it "reads a port that is not published as its number" do
+    expect(described_class.from_json(ComposeJson.stack.first).ports).to eq("3000")
+  end
+
+  it "marks the protocol of a port that is not TCP" do
+    expect(described_class.from_json(udp).ports).to eq("5353→53/udp")
+  end
+
+  it "takes the quotes off the command" do
+    expect(container.command).to eq("/traefik.sh")
+  end
+
+  it "gives each column its cell" do
+    expect(container.cells(%w[SERVICE STATUS])).to eq(["traefik", "Up 11 minutes"])
+  end
+
+  it "colors the names in Ice, the state by its health and the rest in Fog" do
+    expect(container.roles(%w[NAME STATUS IMAGE])).to eq(%i[strong ok muted])
+  end
+
+  it "colors a service that is unhealthy in coral" do
+    unhealthy = ComposeJson.container("a", "Up", "Health" => "unhealthy")
+    expect(described_class.from_json(unhealthy).roles(%w[STATUS])).to eq(%i[error])
+  end
+
+  it "colors a service that is starting in amber" do
+    starting = ComposeJson.container("a", "Up", "Health" => "starting")
+    expect(described_class.from_json(starting).roles(%w[STATUS])).to eq(%i[warning])
+  end
+
+  it "colors a service that exited in coral" do
+    exited = ComposeJson.container("a", "Exited (1)", "State" => "exited")
+    expect(described_class.from_json(exited).roles(%w[STATUS])).to eq(%i[error])
+  end
+end

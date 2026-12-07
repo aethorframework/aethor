@@ -1,0 +1,12 @@
+Usage:  aethor help [COMMAND]
+
+List the commands, or describe COMMAND and its options.
+
+Examples:
+  aethor help
+  aethor help init
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

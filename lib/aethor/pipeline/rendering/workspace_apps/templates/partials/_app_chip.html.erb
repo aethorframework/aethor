@@ -1,0 +1,14 @@
+<li data-role="<%= app.fetch(:role) %>">
+  <a class="chip chip-active"
+     href="https://<%= app.fetch(:host) %>"
+     target="_blank"
+     rel="noopener noreferrer"
+     title="<%= app.fetch(:description) %>">
+    <span class="chip-top">
+      <span class="chip-led" aria-hidden="true"></span>
+      <span class="chip-name"><%= app.fetch(:name) %></span>
+      <span class="chip-host"><%= app.fetch(:host) %></span>
+    </span>
+    <span class="chip-desc"><%= app.fetch(:description) %></span>
+  </a>
+</li>

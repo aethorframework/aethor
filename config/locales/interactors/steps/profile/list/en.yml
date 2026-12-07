@@ -1,0 +1,6 @@
+en:
+  interactors:
+    steps:
+      profile:
+        list:
+          empty: "No local profiles found in the pack."

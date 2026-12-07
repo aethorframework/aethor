@@ -1,0 +1,28 @@
+<div class="cap-field">
+  <dt><%= field.label %></dt>
+  <dd>
+    <button class="cap-copy"
+            type="button"
+            data-copy="<%= field.value %>"
+            data-copied="<%= copied_label %>"
+            title="<%= copy_label %>"
+            aria-label="<%= copy_label %>: <%= field.label %>">
+      <code><%= field.value %></code>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <rect x="5.5"
+              y="5.5"
+              width="8"
+              height="8"
+              rx="1.6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"/>
+        <path d="M10.5 3.5v-.4A1.6 1.6 0 0 0 8.9 1.5H3.6A1.6 1.6 0 0 0 2 3.1v5.3a1.6 1.6 0 0 0 1.6 1.6h.4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"/>
+      </svg>
+    </button>
+  </dd>
+</div>

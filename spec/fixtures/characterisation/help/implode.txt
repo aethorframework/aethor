@@ -1,0 +1,13 @@
+Usage:  aethor implode
+
+Purge the platform stack with its images and volumes, and delete the per-user
+state and data of aethor. Packs, clones and host tools stay. It ends with the
+command that uninstalls aethor.
+
+Examples:
+  aethor implode
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

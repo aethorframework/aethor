@@ -1,0 +1,16 @@
+en:
+  presenters:
+    guidance:
+      docker_socket:
+        prompt: Add your user to the docker group so Aethor can use the Docker engine? (may ask for your sudo password)
+        non_tty: Docker socket access was denied; fix group membership in an interactive session, then continue.
+        stopped: Stopping before stack bring-up until Docker socket access works in a fresh session.
+        applied: Added your user to the docker group.
+        already_member: Your user is already in the docker group, but this session still lacks socket access.
+        apply_failed: Could not add your user to the docker group; apply the next steps manually.
+        next_steps:
+          - "Log out and back in, or open a new terminal session"
+          - "Verify with: `$ docker info`"
+          - "Continue with: `$ aethor up`"
+          - "Then initialize projects: `$ aethor sync`"
+          - "If problems remain: `$ aethor doctor`"

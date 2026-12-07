@@ -1,0 +1,5 @@
+en:
+  boot:
+    failure:
+      stopped: "%{verb} stopped: %{message}"
+      hint: Run it again with -v for the details.

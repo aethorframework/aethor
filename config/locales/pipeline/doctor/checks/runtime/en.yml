@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        runtime:
+          missing_node: Runtime node is missing from the platform graph
+          missing_node_resolution: Review runtime settings in the pack stage and rerun aethor doctor
+          unknown: Unknown runtime %{runtime_id}
+          unknown_resolution: Set runtime.implementation to %{runtimes} in the pack stage YAML
+          ok: "%{runtime_id} runtime is available"

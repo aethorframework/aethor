@@ -1,0 +1,7 @@
+en:
+  pipeline:
+    pack:
+      errors:
+        unsupported_configuration: configuration %{name} is not supported by this installation
+        retired_workstation: "%{path} is no longer read: move its host tools and runtime_manager under host: in .aethor/local.yml (aethor init --eject writes that file first when the pack has none), then delete it"
+        retired_configurations: "%{path} is no longer read: move its local.yml to .aethor/local.yml, next to workspace.yml, and each directory in it to .aethor/, then delete it"

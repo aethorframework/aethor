@@ -1,0 +1,19 @@
+en:
+  cli:
+    commands:
+      workspace:
+        remove:
+          desc: Take a service out of the workspace
+          long_desc: |-
+            Remove NAME from .aethor/workspace.yml, stop and remove its container and render the
+            stack again. The clone stays unless --delete. To leave a service out on one machine
+            only, list it in services.skip of local.yml.
+          examples:
+            - aethor remove orders
+            - aethor remove orders --delete
+            - aethor remove orders --delete --yes
+          options:
+            delete: Also delete the clone (asks first)
+            'yes': Delete the clone without asking
+          prompts:
+            delete: "Delete the clone of %{name}? Work that is not pushed is lost."

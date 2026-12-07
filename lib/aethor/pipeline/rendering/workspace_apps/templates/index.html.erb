@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<%# The page is its sections in order; each one is a partial in partials/, drawn by render.call. -%>
+<html lang="<%= html_lang %>" data-theme="dark">
+<head>
+  <%= render.call("head") -%>
+</head>
+<body>
+<%= render.call("hero") -%>
+<div class="workspace" id="workspace">
+  <%= render.call("sidebar") -%>
+  <main class="portal">
+    <%= render.call("graph") -%>
+  </main>
+</div>
+<% graph_scripts.each do |script| -%>
+  <script src="<%= script %>"></script>
+<% end -%>
+<div class="flyout-backdrop" data-flyout-close></div>
+<%= render.collection("flyout", helpers.detailed, as: :cap) -%>
+<%= render.call("footer") -%>
+</body>
+</html>

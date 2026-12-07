@@ -1,0 +1,6 @@
+en:
+  cli:
+    command:
+      options:
+        verbose: Show detailed command output
+        workspace: Use another product root

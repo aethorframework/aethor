@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    rendering:
+      workspace_apps:
+        portal_lanes:
+          edge: Edge
+          services: Services
+          data: Data
+          observability: Observability
+          platform: Platform

@@ -1,0 +1,9 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        drop_repository:
+          dropped: "Removed %{name} from .aethor/workspace.yml"
+          unknown_alias: "%{name} is not listed under services: in .aethor/workspace.yml."
+          missing_file: ".aethor/workspace.yml is missing; %{name} was not removed."
+          failed: "Could not remove %{name} from .aethor/workspace.yml."

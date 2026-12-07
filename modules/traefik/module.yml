@@ -1,0 +1,22 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: traefik
+  version: "3.6.2"
+  description: Routes HTTPS traffic from each hostname to its service.
+
+capabilities:
+  provides:
+    - ingress
+
+dependencies:
+  capabilities:
+    - tls
+
+assets:
+  compose: compose/traefik.compose.yml
+
+health:
+  type: http
+  test: /ping

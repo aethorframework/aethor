@@ -1,0 +1,17 @@
+en:
+  pipeline:
+    doctor:
+      repair:
+        joined: "%{rest} and %{last}"
+        install_tools:
+          description: Install the missing host tools
+          purpose: installs the missing host tools
+        start_engine:
+          description: Start the container engine
+          purpose: starts the container engine
+        write_lock:
+          description: Write aethor.lock with the versions of the host tools and modules
+          purpose: writes aethor.lock
+        trust_ca:
+          description: Trust the local HTTPS CA in the system store (the OS asks for your password)
+          purpose: trusts the local HTTPS CA

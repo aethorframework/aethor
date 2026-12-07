@@ -1,0 +1,7 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        networking:
+          ok: Networking and TLS wiring is valid
+          resolution: Review ingress, TLS, and service discovery settings

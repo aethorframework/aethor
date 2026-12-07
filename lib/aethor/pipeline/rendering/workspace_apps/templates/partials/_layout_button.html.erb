@@ -1,0 +1,10 @@
+<button type="button"
+        role="menuitemradio"
+        data-layout="<%= preset.name %>"
+        aria-checked="<%= preset.pressed %>">
+  <span class="layout-icon"><%= render.call(preset.icon_partial) -%></span>
+  <span class="layout-text">
+    <span class="layout-name"><%= preset.label %></span>
+    <span class="layout-hint"><%= preset.hint %></span>
+  </span>
+</button>

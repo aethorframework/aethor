@@ -1,0 +1,15 @@
+en:
+  interactors:
+    steps:
+      apps:
+        aethorify_new:
+          spinning: "Creating the Aethor API at %{dest} with aethorify..."
+          created: created
+          failed: failed
+          failed_error: aethorify new failed
+          missing_aethorify: aethorify is not on PATH.
+          missing_aethorify_resolution: Install it with gem install aethorify, then run aethor add again. Aethor does not install aethorify.
+          missing_aethorify_error: aethorify is missing
+          ruby_mismatch: Host MRI major.minor does not match the Aethor .ruby-version pin.
+          ruby_mismatch_resolution: Switch this shell to the Aethor Ruby pin, then run aethor add again.
+          ruby_mismatch_error: host MRI does not match Aethor .ruby-version

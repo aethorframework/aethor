@@ -1,0 +1,9 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        platform:
+          ok: Platform configuration is valid
+          ok_pack: Product pack configuration is valid
+          resolution: Fix .aethor/ pack YAML (workspace.yml, local.yml)
+          resolution_pack: Fix .aethor/ pack YAML (workspace.yml, local.yml)

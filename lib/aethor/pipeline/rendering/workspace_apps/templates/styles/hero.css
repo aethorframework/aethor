@@ -1,0 +1,69 @@
+/* Hero: the crystal sits left of the wordmark and floats inside a header tall enough for its glow and
+   its levitation. It links to aethorframework.org in a new tab. The theme switch is at the head of the
+   sidebar. */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 3vw, 1.5rem);
+  min-height: clamp(6.5rem, 18vw, 8.5rem);
+  padding: 1rem 1.5rem;
+  text-align: center;
+}
+
+.crystal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 8vmin, 58px);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.crystal:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 10px;
+  border-radius: 10px;
+}
+
+.glow {
+  position: absolute;
+  inset: -50% -70%;
+  background:
+    radial-gradient(closest-side, var(--glow), transparent 70%),
+    radial-gradient(closest-side at 50% 75%, var(--glow-warm), transparent 70%);
+  pointer-events: none;
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.float {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 18px var(--glow));
+  animation: levitate 6s ease-in-out infinite;
+}
+
+.wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  line-height: 1;
+  font-weight: inherit;
+}
+
+.wordmark .name {
+  font-weight: 600;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  letter-spacing: 0.01em;
+}
+
+.wordmark .sub {
+  margin-top: 0.6rem;
+  padding-left: 0.45em; /* offsets the trailing letter spacing */
+  font-size: clamp(0.68rem, 1.8vw, 0.8rem);
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--muted);
+}

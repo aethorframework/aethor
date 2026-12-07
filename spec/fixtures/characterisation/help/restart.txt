@@ -1,0 +1,13 @@
+Usage:  aethor restart [APP]
+
+Render the stack again and restart every service. With APP, or inside its
+checkout, restart only that service.
+
+Examples:
+  aethor restart
+  aethor restart cart
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

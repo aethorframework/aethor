@@ -1,0 +1,8 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        tls_ca:
+          ok: Local HTTPS CA is trusted
+          untrusted: 'The local HTTPS CA is not trusted: the browser warns on the HTTPS pages of the workspace'
+          note: HTTPS CA

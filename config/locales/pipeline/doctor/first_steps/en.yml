@@ -1,0 +1,19 @@
+en:
+  pipeline:
+    doctor:
+      first_steps:
+        add:
+          action: aethor add git@github.com:org/repo.git
+          purpose: adds the first service of the workspace
+        init:
+          action: aethor init
+          purpose: clones the services and starts them
+        up:
+          action: aethor up
+          purpose: starts the containers
+        status:
+          action: aethor status
+          purpose: shows what is running
+        help:
+          action: aethor help
+          purpose: lists every command

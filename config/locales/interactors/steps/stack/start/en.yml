@@ -1,0 +1,12 @@
+en:
+  interactors:
+    steps:
+      stack:
+        start:
+          spinner_refreshing: "Refreshing compose..."
+          spinner: "Starting local stack..."
+          service_spinner: "Starting service: %{service}..."
+          started: "Local stack started."
+          failed: "Unable to start local stack."
+          service_started: "Service %{service} started."
+          service_failed: "Unable to start service %{service}."

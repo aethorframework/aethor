@@ -1,0 +1,9 @@
+en:
+  pipeline:
+    pack:
+      workspace:
+        semantics:
+          retired_repositories_key: "workspace.repositories is retired — declare workspace.services.<name>.repository instead"
+          retired_top_level_key: "capabilities and host tools belong in .aethor/local.yml (profiles and host) — remove workspace.%{key}"
+          forbidden_in_workspace: "%{path} is not allowed in workspace configuration"
+          remote_invalid: "%{prefix}.remote must be scp-like SSH (git@host:org/repo.git)"

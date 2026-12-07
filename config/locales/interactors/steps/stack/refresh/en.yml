@@ -1,0 +1,8 @@
+en:
+  interactors:
+    steps:
+      stack:
+        refresh:
+          spinner: "Rendering the stack again..."
+          refreshed: "stack rendered again."
+          failed: "stack not rendered; aethor up renders it."

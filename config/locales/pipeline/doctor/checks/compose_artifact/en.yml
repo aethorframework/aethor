@@ -1,0 +1,7 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        compose_artifact:
+          ok: Rendered compose artifact exists at %{path}
+          missing: 'Not rendered yet: aethor up renders it'

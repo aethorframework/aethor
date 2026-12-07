@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        workstation:
+          schema_resolution: Move the host tools under host in .aethor/local.yml
+          ok: Workstation host tools and runtime manager are present
+          missing: 'Missing host tools: %{tools}'
+          needed_by: "%{tool} (for %{adapter})"
+          note: host tools

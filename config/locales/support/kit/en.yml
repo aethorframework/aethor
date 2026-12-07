@@ -1,0 +1,17 @@
+en:
+  support:
+    kit:
+      logo:
+        wordmark: A E T H O R
+        edition: "%{version}"
+      help:
+        usage: 'Usage:  %{usage}'
+        options: 'Options:'
+        group_options: "%{group} options:"
+        default: "(default: %{value})"
+        examples: 'Examples:'
+        possible_values: 'Possible values: %{values}'
+      failure_output:
+        hidden:
+          one: "... %{count} line hidden (run with -v to see the full output)"
+          other: "... %{count} lines hidden (run with -v to see the full output)"

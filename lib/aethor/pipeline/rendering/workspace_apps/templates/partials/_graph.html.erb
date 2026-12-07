@@ -1,0 +1,22 @@
+<section class="portal-section" aria-label="<%= architecture_label %>">
+  <div class="graph" id="architecture-graph">
+    <div class="blueprint" aria-hidden="true">
+      <span class="ruler ruler-top"></span>
+      <span class="ruler ruler-right"></span>
+      <span class="ruler ruler-bottom"></span>
+      <span class="ruler ruler-left"></span>
+    </div>
+    <div class="scene">
+      <svg class="graph-edges" aria-hidden="true"></svg>
+      <ul class="graph-nodes">
+        <%= render.collection("app_card", applications, as: :app) -%>
+        <% helpers.running.each do |cap| -%>
+          <%= render.call(cap.card_partial, cap:) -%>
+        <% end -%>
+      </ul>
+    </div>
+    <%= render.call("zoom") -%>
+    <%= render.call("legend") -%>
+  </div>
+  <script type="application/json" id="architecture-data"><%= architecture_data %></script>
+</section>

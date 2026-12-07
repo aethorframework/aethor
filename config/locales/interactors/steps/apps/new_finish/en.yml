@@ -1,0 +1,8 @@
+en:
+  interactors:
+    steps:
+      apps:
+        new_finish:
+          hooks_install: Run %{command} in the new checkout so git hooks match %{config}.
+          github_repo: Create the GitHub repository for %{remote} (aethor does not run gh repo create).
+          aethor_up: Run aethor up when you are ready to start the new service.

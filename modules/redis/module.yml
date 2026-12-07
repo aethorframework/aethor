@@ -1,0 +1,20 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: redis
+  description: In-memory store for sessions, queues and cached data.
+
+capabilities:
+  provides:
+    - cache
+
+dependencies:
+  modules: []
+
+assets:
+  compose: compose/redis.compose.yml
+
+health:
+  type: compose
+  test: redis-cli ping

@@ -1,0 +1,9 @@
+en:
+  interactors:
+    concerns:
+      docker_engine_ensure:
+        started: "Docker engine is running."
+        permission_denied: "Docker engine socket access was denied."
+        permission_denied_detail: "%{message}"
+        failed: "Docker engine did not become ready."
+        failed_detail: "Engine start did not succeed: %{message}"

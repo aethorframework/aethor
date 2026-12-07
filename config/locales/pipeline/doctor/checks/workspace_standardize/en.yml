@@ -1,0 +1,28 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        workspace_standardize:
+          ok:
+            one: "The present Rails workspace app meets the Aethor standardize contract"
+            other: "All %{count} present Rails workspace apps meet the Aethor standardize contract"
+          ok_none: No present Rails workspace repositories to audit
+          incomplete:
+            one: "Workspace app standardize contract incomplete — %{count} repo"
+            other: "Workspace app standardize contract incomplete — %{count} repos"
+          repo_gaps: "%{alias}: missing %{domains}"
+          repo_hold: "%{alias}: aethorify init leaves %{paths} as they are, because the app changed %{changed}"
+          unchecked:
+            absent: aethorify is not installed, so its files were not checked (gem install aethorify)
+            unsupported: The installed aethorify cannot report what it would change, so its files were not checked (gem update aethorify)
+            failed: 'aethorify could not check %{alias}, so its files were not checked: %{detail}'
+            timeout: aethorify took too long checking %{alias}, so its files were not checked
+          sync:
+            action: aethor sync
+            purpose: links the skills of %{aliases}
+          init:
+            action: aethorify init, in %{alias}
+            purpose: adds %{adapters}
+          hold:
+            action: "In %{alias}, delete %{paths}, then aethorify init"
+            purpose: takes their current templates; first bring into the app what it changed in %{changed}, if you still need it

@@ -1,0 +1,114 @@
+# frozen_string_literal: true
+
+RSpec.describe Aethor::Extensions do
+  let(:reset) { CommunitySpecHelpers::ExtensionsReset.new }
+  let(:discovery) { -> { [] } }
+
+  around do |example|
+    reset.call { example.run }
+  end
+
+  describe ".register" do
+    it "contributes the extension locales" do
+      described_class.register("sample") { |extension| extension.locales("a") }
+      expect(described_class.locale_globs).to eq(["a"])
+    end
+
+    it "yields an extension named after the gem" do
+      yielded = nil
+      described_class.register("sample") { |extension| yielded = extension }
+      expect(yielded.name).to eq("sample")
+    end
+
+    it "requires a block" do
+      expect { described_class.register("sample") }
+        .to raise_error(described_class::Error, /needs a registration block/)
+    end
+
+    it "refuses a duplicate name" do
+      described_class.register("sample") { |_extension| nil }
+      expect { described_class.register("sample") { |_extension| nil } }
+        .to raise_error(described_class::Error, /already registered/)
+    end
+
+    it "refuses registration after load!" do
+      described_class.load!(discovery:)
+      expect { described_class.register("late") { |_extension| nil } }
+        .to raise_error(described_class::Error, /after loading/)
+    end
+  end
+
+  describe ".load!" do
+    let(:log) { [] }
+    let(:recorder) { Struct.new(:log, :tag) { def require_extension = log << tag } }
+
+    it "seals the registry" do
+      described_class.load!(discovery:)
+      expect { described_class.register("late") { |_extension| nil } }.to raise_error(described_class::Error)
+    end
+
+    it "requires candidates in the order discovery returns them" do
+      described_class.load!(discovery: -> { [recorder.new(log, :first), recorder.new(log, :second)] })
+      expect(log).to eq(%i[first second])
+    end
+
+    it "does nothing the second time" do
+      described_class.load!(discovery:)
+      expect { described_class.load!(discovery: -> { raise "not called" }) }.not_to raise_error
+    end
+
+    it "keeps extensions registered before load!" do
+      described_class.register("sample") { |extension| extension.policy(:installation_binding, false) }
+      described_class.load!(discovery:)
+      expect(described_class.policy(:installation_binding)).to be(false)
+    end
+  end
+
+  describe "aggregates" do
+    before do
+      described_class.register("one") do |extension|
+        extension.commands_path("/one/commands")
+        extension.doctor_checks(String)
+        extension.locales("/one/*.yml")
+      end
+      described_class.register("two") do |extension|
+        extension.commands_path("/two/commands")
+        extension.doctor_checks(Integer)
+        extension.locales("/two/*.yml")
+      end
+    end
+
+    it "lists command paths in registration order" do
+      expect(described_class.commands_paths).to eq(%w[/one/commands /two/commands])
+    end
+
+    it "lists doctor checks in registration order" do
+      expect(described_class.doctor_check_classes).to eq([String, Integer])
+    end
+
+    it "lists packages without duplicates" do
+      described_class.register("three") { |extension| extension.packages("shared", "own") }
+      described_class.register("four") { |extension| extension.packages("shared") }
+      expect(described_class.packages).to eq(%w[shared own])
+    end
+
+    it "lists locale globs in registration order" do
+      expect(described_class.locale_globs).to eq(["/one/*.yml", "/two/*.yml"])
+    end
+  end
+
+  describe ".policy" do
+    it "defaults installation_binding to true" do
+      expect(described_class.policy(:installation_binding)).to be(true)
+    end
+
+    it "uses the registered override" do
+      described_class.register("sample") { |extension| extension.policy(:installation_binding, false) }
+      expect(described_class.policy(:installation_binding)).to be(false)
+    end
+
+    it "refuses an unknown policy name" do
+      expect { described_class.policy(:unknown) }.to raise_error(described_class::Error, /unknown policy/)
+    end
+  end
+end

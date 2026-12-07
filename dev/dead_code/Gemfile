@@ -1,0 +1,7 @@
+# frozen_string_literal: true
+
+# Tools of the dead code report only. They live apart from the main Gemfile because debride pins
+# prism ~> 1.7, and the main bundle (RuboCop) uses prism 2.
+source "https://rubygems.org"
+
+gem "debride", "~> 1.15"

@@ -1,0 +1,12 @@
+en:
+  interactors:
+    commands:
+      local:
+        restart:
+          spinner_refreshing: "Refreshing compose..."
+          spinner: "Restarting local stack..."
+          service_spinner: "Restarting service: %{service}..."
+          restarted: "Local stack restarted."
+          failed: "Unable to restart local stack."
+          service_restarted: "Service %{service} restarted."
+          service_failed: "Unable to restart service %{service}."

@@ -1,0 +1,15 @@
+Usage:  aethor plan
+
+Show what aethor up would change (stack start, migrations, image roll-outs), or
+why it cannot tell. Nothing above the summary means nothing would change.
+
+Examples:
+  aethor plan
+  aethor plan -v
+  aethor plan --profile minimal
+
+Options:
+  -p, --profile NAME    Plan for this local profile instead of the one named default
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

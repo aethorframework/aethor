@@ -1,0 +1,760 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Installed-gem acceptance for Aethor (installed gem + isolated product workflows).
+#
+# Purpose: Prove the gem builds, installs into a fresh RubyGems home, boots, and
+#          runs local product workflows with no extension gem installed, the
+#          checkout off the load path, and no inherited Bundler environment.
+# Preconditions: runtime deps available in local RubyGems caches (or
+#                AETHOR_ACCEPTANCE_GEM_CACHE); clean repository MANIFEST that
+#                passes script/generate_manifest --check.
+# Env: AETHOR_ACCEPTANCE_GEM_CACHE: directory of runtime .gem files
+# Arguments: none. Never rewrites MANIFEST, never changes global gem/bundler config.
+
+require "digest"
+require "fileutils"
+require "open3"
+require "rbconfig"
+require "rubygems"
+require "rubygems/package"
+require "tmpdir"
+
+module InstalledGemAcceptance
+  module_function
+
+  COMMUNITY_ROOT = File.expand_path("..", __dir__)
+  RUBY = RbConfig.ruby
+  ALLOWED_RUNTIME_DEPS = %w[
+    aethor-cli-kit
+    dry-validation
+    i18n
+    interactor
+    json_schemer
+    thor
+    tsort
+    tty-prompt
+  ].freeze
+  REQUIRED_PACKAGE_FILES = %w[
+    lib/aethor/adapters/host/package_managers/apt.rb
+    lib/aethor/adapters/host/package_managers/docker_ce_apt.rb
+    lib/aethor/adapters/host/package_managers/homebrew.rb
+    lib/aethor/adapters/host/package_managers/pacman.rb
+  ].freeze
+  EXTENSION_METADATA_KEY = "aethor_extension"
+
+  def main
+    assert_preconditions!
+    fingerprint = global_config_fingerprint
+    Dir.mktmpdir("aethor-b41-acceptance-") do |tmp|
+      work = File.join(tmp, "work")
+      gem_home = File.join(tmp, "gem_home")
+      build = File.join(tmp, "build")
+      stage = File.join(tmp, "stage")
+      FileUtils.mkdir_p([work, gem_home, build, stage])
+
+      forbidden = forbidden_checkout_roots
+      puts "== installed-gem acceptance =="
+      puts "tmp=#{tmp}"
+      puts "work=#{work}"
+      puts "gem_home=#{gem_home}"
+      puts "community=#{COMMUNITY_ROOT}"
+      puts "forbidden_checkouts=#{forbidden.join(",")}"
+
+      validate_manifest!
+      gem_path = build_gem!(stage, build)
+      record_package!(gem_path)
+      assert_manifest_matches_package!(gem_path)
+      assert_package_contents!(gem_path)
+      install_gem_offline!(gem_path, gem_home)
+      gem_root = installed_gem_root(gem_home)
+      puts "installed_gem_root=#{gem_root}"
+
+      env = scrubbed_env(gem_home)
+      assert_boot!(env, work, gem_root, forbidden)
+      assert_assets!(env, work, gem_root, forbidden)
+      assert_package_managers!(env, work, gem_root, forbidden)
+      assert_cli!(env, work, gem_home)
+      assert_product_workflows!(env, gem_home, gem_root, forbidden)
+      assert_gem_root_unwritten!(gem_root)
+      assert_metadata!(gem_home)
+      assert_no_extension_gems!(gem_home)
+      assert_global_config_unchanged!(fingerprint)
+      puts "ACCEPTANCE PASS"
+    end
+  end
+
+  def assert_preconditions!
+    abort "Community root missing: #{COMMUNITY_ROOT}" unless File.directory?(COMMUNITY_ROOT)
+  end
+
+  def forbidden_checkout_roots
+    [File.realpath(COMMUNITY_ROOT)]
+  end
+
+  def global_config_fingerprint
+    paths = [
+      Gem::ConfigFile::SYSTEM_WIDE_CONFIG_FILE,
+      Gem.configuration.config_file_name,
+      File.join(Dir.home, ".gemrc"),
+      File.join(Dir.home, ".bundle", "config"),
+    ]
+    paths.map do |path|
+      next "#{path}:absent" unless path && File.exist?(path)
+
+      "#{path}:#{Digest::SHA256.file(path).hexdigest}"
+    end.join("|")
+  end
+
+  def assert_global_config_unchanged!(baseline)
+    return if global_config_fingerprint == baseline
+
+    abort "global RubyGems/Bundler configuration changed during acceptance"
+  end
+
+  def validate_manifest!
+    script = File.join(COMMUNITY_ROOT, "script/generate_manifest")
+    out, status = Open3.capture2e(script, "--check")
+    warn out unless out.strip.empty?
+    abort "MANIFEST integrity check failed" unless status.success?
+
+    File.read(File.join(COMMUNITY_ROOT, "MANIFEST")).split("\n").reject(&:empty?).each do |rel|
+      path = File.expand_path(rel, COMMUNITY_ROOT)
+      unless path == COMMUNITY_ROOT || path.start_with?("#{COMMUNITY_ROOT}#{File::SEPARATOR}")
+        abort "MANIFEST entry escapes Community root: #{rel}"
+      end
+      abort "MANIFEST entry missing: #{rel}" unless File.file?(path)
+    end
+  end
+
+  def manifest_entries
+    File.read(File.join(COMMUNITY_ROOT, "MANIFEST")).split("\n").reject(&:empty?)
+  end
+
+  def build_gem!(stage_dir, build_dir)
+    stage_package_tree!(stage_dir)
+    out, status = Open3.capture2e("gem", "build", "aethor.gemspec", chdir: stage_dir)
+    abort "gem build failed:\n#{out}" unless status.success?
+
+    built = Dir.glob(File.join(stage_dir, "aethor-*.gem")).max
+    abort "built gem missing in stage dir:\n#{out}" unless built
+
+    destination = File.join(build_dir, File.basename(built))
+    FileUtils.mv(built, destination)
+    puts "built=#{destination}"
+    destination
+  end
+
+  def stage_package_tree!(stage_dir)
+    manifest_entries.each do |rel|
+      source = File.join(COMMUNITY_ROOT, rel)
+      destination = File.join(stage_dir, rel)
+      FileUtils.mkdir_p(File.dirname(destination))
+      FileUtils.cp(source, destination, preserve: true)
+    end
+  end
+
+  def record_package!(gem_path)
+    version = File.basename(gem_path)[/\Aaethor-(.+)\.gem\z/, 1]
+    sha = Digest::SHA256.file(gem_path).hexdigest
+    puts "package_version=#{version}"
+    puts "package_sha256=#{sha}"
+    [version, sha]
+  end
+
+  def assert_manifest_matches_package!(gem_path)
+    packaged = Gem::Package.new(gem_path).contents.sort
+    expected = manifest_entries.sort
+    return if packaged == expected
+
+    missing = expected - packaged
+    extra = packaged - expected
+    abort <<~MSG
+      MANIFEST does not match packaged gem contents
+      missing=#{missing.inspect}
+      extra=#{extra.inspect}
+    MSG
+  end
+
+  def assert_package_contents!(gem_path)
+    missing = REQUIRED_PACKAGE_FILES - Gem::Package.new(gem_path).contents
+    abort "packaged gem missing package-manager adapters: #{missing.inspect}" unless missing.empty?
+
+    puts "PACKAGE_CONTENTS_OK adapters=#{REQUIRED_PACKAGE_FILES.map { |p| File.basename(p, ".rb") }.join(",")}"
+  end
+
+  def install_gem_offline!(gem_path, gem_home)
+    FileUtils.mkdir_p(gem_home)
+    dep_gems = resolve_local_dependency_gems!
+    cache_dir = File.join(gem_home, "cache")
+    FileUtils.mkdir_p(cache_dir)
+
+    install_env = offline_install_env(gem_home)
+
+    # Install the resolved local closure with --ignore-dependencies: the walker
+    # already gathered every runtime gem file, so RubyGems must not re-resolve
+    # (or touch the network). --local still rejects remote repositories.
+    (dep_gems + [gem_path]).each do |path|
+      staged = File.join(cache_dir, File.basename(path))
+      FileUtils.cp(path, staged)
+      out, status = Open3.capture2e(
+        install_env,
+        "gem", "install", staged,
+        "--install-dir", gem_home,
+        "--bindir", File.join(gem_home, "bin"),
+        "--no-document",
+        "--local",
+        "--ignore-dependencies",
+      )
+      abort "gem install failed (offline/local) for #{File.basename(path)}:\n#{out}" unless status.success?
+    end
+  end
+
+  def offline_install_env(gem_home)
+    env = ENV.to_h
+    %w[
+      BUNDLE_GEMFILE
+      BUNDLE_BIN_PATH
+      BUNDLE_ORIG_PATH
+      BUNDLER_VERSION
+      BUNDLE_PATH
+      BUNDLE_APP_CONFIG
+      RUBYOPT
+      RUBYLIB
+      RUBYPATH
+      GEM_PATH
+      GEM_HOME
+    ].each { |key| env.delete(key) }
+
+    env["GEM_HOME"] = gem_home
+    env["GEM_PATH"] = gem_home
+    env["HOME"] = gem_home
+    env
+  end
+
+  def resolve_local_dependency_gems!
+    gemspec = Gem::Specification.load(File.join(COMMUNITY_ROOT, "aethor.gemspec"))
+    abort "unable to load aethor.gemspec" unless gemspec
+
+    needed = {}
+    queue = gemspec.runtime_dependencies.dup
+    while (dep = queue.shift)
+      next if needed.key?(dep.name)
+
+      spec, gem_file = resolve_offline_dependency!(dep)
+      needed[dep.name] = gem_file
+      spec.runtime_dependencies.each { |child| queue << child }
+    end
+
+    puts "offline_deps=#{needed.keys.sort.join(",")}"
+    needed.values
+  end
+
+  # Prefer an installed specification that satisfies +dependency+, then fall back
+  # to a unique matching .gem under the configured offline cache directories.
+  # Returns [Gem::Specification, gem_file_path].
+  def resolve_offline_dependency!(dependency)
+    local = find_local_spec(dependency)
+    if local
+      gem_file = find_cached_gem_file(local)
+      abort "missing offline dependency gem file: #{local.name}-#{local.version}.gem" unless gem_file
+
+      return [local, gem_file]
+    end
+
+    matches = find_cached_dependency_matches(dependency)
+    abort "missing offline dependency: #{dependency.name} (#{dependency.requirement})" if matches.empty?
+
+    versions = matches.map { |spec, _path| spec.version }.uniq.sort
+    if versions.size > 1
+      abort "ambiguous offline dependency: #{dependency.name} (#{dependency.requirement}) matches #{versions.join(", ")}"
+    end
+
+    matches.first
+  end
+
+  def find_local_spec(dependency)
+    Gem::Specification
+      .find_all_by_name(dependency.name)
+      .select { |spec| dependency.requirement.satisfied_by?(spec.version) }
+      .max_by(&:version)
+  end
+
+  def acceptance_gem_cache_dirs
+    dirs = []
+    explicit = ENV["AETHOR_ACCEPTANCE_GEM_CACHE"]
+    dirs << File.expand_path(explicit) if explicit && !explicit.empty?
+    Gem.path.each do |root|
+      dirs << File.join(root, "cache")
+    end
+    dirs.uniq
+  end
+
+  def find_cached_gem_file(spec)
+    basename = "#{spec.name}-#{spec.version}.gem"
+    acceptance_gem_cache_dirs
+      .map { |dir| File.join(dir, basename) }
+      .find { |path| File.file?(path) }
+  end
+
+  # Returns [[spec, path], ...] for readable cached .gem files whose name and
+  # version satisfy +dependency+. Invalid/unreadable archives are skipped.
+  def find_cached_dependency_matches(dependency)
+    paths = acceptance_gem_cache_dirs.flat_map do |dir|
+      Dir.glob(File.join(dir, "#{dependency.name}-*.gem"))
+    end.uniq
+
+    matches = []
+    seen_versions = {}
+    paths.each do |path|
+      spec = read_cached_gem_spec(path)
+      next unless spec
+      next unless spec.name == dependency.name
+      next unless dependency.requirement.satisfied_by?(spec.version)
+      next if seen_versions[spec.version]
+
+      seen_versions[spec.version] = true
+      matches << [spec, path]
+    end
+    matches
+  end
+
+  def read_cached_gem_spec(path)
+    return nil unless File.file?(path)
+
+    Gem::Package.new(path).spec
+  rescue StandardError
+    nil
+  end
+
+  def installed_gem_root(gem_home)
+    specs = Dir.glob(File.join(gem_home, "gems/aethor-[0-9]*"))
+    abort "installed aethor gem dir missing under #{gem_home}" if specs.empty?
+
+    File.realpath(specs.max)
+  end
+
+  def scrubbed_env(gem_home)
+    env = ENV.to_h
+    %w[
+      BUNDLE_GEMFILE
+      BUNDLE_BIN_PATH
+      BUNDLE_ORIG_PATH
+      BUNDLER_VERSION
+      BUNDLE_PATH
+      BUNDLE_APP_CONFIG
+      RUBYLIB
+      RUBYOPT
+      RUBYPATH
+      GEM_PATH
+      GEM_HOME
+      AETHOR_PRODUCT_ROOT
+      AETHOR_ALLOW_TEMP_PRODUCT_ROOT
+      AETHOR_CREDENTIALS_USER
+      AETHOR_CREDENTIALS_PASSWORD
+    ].each { |key| env.delete(key) }
+
+    env.delete_if { |key, _| key.start_with?("BUNDLE_") }
+
+    env["GEM_HOME"] = gem_home
+    env["GEM_PATH"] = gem_home
+    env["PATH"] = [
+      File.join(gem_home, "bin"),
+      File.join(RbConfig::CONFIG["bindir"]),
+      "/usr/bin",
+      "/bin",
+    ].join(File::PATH_SEPARATOR)
+    env
+  end
+
+  def assert_boot!(env, work, gem_root, forbidden_roots)
+    script = <<~RUBY
+      work = #{work.inspect}
+      expected_gem_root = #{gem_root.inspect}
+      forbidden_roots = #{forbidden_roots.inspect}
+      unless File.realpath(Dir.pwd) == File.realpath(work)
+        raise "cwd must be work dir (pwd=" + Dir.pwd.inspect + " work=" + work.inspect + ")"
+      end
+      require "aethor/boot/community"
+      registered = [
+        Aethor::Extensions.commands_paths,
+        Aethor::Extensions.doctor_check_classes,
+        Aethor::Extensions.locale_globs,
+        Aethor::Extensions.configuration_kinds,
+      ]
+      abort "an extension registered after boot" unless registered.all?(&:empty?)
+
+      gem_root = File.realpath(Gem.loaded_specs.fetch("aethor").full_gem_path)
+      abort "gem root mismatch" unless gem_root == File.realpath(expected_gem_root)
+
+      load_path = $LOAD_PATH.map { |p| File.exist?(p) ? File.realpath(p) : p }
+      loaded = $LOADED_FEATURES.map { |p| File.exist?(p) ? File.realpath(p) : p }
+
+      forbidden_roots.each do |forbidden|
+        [load_path, loaded].each do |list|
+          list.each do |path|
+            next unless path.is_a?(String)
+            if path == forbidden || path.start_with?(forbidden + File::SEPARATOR)
+              abort "checkout leaked into paths: " + path
+            end
+          end
+        end
+      end
+
+      require "aethor/pipeline/product_root"
+      require "aethor/pipeline/modules/schema"
+      require "aethor/cli/command_loader"
+      product_root_path = File.realpath($LOADED_FEATURES.find { |f| f.end_with?("/aethor/pipeline/product_root.rb") })
+      abort "product_root not from gem" unless product_root_path.start_with?(gem_root + File::SEPARATOR)
+
+      puts "BOOT_OK gem_root=" + gem_root
+    RUBY
+
+    run_ruby!(env, work, script, label: "boot")
+  end
+
+  def assert_assets!(env, work, gem_root, forbidden_roots)
+    script = <<~RUBY
+      expected_gem_root = #{gem_root.inspect}
+      forbidden_roots = #{forbidden_roots.inspect}
+      require "aethor/boot/community"
+      require "aethor/pipeline/modules/schema"
+      require "aethor/support/locale/schema"
+      require "aethor/support/host_os/catalog"
+
+      gem_root = File.realpath(Gem.loaded_specs.fetch("aethor").full_gem_path)
+      abort "gem root mismatch" unless gem_root == File.realpath(expected_gem_root)
+
+      def assert_inside!(label, path, gem_root, forbidden_roots)
+        real = File.realpath(path)
+        unless real == gem_root || real.start_with?(gem_root + File::SEPARATOR)
+          abort label + " escapes gem root: " + real
+        end
+        forbidden_roots.each do |forbidden|
+          if real == forbidden || real.start_with?(forbidden + File::SEPARATOR)
+            abort label + " resolved under checkout: " + real
+          end
+        end
+        real
+      end
+
+      modules_root = assert_inside!(
+        "MODULES_ROOT",
+        Aethor::Pipeline::Modules::Schema::MODULES_ROOT,
+        gem_root,
+        forbidden_roots,
+      )
+      locales_root = assert_inside!(
+        "LOCALES_ROOT",
+        Aethor::Support::Locale::Schema::LOCALES_ROOT,
+        gem_root,
+        forbidden_roots,
+      )
+      host_os_root = assert_inside!(
+        "HOST_OS_ROOT",
+        Aethor::Support::HostOs::Catalog::ROOT,
+        gem_root,
+        forbidden_roots,
+      )
+
+      module_yml = Dir.glob(File.join(modules_root, "*/module.yml")).min
+      abort "no module.yml under installed modules/" unless module_yml
+      assert_inside!("module.yml", module_yml, gem_root, forbidden_roots)
+
+      compose_dir = File.join(gem_root, "compose")
+      abort "compose/ missing in gem" unless File.directory?(compose_dir)
+      assert_inside!("compose", compose_dir, gem_root, forbidden_roots)
+      compose_file = Dir.glob(File.join(compose_dir, "*.compose.yml")).min
+      abort "no compose yml in gem" unless compose_file
+
+      locale = Dir.glob(File.join(locales_root, "**/*.yml")).min
+      abort "no locale yml" unless locale
+      assert_inside!("locale", locale, gem_root, forbidden_roots)
+
+      host = Dir.glob(File.join(host_os_root, "**/*")).find { |p| File.file?(p) }
+      abort "no host_os profiles" unless host
+      assert_inside!("host_os", host, gem_root, forbidden_roots)
+
+      flow = File.join(gem_root, "vendor/interactor/flow.rb")
+      abort "vendor/interactor/flow.rb missing" unless File.file?(flow)
+      assert_inside!("flow", flow, gem_root, forbidden_roots)
+
+      rendering = Dir[
+        File.join(gem_root, "lib/aethor/pipeline/rendering/**/*.erb"),
+        File.join(gem_root, "lib/aethor/pipeline/rendering/**/*.css"),
+        File.join(gem_root, "lib/aethor/pipeline/rendering/**/*.html"),
+        File.join(gem_root, "lib/aethor/pipeline/rendering/**/*.svg"),
+      ].min
+      abort "rendering templates missing" unless rendering
+      assert_inside!("rendering", rendering, gem_root, forbidden_roots)
+
+      puts "ASSETS_OK modules=" + modules_root + " locales=" + locales_root
+    RUBY
+
+    run_ruby!(env, work, script, label: "assets")
+  end
+
+  def assert_package_managers!(env, work, gem_root, forbidden_roots)
+    script = <<~RUBY
+      expected_gem_root = #{gem_root.inspect}
+      forbidden_roots = #{forbidden_roots.inspect}
+      require "aethor/boot/community"
+      require "aethor/config/package_manager"
+
+      gem_root = File.realpath(Gem.loaded_specs.fetch("aethor").full_gem_path)
+      abort "gem root mismatch" unless gem_root == File.realpath(expected_gem_root)
+
+      def assert_inside!(label, path, gem_root, forbidden_roots)
+        real = File.realpath(path)
+        unless real == gem_root || real.start_with?(gem_root + File::SEPARATOR)
+          abort label + " escapes gem root: " + real
+        end
+        forbidden_roots.each do |forbidden|
+          if real == forbidden || real.start_with?(forbidden + File::SEPARATOR)
+            abort label + " resolved under checkout: " + real
+          end
+        end
+        real
+      end
+
+      apt = Aethor::Adapters::Registry.find(:package_managers, "apt")
+      adapters_dir = File.dirname(apt.method(:command).source_location.first)
+      assert_inside!("ADAPTERS_DIR", adapters_dir, gem_root, forbidden_roots)
+
+      expected = %w[apt homebrew pacman]
+      known = Aethor::Config::PackageManager.known_names
+      abort "known_names mismatch: " + known.inspect unless known == expected
+
+      helper = File.join(adapters_dir, "docker_ce_apt.rb")
+      abort "docker_ce_apt helper missing from gem" unless File.file?(helper)
+      assert_inside!("docker_ce_apt", helper, gem_root, forbidden_roots)
+
+      require "tmpdir"
+      require "fileutils"
+      Dir.mktmpdir("aethor-pm-acceptance-") do |tmpdir|
+        state_path = File.join(tmpdir, "package_manager")
+        expected.each do |stem|
+          path = File.join(adapters_dir, "\#{stem}.rb")
+          abort "adapter missing from gem: " + stem unless File.file?(path)
+          assert_inside!("adapter:" + stem, path, gem_root, forbidden_roots)
+
+          File.write(state_path, stem + "\\n")
+          adapter = Aethor::Config::PackageManager.adapter(state_path)
+          unless adapter.name == "Aethor::Adapters::Host::PackageManagers::" + stem.split("_").map(&:capitalize).join
+            abort "adapter class mismatch for " + stem
+          end
+
+          source = adapter.method(:command).source_location&.first
+          abort "adapter source missing for " + stem unless source
+          assert_inside!("adapter source:" + stem, source, gem_root, forbidden_roots)
+
+          %i[
+            command
+            available?
+            install
+            uninstall
+            installed?
+            list
+            update
+            upgrade
+            version
+            os_keys
+            supports_batch_install?
+          ].each do |meth|
+            abort "adapter " + stem + " missing " + meth.to_s unless adapter.respond_to?(meth)
+          end
+        end
+      end
+
+      require helper
+      abort "DockerCeApt missing" unless defined?(Aethor::Adapters::Host::PackageManagers::DockerCeApt)
+      docker_source = Aethor::Adapters::Host::PackageManagers::DockerCeApt.method(:managed?).source_location&.first
+      abort "docker_ce_apt source missing" unless docker_source
+      assert_inside!("docker_ce_apt source", docker_source, gem_root, forbidden_roots)
+
+      puts "PACKAGE_MANAGERS_OK adapters=" + known.join(",")
+    RUBY
+
+    run_ruby!(env, work, script, label: "package_managers")
+  end
+
+  def assert_cli!(env, work, gem_home)
+    aethor = File.join(gem_home, "bin/aethor")
+    abort "aethor executable missing" unless File.executable?(aethor) || File.file?(aethor)
+
+    version_out, version_status = Open3.capture2e(env, aethor, "--version")
+    abort "aethor --version failed:\n#{version_out}" unless version_status.success?
+    unless version_out.match?(/\A\d+\.\d+\.\d+\S*\n\z/)
+      abort "aethor --version is not the bare version:\n#{version_out}"
+    end
+
+    help_out, help_status = Open3.capture2e(env, aethor, "help")
+    abort "aethor help failed:\n#{help_out}" unless help_status.success?
+    abort "aethor help missing Runtime section" unless help_out.match?(/^Runtime:$/)
+    abort "aethor help missing status command" unless help_out.match?(/^  status\s/)
+
+    update_out, update_status = Open3.capture2e(env, aethor, "help", "self-update")
+    abort "aethor help self-update failed:\n#{update_out}" unless update_status.success?
+    abort "aethor help self-update missing --check:\n#{update_out}" unless update_out.include?("--check")
+
+    script = <<~RUBY
+      require "aethor/boot/community"
+      loader = Aethor::Cli::CommandLoader
+      entries = loader.load
+      names = entries.map(&:name)
+      %w[local workspace app root].each { |group| abort "missing group " + group unless names.include?(group) }
+      %w[init plan status test].each { |command| abort "missing command " + command unless names.include?(command) }
+
+      begin
+        loader.command_class_for_public_path("unknown_namespace verb")
+        abort "unknown namespace unexpectedly resolved"
+      rescue ArgumentError => error
+        unless error.message.include?("not available in this installation")
+          abort "unexpected refusal: " + error.message
+        end
+      end
+
+      local = loader.command_class_for_public_path("local plan")
+      abort "plan command class missing" unless local
+      puts "CLI_OK commands=" + names.sort.join(",")
+    RUBY
+
+    run_ruby!(env, work, script, label: "cli")
+  end
+
+  # Product workflows against the installed gem only.
+  # ProductRoots live under the checkout's +tmp/+ (durable / not OS-temp) so
+  # installation binding is exercised without +AETHOR_ALLOW_TEMP_PRODUCT_ROOT+.
+  def assert_product_workflows!(env, gem_home, gem_root, forbidden_roots)
+    aethor = File.join(gem_home, "bin/aethor")
+    base = File.join(COMMUNITY_ROOT, "tmp", "isolated-install-acceptance")
+    FileUtils.mkdir_p(base)
+
+    Dir.mktmpdir("run-", base) do |sandbox|
+      home = File.join(sandbox, "home")
+      state = File.join(sandbox, "state")
+      primary = File.join(sandbox, "workspaces", "primary")
+      secondary = File.join(sandbox, "workspaces", "secondary")
+      FileUtils.mkdir_p([home, state, primary, secondary])
+
+      workflow_env = env.merge("HOME" => home, "XDG_STATE_HOME" => state)
+      %w[AETHOR_PRODUCT_ROOT AETHOR_ALLOW_TEMP_PRODUCT_ROOT].each { |key| workflow_env.delete(key) }
+
+      seed_env = workflow_env.merge("AETHOR_PRODUCT_ROOT" => primary)
+      out, status = Open3.capture2e(seed_env, aethor, "init")
+      abort "init without a pack failed:\n#{out}" unless status.success?
+      abort "init without a pack did not stop to declare services:\n#{out}" unless out.include?("No service yet")
+      abort "seed missing pack" unless File.file?(File.join(primary, ".aethor", "workspace.yml"))
+
+      resolve_script = <<~RUBY
+        expected_gem_root = #{gem_root.inspect}
+        forbidden_roots = #{forbidden_roots.inspect}
+        require "aethor/boot/community"
+        require "aethor/pipeline/product_root"
+        require "aethor/pipeline/pack/loader"
+        require "aethor/pipeline/pack/resolver"
+        require "aethor/workspace/binding/installation_state"
+
+        gem_root = File.realpath(Gem.loaded_specs.fetch("aethor").full_gem_path)
+        abort "gem root mismatch" unless gem_root == File.realpath(expected_gem_root)
+
+        root = ENV.fetch("AETHOR_PRODUCT_ROOT")
+        Aethor::Pipeline::ProductRoot.require_pack!(root)
+        bundle = Aethor::Pipeline::Pack::Loader.load(root)
+        resolved = Aethor::Pipeline::Pack::Resolver.resolve(root)
+        binding = Aethor::Workspace::Binding::InstallationState.read
+        abort "installation binding missing" unless binding
+        abort "bound root mismatch" unless binding.product_root == File.realpath(root)
+        unless bundle.configurations.keys == ["local"]
+          abort "unexpected configs: " + bundle.configurations.keys.inspect
+        end
+        abort "resolved != local" unless resolved.configuration_name == "local"
+
+        loaded = $LOADED_FEATURES.map { |path| File.exist?(path) ? File.realpath(path) : path }
+        forbidden_roots.each do |forbidden|
+          loaded.each do |path|
+            next unless path.is_a?(String)
+            if path == forbidden || path.start_with?(forbidden + File::SEPARATOR)
+              abort "checkout leaked during workflow: " + path
+            end
+          end
+        end
+
+        puts "WORKFLOW_RESOLVE_OK bound=" + binding.product_root
+      RUBY
+      run_ruby!(seed_env, primary, resolve_script, label: "workflow_resolve")
+
+      doctor_out, = Open3.capture2e(seed_env, aethor, "doctor", "-v")
+      unless doctor_out.match?(/unsupported_configurations/i)
+        abort "doctor missing unsupported_configurations check:\n#{doctor_out}"
+      end
+      puts "WORKFLOW_DOCTOR_OK"
+
+      plan_out, plan_status = Open3.capture2e(seed_env, aethor, "plan")
+      abort "plan failed:\n#{plan_out}" unless plan_status.success?
+      puts "WORKFLOW_PLAN_OK"
+
+      second_env = workflow_env.merge("AETHOR_PRODUCT_ROOT" => secondary)
+      second_out, second_status = Open3.capture2e(second_env, aethor, "init")
+      abort "second ProductRoot init should refuse:\n#{second_out}" if second_status.success?
+      unless second_out.include?('bound to ProductRoot')
+        abort "second ProductRoot refusal missing binding message:\n#{second_out}"
+      end
+      puts "WORKFLOW_SECOND_ROOT_REFUSED_OK"
+
+      FileUtils.cp_r(File.join(primary, ".aethor"), File.join(secondary, ".aethor"))
+      help_out, help_status = Open3.capture2e(second_env, aethor, "help")
+      abort "help must remain usable with mismatched ProductRoot:\n#{help_out}" unless help_status.success?
+      puts "WORKFLOW_HELP_MISMATCH_OK"
+
+      unknown_out, unknown_status = Open3.capture2e(workflow_env, aethor, "unknown_namespace", "verb")
+      abort "unknown namespace should be refused:\n#{unknown_out}" if unknown_status.success?
+      abort "unknown namespace refusal unclear:\n#{unknown_out}" unless unknown_out.include?("Could not find command")
+      puts "WORKFLOW_UNKNOWN_NAMESPACE_REFUSED_OK"
+      puts "PRODUCT_WORKFLOWS_OK sandbox=#{sandbox}"
+    end
+  end
+
+  # No installed gem in the isolated home declares itself an extension.
+  def assert_no_extension_gems!(gem_home)
+    declaring = Dir.glob(File.join(gem_home, "specifications", "*.gemspec")).filter_map do |path|
+      spec = Gem::Specification.load(path)
+      spec.full_name if spec && !spec.metadata[EXTENSION_METADATA_KEY].to_s.strip.empty?
+    end
+    abort "extension gems installed in isolated GEM_HOME: #{declaring.inspect}" unless declaring.empty?
+    puts "NO_EXTENSION_GEMS_OK"
+  end
+
+  # Per-user state lives under XDG directories; nothing may appear inside the gem.
+  def assert_gem_root_unwritten!(gem_root)
+    written =
+      %w[.aethor render .agents]
+        .map { |name| File.join(gem_root, name) }
+        .select { |path| File.exist?(path) }
+    abort "files written inside the installed gem: #{written.inspect}" unless written.empty?
+    puts "GEM_ROOT_UNWRITTEN_OK"
+  end
+
+  def assert_metadata!(gem_home)
+    spec_path = Dir.glob(File.join(gem_home, "specifications/aethor-[0-9]*.gemspec")).max
+    abort "installed gemspec missing" unless spec_path
+
+    spec = Gem::Specification.load(spec_path)
+    runtime = spec.runtime_dependencies.map(&:name).sort
+    abort "runtime deps mismatch: #{runtime.inspect}" unless runtime == ALLOWED_RUNTIME_DEPS.sort
+    abort "gem name != aethor" unless spec.name == "aethor"
+    puts "META_OK runtime=#{runtime.join(",")}"
+  end
+
+  def run_ruby!(env, work, script, label:)
+    path = File.join(work, "#{label}_probe.rb")
+    File.write(path, script)
+    out, status = Open3.capture2e(env, RUBY, path, chdir: work)
+    puts out
+    abort "#{label} assertion failed" unless status.success?
+  ensure
+    FileUtils.rm_f(path) if path
+  end
+end
+
+InstalledGemAcceptance.main if $PROGRAM_NAME == __FILE__

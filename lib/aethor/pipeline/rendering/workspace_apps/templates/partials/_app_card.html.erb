@@ -1,0 +1,21 @@
+<li class="card" data-node="<%= app.fetch(:key) %>" data-role="<%= app.fetch(:role) %>">
+  <a class="card-link"
+     href="https://<%= app.fetch(:host) %>"
+     target="_blank"
+     rel="noopener noreferrer"
+     title="<%= open_in_new_tab_label %>">
+    <div class="cap-head">
+      <h3 class="card-name"><%= app.fetch(:name) %></h3>
+      <span class="card-host"><%= app.fetch(:display_host) %></span>
+    </div>
+    <p class="cap-description"><%= app.fetch(:description) %></p>
+    <svg class="card-arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M6 3h7v7M13 3 4 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+    </svg>
+  </a>
+</li>

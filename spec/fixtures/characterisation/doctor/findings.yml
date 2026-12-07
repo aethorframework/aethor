@@ -1,0 +1,55 @@
+---
+workspace:
+- ok
+- Workspace configuration is valid
+platform:
+- ok
+- Product pack configuration is valid
+profile:
+- ok
+- Local profile default is valid
+resolution:
+- ok
+- Capability resolution succeeded
+graph:
+- ok
+- Platform graph is valid
+modules:
+- ok
+- Module manifests bind to the platform graph
+networking:
+- ok
+- Networking and TLS wiring is valid
+observability:
+- ok
+- Observability pipeline wiring is valid
+unsupported_configurations:
+- ok
+- No unsupported configurations declared
+lock:
+- warning
+- aethor.lock does not exist yet
+images:
+- ok
+- Image check skipped (no aethor.lock yet)
+compose:
+- ok
+- 'Not rendered yet: aethor up renders it'
+renamed_stacks:
+- ok
+- No stack of a former name of this workspace is left
+workspace_clones:
+- warning
+- 1 service of workspace.yml is not cloned, so aethor up leaves it out
+workspace_apps:
+- ok
+- No present Rails workspace repositories to audit
+workspace_standardize:
+- ok
+- No present Rails workspace repositories to audit
+workspace_manifest:
+- ok
+- No present Rails workspace app has an aethor.yml
+discovery:
+- ok
+- Discovery is disabled for this profile

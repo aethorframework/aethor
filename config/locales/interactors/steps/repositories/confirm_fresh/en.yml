@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        confirm_fresh:
+          declined: "Nothing deleted."
+          unattended: "aethor sync --fresh deletes the clones and asks first: run it on a terminal, or pass --yes."

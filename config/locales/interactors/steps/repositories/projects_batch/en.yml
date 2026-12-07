@@ -1,0 +1,10 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        projects_batch:
+          spinning: "Initializing %{name}..."
+          unavailable: "a required project runtime is unavailable%{suffix}."
+          unavailable_suffix: " at step %{step}"
+          fail_error: "project runtime is not available"
+          with_step: "%{message} at step %{step}."

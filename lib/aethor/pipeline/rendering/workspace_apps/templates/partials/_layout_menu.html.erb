@@ -1,0 +1,15 @@
+<div class="layout-menu">
+  <button type="button"
+          class="layout-trigger"
+          data-layout-menu
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="layout-options"
+          title="<%= layout_menu_label %>"
+          aria-label="<%= layout_menu_label %>">
+    <span class="layout-current"><%= render.call(layout_choices.first.icon_partial) -%></span>
+  </button>
+  <div class="layout-options" id="layout-options" role="menu" aria-label="<%= layout_menu_label %>" hidden>
+    <%= render.collection("layout_button", layout_choices, as: :preset) -%>
+  </div>
+</div>

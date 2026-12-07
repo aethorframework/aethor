@@ -1,0 +1,11 @@
+en:
+  cli:
+    commands:
+      local:
+        down:
+          desc: Stop applications
+          long_desc: |-
+            Stop every service. With APP, or inside its checkout, stop only that service.
+          examples:
+            - aethor down
+            - aethor down cart

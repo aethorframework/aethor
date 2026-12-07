@@ -1,0 +1,14 @@
+Usage:  aethor self-update
+
+Update aethor the way it was installed: gem update for a RubyGems install, git
+pull for a checkout, and the command to run for Bundler.
+
+Examples:
+  aethor self-update
+  aethor self-update --check
+
+Options:
+      --check           Only report; exit 1 when an update is available
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

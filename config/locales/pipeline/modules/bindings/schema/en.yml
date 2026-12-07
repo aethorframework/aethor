@@ -1,0 +1,9 @@
+en:
+  pipeline:
+    modules:
+      bindings:
+        schema:
+          registry:
+            unknown_provider: unknown provider adapter %{provider}
+          module_adapter:
+            unsupported_sizing: module %{module_name} does not support sizing keys %{keys}

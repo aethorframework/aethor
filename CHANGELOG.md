@@ -1,0 +1,68 @@
+## [Unreleased]
+
+## [0.1.0] - 2026-12-21
+
+First release of the Community edition.
+
+### Added
+
+#### The CLI
+
+- `aethor` with 20 flat commands, each with one name and no aliases, in four sections of `aethor help`: Workspace (`init`, `add`, `remove`, `sync`), Runtime (`up`, `down`, `restart`, `status`, `logs`, `rebuild`, `profile`, `plan`), Applications (`shell`, `exec`, `test`, `debug`) and General (`doctor`, `help`, `self-update`, `implode`). Setup steps (host tools, lock, CA trust, reconcile) run inside `init`, `up` and `doctor --fix` instead of being commands of their own.
+- The help of every command is a summary of at most three lines, an `Examples:` block and its options as they are typed (`--profile NAME`, `-v, --verbose`); `aethor init help`, `aethor help init` and `aethor init --help` show the same page. The details are in `docs/commands.md`.
+- `aethor -v` and `aethor --version` print the version only. After a command, `-v` is `--verbose`.
+- On a terminal, the Aethor mark sits above `aethor`, `aethor help` and `aethor --version`: the logo in half blocks, drawn in the proportions of the terminal's cell, with the wordmark and the version (`A E T H O R · 0.1.0`) beside it. `AETHOR_LOGO=truecolor` draws it in 24-bit color. Into a pipe, with `NO_COLOR` or `TERM=dumb`, nothing is drawn; `FORCE_COLOR` draws it anyway.
+- The output speaks in the palette of the brand (`ok` in mint, `warning` in amber, `error` in coral, violet for titles and next steps), in 24-bit color where the terminal has it, else the nearest of 256, and never paints the terminal's background. On a light background (`AETHOR_THEME=light`, `COLORFGBG`, or the terminal's answer to OSC 11) it uses the deep shades. The palette, the logo, the spinners and the report writer come from `aethor-cli-kit`, shared with `aethorify`.
+- An error no command handles stops it with one line (`aethor init stopped: <what went wrong>`) and `Run it again with -v for the details.`, and exits 1; `-v` adds the class of the error and its backtrace.
+
+#### Workspaces
+
+- A workspace pack needs only `.aethor/workspace.yml`: its name (`metadata.name`, which also names the containers and the network of its stack) and its services. `local.yml` (how the workspace runs on this machine: host tools per OS and the runtime manager under `host:`, the container runtime, the network and the profiles) comes from a default packaged with `aethor` until the pack has its own; `aethor init --eject` writes it to edit it and never overwrites a file. The pack `apiVersion` is `aethorframework.org/v1alpha1`.
+- `aethor init REMOTE...` creates the pack with those services (without a remote it asks for the first one on a terminal), installs the host tools, writes `aethor.lock`, clones the repositories into `<product root>/<name>`, renders and starts the stack, initializes the projects on the first run and prints the apps portal URL. It reports in phases (`Workspace`, `This machine`, `Services`, `Containers`, `Projects`), one line each, with the detail only when a phase warns or fails, or with `-v`. It asks once for the host changes it needs (`--yes` accepts them, `--profile` picks the profile) and every run converges.
+- `aethor add REMOTE` records an existing repository and runs `init`; `aethor add NAME` creates a service with `aethorify new` (installed with `gem install aethorify`).
+- `aethor remove NAME` takes a service out of `workspace.yml`, stops and removes its container and renders the stack again. The clone stays unless `--delete`, which asks first (`--yes` accepts).
+- `aethor sync` pulls every clone and initializes its project again; `aethor sync --fresh` purges the stack (named volumes stay), deletes the clones and clones and initializes them again, after asking.
+- `services.skip` in `local.yml` leaves services out on one machine: they stay in the shared `workspace.yml` but are not cloned, rendered, initialized or checked there.
+- A service in `workspace.yml` takes an optional `displayName` and `description`; they reach the service as `AETHOR_SERVICE_DISPLAY_NAME` and `AETHOR_SERVICE_DESCRIPTION` and name it in the apps portal.
+- A workspace renamed in `workspace.yml` keeps working: `aethor up` and `aethor init` stop the stack of its former name, which holds the ports of the stack, before they start (its volumes stay), and `aethor doctor` reports such a stack.
+- One durable product root per installation, checked by every command on a pack and relocated with `aethor init --rebind`, which also stops the stacks of the workspace bound before (their volumes stay). When the bound root no longer holds a workspace pack, `aethor init` moves the binding to the new workspace and says so. A product root under OS temporary storage, judged by where the directory really is, is refused.
+
+#### Services
+
+- A service can describe itself in an `aethor.yml` at its root (`kind: Service`, the [service schema](https://schema.aethorframework.org/service/v1.json), which `aethorify` writes): the development Dockerfile and mount point (`spec.build`), the port and health route (`spec.http`), the database engine (`spec.database.engine`; `none` leaves out `DATABASE_URL` and the wait for the database), and its name and description (`metadata.displayName`, `metadata.description`), which `workspace.yml` can override. Each setting has a default, so a service with no file still runs. A file the schema rejects stops that service from being rendered, with the reason.
+- Workspace apps get a health check on Rails' `/up` route. `aethor up` waits for it, and project initialization runs `db:prepare` in the container once it is healthy.
+- A `.ruby-version` written as `ruby-X.Y.Z` is read as `X.Y.Z`, for the mise install and for the `RUBY_VERSION` build argument of `Dockerfile.dev`.
+- `aethor shell`, `exec`, `test` (RSpec in the application container) and `debug` take the application as their first argument, or use the checkout around the current directory, or the only application.
+
+#### The stack
+
+- A local reconcile engine renders a Docker Compose stack from the pack and starts it on Docker or Podman. `aethor plan` lists what would change (`-v` lists every resource), `aethor up` applies it after starting the stack, and `aethor status` shows the services in a compact table (`-v` adds every column and the observed resources).
+- Modules for PostgreSQL, Redis, RabbitMQ, MinIO, Mailpit, Consul, Traefik, mkcert, Prometheus, Grafana, Jaeger and OpenTelemetry.
+- The host tools come from the adapters the workspace uses (the container runtime, the TLS module, the runtime manager), so a pack lists under `host.tools` only extra ones, and `aethor doctor` names the adapter a missing tool is for.
+- `aethor up` and `aethor init` start every service they can: a service whose image is unavailable or fails to build, and the services that depend on it, are left out and reported. A service declared in `workspace.yml` with no clone is named at the end of `aethor up`.
+- Ingress adapters: routes are declared without ingress details and an adapter turns them into the ingress configuration. Community ships the Traefik adapter; its dashboard is served at `https://<ingress>.<domain>`.
+- `aethor profile` lists the local pack profiles, and `aethor profile NAME` switches to one.
+- Without `-v`, the error output of a failed step is printed under its status line, its first 3 and last 7 lines when it is long.
+
+#### The apps portal
+
+- `https://apps.<workspace>.localhost`, printed by `init`, `up`, `restart` and `status`: the active microservices and capabilities drawn as an interactive architecture graph, with links taken from the rendered Compose document and the module manifests (ingress routes, injected variables, `depends_on`, module dependencies). The graph can be zoomed, panned and rearranged, has three layout presets (layered, lanes, orthogonal) and a legend of roles and links. A sidebar lists the microservices, the capabilities that run and the available ones; PostgreSQL shows its connection settings as click-to-copy fields. The page uses the Aethor brand (logo, palette, Exo 2), has light and dark modes, and loads nothing from the network.
+
+#### Doctor
+
+- `aethor doctor` reports in four sections (the workspace, this machine, the containers and the services): one line for a section without problems, each problem on its own line under it, then the counts and one numbered list of next steps. `-v` prints every check with its id.
+- Its checks include the pack and the profile, the host tools and the runtime, every image pinned in `aethor.lock` (on this machine or on its registry), an ingress without TLS, the stack of a former workspace name, services that are not cloned, each service's `aethor.yml` against the schema (and its API versions and required modules), and what `aethorify init` would still apply to an app or leaves alone because the app changed it (asked to `aethorify init --dry-run --json`, from `aethorify` 0.5.0).
+- `aethor doctor --fix` lists what it can repair on this machine (install the missing host tools, start the container engine, write `aethor.lock`, trust the local HTTPS CA), asks once, applies it and checks again. `--yes` accepts without asking; without a terminal it lists the repairs and stops.
+
+#### Install and extensions
+
+- Per-user state (install preferences, locale, bootstrap marker, product root binding) in `${XDG_STATE_HOME:-~/.local/state}/aethor/`. Nothing is written inside the installed gem.
+- `aethor self-update` updates aethor the way it was installed: `gem update` for RubyGems installs (`--check` only reports, and exits 1 when an update is available), `bundle update` for Bundler installs, and `git pull --ff-only` plus `bundle install` for development checkouts.
+- `aethor implode` purges the platform Compose stack, prunes the build cache, removes the per-user state and data directories and prints the command that removes the program.
+- `Aethor::Extensions`: gems that set `spec.metadata["aethor_extension"]` add commands, doctor checks, locales, configuration kinds, adapters and packages.
+- Apache-2.0 license with a Contributor License Agreement, trademark policy and code of conduct.
+
+### Notes
+
+- Community is local-only.
+- Runtime dependencies: `aethor-cli-kit`, `dry-validation`, `i18n`, `interactor`, `json_schemer`, `thor`, `tsort` and `tty-prompt`.

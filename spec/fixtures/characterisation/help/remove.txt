@@ -1,0 +1,17 @@
+Usage:  aethor remove NAME
+
+Remove NAME from .aethor/workspace.yml, stop and remove its container and
+render the stack again. The clone stays unless --delete. To leave a service out
+on one machine only, list it in services.skip of local.yml.
+
+Examples:
+  aethor remove orders
+  aethor remove orders --delete
+  aethor remove orders --delete --yes
+
+Options:
+      --delete          Also delete the clone (asks first)
+      --yes             Delete the clone without asking
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

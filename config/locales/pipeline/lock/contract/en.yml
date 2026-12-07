@@ -1,0 +1,6 @@
+en:
+  pipeline:
+    lock:
+      contract:
+        must_be_mapping: must be a mapping
+        is_missing: is missing

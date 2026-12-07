@@ -1,0 +1,75 @@
+/* Links of the graph: the bands behind the rows of a preset that has them (the lanes), the links and
+   their arrows, and the highlight of a card and what it links to. architecture/links.js draws them. */
+.graph .band {
+  fill: color-mix(in srgb, var(--role, var(--accent)) 7%, transparent);
+  stroke: none;
+}
+
+.graph .band-label {
+  font: 600 0.7rem "Exo 2", system-ui, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  fill: var(--role, var(--muted));
+}
+
+.graph .edge path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  filter: url("#edge-shadow");
+  transition: opacity var(--ease), stroke-width var(--ease);
+}
+
+/* A link floats over the blueprint as the cards do, its shadow cast below it, arrow included. */
+.graph .edge-shadow feDropShadow {
+  flood-color: var(--shadow);
+}
+
+.graph .edge-traffic path {
+  stroke: var(--aethor-thor-light);
+}
+
+.graph .edge-uses path {
+  stroke: var(--accent);
+}
+
+.graph .edge-requires path {
+  stroke-dasharray: 5 5;
+}
+
+.graph .edge text {
+  font: 0.7rem var(--mono);
+  fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.graph .arrow {
+  fill: var(--muted);
+}
+
+.graph .arrow-traffic {
+  fill: var(--aethor-thor-light);
+}
+
+.graph .arrow-uses {
+  fill: var(--accent);
+}
+
+.graph.has-focus .edge,
+.graph.has-focus ul.graph-nodes > li {
+  opacity: 0.25;
+  transition: opacity var(--ease);
+}
+
+.graph.has-focus .edge.is-near,
+.graph.has-focus ul.graph-nodes > li.is-near {
+  opacity: 1;
+}
+
+.graph.has-focus .edge.is-near path {
+  stroke-width: 2.4;
+}

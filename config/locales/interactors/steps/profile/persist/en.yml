@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      profile:
+        persist:
+          missing: "Profile name is required."
+          switched: "Switched to %{name}"

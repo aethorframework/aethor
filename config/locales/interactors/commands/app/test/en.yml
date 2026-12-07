@@ -1,0 +1,10 @@
+en:
+  interactors:
+    commands:
+      app:
+        test:
+          missing_helper: Missing %{service} script/helpers/container_rspec.sh; cannot run aethor test.
+          missing_helper_resolution: 'From the app checkout run: aethorify init'
+          failed: Unable to run RSpec for %{service}.
+          fail_missing_helper: missing container_rspec helper for %{service}
+          fail_error: unable to run rspec for %{service}

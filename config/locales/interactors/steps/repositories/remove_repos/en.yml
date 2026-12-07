@@ -1,0 +1,14 @@
+en:
+  interactors:
+    steps:
+      repositories:
+        remove_repos:
+          spinning: "Removing %{slug}..."
+          empty: "No local repos to remove."
+          start:
+            one: "Removing %{count} local repo..."
+            other: "Removing %{count} local repos..."
+          removed: "removed."
+          missing: "already absent; skipping."
+          failed: "failed; remove it manually."
+          skipped: "skipped; remove it manually."

@@ -1,0 +1,12 @@
+en:
+  interactors:
+    steps:
+      init:
+        close:
+          app: APP
+          purposes:
+            status: shows what is running
+            shell: opens a shell in a service
+            doctor: says what keeps the containers from starting
+            up: starts the containers
+            sync: initializes the projects once they run

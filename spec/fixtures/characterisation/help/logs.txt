@@ -1,0 +1,13 @@
+Usage:  aethor logs [APP]
+
+Follow the logs of every running service, or of APP.
+
+Examples:
+  aethor logs
+  aethor logs cart --no-follow
+
+Options:
+      --no-follow       Print the logs once instead of following them
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

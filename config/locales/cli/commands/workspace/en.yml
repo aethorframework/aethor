@@ -1,0 +1,6 @@
+en:
+  cli:
+    commands:
+      workspace:
+        namespace_description: Manage the product workspace pack lifecycle
+        namespace_title: Workspace

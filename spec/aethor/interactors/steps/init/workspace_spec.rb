@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+require "aethor/interactors/steps/init/workspace"
+
+RSpec.describe Aethor::Interactors::Steps::Init::Workspace do
+  let(:report) { instance_double(Aethor::Presenters::Init) }
+  let(:root) { File.join(Dir.home, "acme") }
+
+  def summary
+    text = nil
+    allow(report).to receive(:phase) { |_label, _context, &block| text = block.call }
+    described_class.call(init_report: report)
+    text
+  end
+
+  before do
+    described_class.flow_steps.each { |step| allow(step).to receive(:call!) }
+    allow(Aethor::Pipeline::ProductRoot).to receive(:current).and_return(Pathname(root))
+    allow(Aethor::Pipeline::Pack::ActiveProfile).to receive(:local_name).and_return("default")
+  end
+
+  it "prepares the pack, then selects the profile" do
+    expect(described_class.flow_steps)
+      .to eq([Aethor::Interactors::Steps::Workspace::Prepare, Aethor::Interactors::Steps::Profile::Select])
+  end
+
+  it "names the product root under the home directory and the profile" do
+    expect(summary).to eq("~/acme, profile default")
+  end
+
+  it "keeps a product root outside the home directory as it is" do
+    allow(Aethor::Pipeline::ProductRoot).to receive(:current).and_return(Pathname("/srv/acme"))
+    expect(summary).to eq("/srv/acme, profile default")
+  end
+
+  it "runs as the Workspace phase" do
+    summary
+    expect(report).to have_received(:phase).with("Workspace", anything)
+  end
+end

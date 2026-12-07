@@ -1,0 +1,14 @@
+en:
+  interactors:
+    steps:
+      stack:
+        soft_start:
+          skip: "Runtime unavailable; skipping stack start."
+          skip_detail: "%{message}. Skipping stack start."
+          tls_tool_skip: "%{tool} is required for local HTTPS; run aethor doctor --fix, then aethor up."
+          spinner_refreshing: "Refreshing compose..."
+          spinner: "Starting local stack..."
+          started: "started."
+          failed: "failed."
+          unexpected: "unexpected result."
+          fail_error: "unable to start."

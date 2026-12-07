@@ -1,0 +1,15 @@
+Usage:  aethor shell [APP] [COMMAND...]
+
+Open an interactive shell in the container of APP: bash, or the command you
+pass. APP defaults to the service of the current directory, or to the only one.
+Needs a terminal.
+
+Examples:
+  aethor shell
+  aethor shell cart
+  aethor shell cart sh
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

@@ -1,0 +1,15 @@
+en:
+  cli:
+    commands:
+      local:
+        plan:
+          desc: Show what aethor up would change
+          long_desc: |-
+            Show what aethor up would change (stack start, migrations, image roll-outs), or why it
+            cannot tell. Nothing above the summary means nothing would change.
+          examples:
+            - aethor plan
+            - aethor plan -v
+            - aethor plan --profile minimal
+          options:
+            profile: Plan for this local profile instead of the one named default

@@ -1,0 +1,18 @@
+<li class="cap cap-detail" data-node="<%= cap.fetch(:id) %>" data-role="<%= cap.fetch(:role) %>">
+  <button class="cap-body"
+          type="button"
+          data-flyout="<%= cap.flyout_id %>"
+          aria-haspopup="dialog"
+          aria-controls="<%= cap.flyout_id %>"
+          title="<%= details_label %>">
+    <%= render.call("capability_card_body") -%>
+    <svg class="cap-arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+      <path d="M6 3l5 5-5 5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+    </svg>
+  </button>
+</li>

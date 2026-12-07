@@ -1,0 +1,15 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Workspace
+
+metadata:
+  name: sample
+  displayName: Sample Workspace
+  description: Generic product workspace pack template
+
+services:
+  # The name and description of a service come from metadata.displayName and metadata.description of
+  # the aethor.yml at its root; displayName and description here override them.
+  app:
+    repository:
+      remote: git@github.com:example/app.git
+      branch: main

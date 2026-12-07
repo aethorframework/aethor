@@ -1,0 +1,13 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        workspace_clones:
+          ok: Every service of workspace.yml is cloned
+          ok_none: workspace.yml declares no services
+          missing:
+            one: "1 service of workspace.yml is not cloned, so aethor up leaves it out"
+            other: "%{count} services of workspace.yml are not cloned, so aethor up leaves them out"
+          line: "%{alias}: declared in workspace.yml, but not cloned in the product root"
+          action: aethor init
+          purpose: clones %{names}

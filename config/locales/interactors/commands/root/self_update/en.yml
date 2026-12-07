@@ -1,0 +1,30 @@
+en:
+  interactors:
+    commands:
+      root:
+        self_update:
+          unknown_install: Could not tell how aethor was installed; update it with the tool that installed it.
+          unavailable: could not reach the gem server; check your connection and try again
+          not_installed: not installed
+          outdated: "%{name} %{current} -> %{latest}"
+          up_to_date: "%{name} %{current} is up to date"
+          not_published: "%{name} %{current}: no release published on the gem server"
+          all_up_to_date: Everything is up to date.
+          nothing_to_update: Nothing to update.
+          update_available: An update is available; run aethor self-update to install it.
+          updating: Running gem update %{names}...
+          updated: gem update finished
+          update_failed: gem update failed; run aethor self-update -v to see its output.
+          permission_denied: gem update cannot write to the gem directory of this Ruby. Use a Ruby installed under your home directory (for example with %{runtime_manager} or rbenv), install aethor there and run aethor self-update again.
+          now_at: "%{name} is now %{version}"
+          run_doctor: Run aethor doctor to check the installation.
+          reshim_failed: "%{tool} reshim failed; run it yourself so the new executables are found."
+          bundler: 'This installation is managed by Bundler. Run: %{command}'
+          checkout_check: Development checkout at %{root}; --check only compares published releases.
+          git_missing: git is not available on PATH; install git and retry
+          pulling: Updating the checkout at %{root}...
+          pull_failed: git pull --ff-only failed; resolve local commits or conflicts, then retry
+          bundling: Running bundle install in %{root}...
+          bundle_failed: bundle install failed; run it yourself to see the error
+          step_done: done
+          checkout_updated: Checkout at %{root} updated.

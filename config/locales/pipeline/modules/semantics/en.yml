@@ -1,0 +1,13 @@
+en:
+  pipeline:
+    modules:
+      semantics:
+        unregistered_module_name: metadata.name is not a registered platform module
+        provides_required: capabilities.provides is required
+        provides_must_be_array: capabilities.provides must be an array
+        unregistered_dependency: "dependencies.modules[%{index}] is not a registered platform module"
+        dependency_capability_must_be_string: "dependencies.capabilities[%{index}] must be a string"
+        unknown_dependency_capability: "dependencies.capabilities[%{index}] is not a known capability token"
+        compose_missing_file: "assets.compose references missing file %{relative}"
+        provides_must_be_string: "capabilities.provides[%{index}] must be a string"
+        unknown_capability_token: "capabilities.provides[%{index}] is not a known capability token"

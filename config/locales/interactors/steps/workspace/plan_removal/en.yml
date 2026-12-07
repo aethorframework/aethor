@@ -1,0 +1,8 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        plan_removal:
+          unknown: "%{name} is not a service of .aethor/workspace.yml (%{known})."
+          no_services: no services declared
+          cancelled: "Nothing removed."

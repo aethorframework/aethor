@@ -1,0 +1,132 @@
+/* Toolbar of the graph: the buttons that stand up along the right side of the frame (zoom, fit, the
+   layout menu, the legend, put the cards back) and the layout menu, one entry per preset. Hidden
+   without the script, or on a phone, where the graph is a plain grid. */
+.zoom {
+  display: none;
+}
+
+.graph.is-live .zoom {
+  position: absolute;
+  right: calc(var(--ruler, 0px) + 0.6rem);
+  bottom: calc(var(--ruler, 0px) + 0.6rem);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  cursor: default;
+}
+
+.zoom > button,
+.layout-trigger {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color var(--ease), color var(--ease);
+}
+
+.zoom > button[aria-pressed="true"],
+.layout-trigger[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+  color: var(--accent);
+}
+
+.zoom > button:hover,
+.zoom > button:focus-visible,
+.layout-trigger:hover,
+.layout-trigger:focus-visible {
+  border-color: var(--accent);
+  color: var(--fg);
+  outline: none;
+}
+
+.layout-current {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+/* The layout menu opens to the left of the toolbar, one entry per preset. */
+.layout-menu {
+  position: relative;
+}
+
+.layout-options {
+  position: absolute;
+  right: calc(100% + 0.5rem);
+  bottom: 0;
+  display: grid;
+  gap: 0.2rem;
+  width: 17rem;
+  padding: 0.35rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.7rem;
+  background: var(--bg);
+  box-shadow: 0 18px 40px -18px var(--glow);
+}
+
+.layout-options[hidden] {
+  display: none;
+}
+
+.layout-options button {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.layout-options button:hover,
+.layout-options button:focus-visible {
+  border-color: var(--rule);
+  background: var(--surface-hover);
+  outline: none;
+}
+
+.layout-options button[aria-checked="true"] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+}
+
+.layout-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--accent);
+}
+
+.layout-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.layout-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* One line: a hint too long for the menu ends in an ellipsis instead of wrapping. */
+.layout-hint {
+  overflow: hidden;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

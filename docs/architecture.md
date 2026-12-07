@@ -1,0 +1,205 @@
+# Architecture
+
+How aethor is built, for a person or an agent who has not read the code. The rules for changing it are
+in [`agents/standards.md`](agents/standards.md) and the step-by-step tasks in
+[`workflows/`](workflows/README.md).
+
+## What it is
+
+aethor is one Ruby gem with one entry point, the `aethor` command. It takes a **workspace pack** (the
+`.aethor/` directory of a product root), decides which **modules** the stack needs, renders Docker
+Compose files and keeps the result running. The Community edition is local-only and serves one product
+root per OS user.
+
+| Piece | What it is |
+|---|---|
+| **Workspace pack** | `.aethor/workspace.yml` (the services, shared by every target) and `local.yml` (how they run on this machine: `host:` tools per OS and runtime manager, runtime, network, and profiles, which module provides each capability). Only `workspace.yml` is required: `Pack::Paths` takes `local.yml` from `examples/workspace-pack/` until the pack has its own (`aethor init --eject`) |
+| **Module** | One piece of shared infrastructure: `modules/<name>/module.yml` plus `compose/<name>.compose.yml`. The gem ships twelve: postgres, redis, rabbitmq, minio, mailpit, consul, traefik, mkcert, prometheus, grafana, jaeger and otel |
+| **Capability** | What a module provides (`database`, `cache`, `messaging`, `storage`, `mail`, `discovery`, `ingress`, `tls`, and the observability facets `metrics`, `dashboards`, `tracing`). A profile names the module for each |
+| **Service** | A Rails API application listed in `workspace.yml`, cloned into `<product root>/<name>`. Its optional `aethor.yml` (`Workspace::Apps::ServiceManifest`) says how it builds and runs and how it is named; `Config::Entries::Repository` takes the name and description from `workspace.yml`, then from that file, then the key |
+| **Adapter** | The tool behind something interchangeable: the tool of each capability (one per module), a package manager, a runtime manager, a VCS, a hook manager, a container runtime. All are found through `Aethor::Adapters::Registry` |
+
+The gem ships `lib/`, `modules/`, `compose/`, `config/`, `examples/`, `vendor/` and the license files,
+as listed in `MANIFEST`. Everything else (`spec/`, `script/`, `docs/`, `plans/`) is for maintainers.
+
+## The pipeline
+
+Every command that touches the stack walks the same stages, in this order. Each stage lives in
+`lib/aethor/pipeline/<stage>/` and most have the same files: `engine.rb` (the entry), `schema.rb`
+(constants), `errors.rb`, `validator.rb`.
+
+| # | Stage | Directory | What it does |
+|---|---|---|---|
+| 1 | Pack | `pack/` | Reads and validates `workspace.yml` and the configuration documents; picks the active profile |
+| 2 | Modules | `modules/` | Discovers `modules/*/module.yml` and checks each manifest |
+| 3 | Resolution | `resolution/` | Chooses the active modules, orders them and resolves the capabilities they depend on |
+| 4 | Graph | `graph/` | Builds the nodes and edges of the resolved stack |
+| 5 | Wiring | `networking/`, `observability/` | Adds what the capabilities need: ingress routes, TLS, DNS, metrics scrape targets, tracing |
+| 6 | Rendering | `rendering/` | Produces the Compose file and the config files (and the apps portal) |
+| 7 | Reconcile | `reconcile/` | Compares the plan with what runs and applies the difference (stack, app migrations, image roll-outs) |
+| 8 | Runtime | `runtime/` | Starts, stops and inspects through the container runtime (Docker or Podman) |
+
+Around the pipeline: `lock/` generates and checks `aethor.lock` (the pinned images), `doctor/` runs
+checks over every stage, `modules/bindings/` holds the provider contracts, and
+`lib/aethor/workspace/binding/` enforces the one-product-root binding. The tools each stage uses (the
+ingress, the TLS tool, the database...) are capability adapters in `lib/aethor/adapters/capabilities/`;
+`pipeline/capability_registry.rb` reads the module of each capability from them.
+`lib/aethor/pipeline/README.md` lists the stages the same way.
+
+`aethor plan` runs stages 1 to 7 and prints the plan. `aethor up` renders, starts the stack and applies
+the plan. `aethor doctor` runs the checks without changing anything (`--fix` offers to repair this machine).
+
+## From a command to the pipeline
+
+A command is three small layers, each in its own directory:
+
+```
+lib/aethor/cli/commands/<group>/<verb>.rb          Thor: arguments, options, help text key
+lib/aethor/interactors/commands/<group>/<verb>.rb  the use case: one organizer per verb
+lib/aethor/interactors/steps/<topic>/              the steps an organizer runs, shared between verbs
+lib/aethor/workspace/, host/, adapters/, pipeline/ the work the steps call
+```
+
+- **`cli/`** is what the user types. `cli/commands/<group>.rb` is a help section (`Group`) and its
+  verbs sit in `cli/commands/<group>/`. The command loader (`cli/command_loader/`) discovers them by
+  directory, and extensions add directories. `cli/public_contract.rb` fixes the section order and the
+  order of the verbs inside each section. `cli/concerns/` holds what several commands share (resolving
+  an application, consent prompts, reconcile mode).
+- **`interactors/`** holds one use case per command, with the shell, prompt and spinner injected so a
+  spec can run it. `interactors/base.rb` is the shared base. `interactors/commands/` has exactly one
+  file per verb of `cli/commands/` (`help` has none): an organizer that runs steps from
+  `interactors/steps/<topic>/` in order. Thor calls one interactor per verb and never sequences them.
+  A step that has to ask in the middle of a sequence (the answer depends on what an earlier step did)
+  asks through `consent`, which the CLI injects (`cli/consent.rb`); the prompts stay in `cli/`. A step
+  stops the verb without an error with `halt` (exit 0) after it said why.
+- **`workspace/`** is the user's workspace: `apps/` (detecting an application, its init steps and the
+  container contract), `repositories/`, `skills/` and `binding/` (the product root of the installation).
+  **`host/`** is the machine: the tool catalog and installer, and the consent and guidance for host changes.
+- **`presenters/`** formats results and guidance.
+- **The look of the terminal is not here.** The palette, the logo, the status column of reports, the spinners
+  and the layout of the help come from the gem `aethor-cli-kit` (`AethorKit`), which `aethorify` uses too.
+  `aethor` gives it what is its own through `lib/aethor/support/kit.rb`: the version the logo shows and the
+  words it prints (`config/locales/support/kit/en.yml`). To change a color, a frame or a layout, change the
+  kit and raise its version; the characterisation fixtures here show the effect when `aethor` takes it.
+
+The four groups and their commands:
+
+| Group | Commands |
+|---|---|
+| `workspace` | `init`, `add`, `remove`, `sync` |
+| `local` | `up`, `down`, `restart`, `status`, `logs`, `rebuild`, `profile`, `plan` |
+| `app` | `shell`, `exec`, `test`, `debug` |
+| `root` | `doctor`, `help`, `self-update`, `implode` |
+
+An application is named by its first argument. When it is omitted, the command uses the checkout the
+user is in, or the only application of the workspace.
+
+## Where things are
+
+`lib/aethor/README.md` is the map of the gem, and every directory under `lib/aethor/` has a
+`README.md` saying what goes in it and what does not (`spec/package/layout_directories_spec.rb` fails
+on a directory without one, and on a top-level directory the map does not name).
+
+```
+bin/aethor                  entry point of the command
+bin/sandbox                 maintainer tool: build and try the gem in an isolated sandbox
+lib/aethor/
+  boot/                     loads extensions and locales, then the CLI (community.rb, entry.rb)
+  cli/                      THE COMMANDS: Thor classes, command loader, shared concerns
+  interactors/              ONE USE CASE PER COMMAND, plus reusable steps (stack, repos, runtime...)
+  workspace/                the user's workspace: apps, repositories, skills, installation binding
+  host/                     the machine: tool catalog and installer, host consent and guidance
+  presenters/               how results and guidance are shown
+  pipeline/                 THE PIPELINE: pack, modules, resolution, graph, networking,
+                            observability, rendering, reconcile, runtime, lock, doctor
+  adapters/                 interchangeable tools, found through registry.rb: host/ (package managers,
+                            runtime managers, vcs, hook managers), runtime/ (docker, podman), capabilities/
+  config/                   per-user install preferences and the host tool catalog
+  extensions/               the extension API (registry, loader, policies, configuration kinds)
+  support/                  small helpers: process runner, host OS, XDG paths, locale, kit glue,
+                            validation helpers
+modules/<name>/module.yml   one manifest per module
+compose/<name>.compose.yml  the Compose fragment of each module
+config/locales/             every user-visible string, mirroring lib/ (I18n)
+config/host_os/             host tools per operating system
+examples/workspace-pack/    the sample workspace.yml `aethor init` copies, and the packaged defaults of the other files
+script/                     generate_manifest, installed_gem_acceptance, sandbox
+dev/                        maintainer tools, never packaged: move.rb, load_every_file.rb, dead_code/,
+                            mirror_allowlist.yml
+spec/                       mirrors lib/aethor/; spec/package holds the packaging and boundary specs
+docs/                       this documentation
+```
+
+### Where does a file go?
+
+| It is | It goes in |
+|---|---|
+| An `aethor` command | `lib/aethor/cli/commands/<group>/<verb>.rb`, its use case in `lib/aethor/interactors/commands/<group>/` ([adding a command](workflows/adding-a-command.md)) |
+| A piece of shared infrastructure (a database, a broker) | `modules/<name>/module.yml` and `compose/<name>.compose.yml` ([adding a module](workflows/adding-a-module.md)) |
+| A tool that can be swapped (an ingress, a package manager, a database) | `lib/aethor/adapters/<group>/<kind>/<tool>.rb` ([adding an adapter](workflows/adding-an-adapter.md)) |
+| A step an organizer runs | `lib/aethor/interactors/steps/<topic>/`, under the topic it acts on |
+| Knowledge of the user's checkouts (apps, repositories, skills) | `lib/aethor/workspace/` |
+| A check or action on the host that is not one tool's knowledge | `lib/aethor/host/` |
+| The wording of a consent or remediation | `lib/aethor/presenters/guidance/` |
+| A color, the logo, a spinner frame or the layout of the help | The gem `aethor-cli-kit` (its own repository), never a copy here |
+| The version or the words the kit prints for `aethor` | `lib/aethor/support/kit.rb` and `config/locales/support/kit/` |
+| A stage of the pipeline | `lib/aethor/pipeline/<stage>/` |
+| A health check | `lib/aethor/pipeline/doctor/checks/` ([adding a doctor check](workflows/adding-a-doctor-check.md)) |
+| A user-visible string | `config/locales/`, in the directory that mirrors the file using it |
+| A process or OS helper used everywhere | `lib/aethor/support/` |
+| A maintainer tool | `script/` or `bin/sandbox` |
+
+## The workspace binding
+
+The first successful `aethor init` claims the product root and stores it in
+`${XDG_STATE_HOME:-~/.local/state}/aethor/community-installation.yml`. Every command on a pack checks it
+(`Pipeline::ProductRoot.require_pack!`), and a different root is refused until `aethor init --rebind` moves
+the binding, which also stops the stacks the workspace bound before started (their volumes stay).
+`workspace/binding/installation_binding.rb` owns this, and an extension policy (`installation_binding`)
+can switch the enforcement off.
+
+The binding belongs to the per-user state directory, so another `XDG_STATE_HOME` is another installation;
+the specs and `script/installed_gem_acceptance` rely on that to run apart from the operator's state.
+
+A product root under OS temporary storage (`Dir.tmpdir`, `/tmp`), judged by where the directory really is,
+is refused. Only the test harness accepts one (`ProductRoot.allow_temp_root`, or
+`AETHOR_ALLOW_TEMP_PRODUCT_ROOT=1` for the processes it starts), and such a root claims no binding.
+
+## Extensions
+
+A gem that sets `spec.metadata["aethor_extension"]` to a require path is loaded after boot. Its file
+calls `Aethor::Extensions.register(name)` and can add command directories, doctor checks, locale files,
+provider and ingress adapters, configuration kinds, gems updated by `aethor self-update`, and named
+policies. The registry is frozen after loading. A configuration file that no installed kind owns is
+reported as not supported by this installation. `lib/aethor/extensions/` is the API; see the README
+("Extensions") for how a user sees it.
+
+## Files aethor writes
+
+| What | Where |
+|---|---|
+| Per-user state | `${XDG_STATE_HOME:-~/.local/state}/aethor/` |
+| Per-user data (the skills copy linked into each service) | `${XDG_DATA_HOME:-~/.local/share}/aethor/skills/` |
+| Rendered Compose files and TLS material | `render/` in the product root |
+| The pack | `.aethor/` in the product root |
+| Cloned services | `<product root>/<name>` |
+
+Nothing is written inside the installed gem.
+
+## Packaging, checks and releases
+
+- `aethor.gemspec` ships exactly the files `MANIFEST` lists. `script/generate_manifest` rebuilds it and
+  `--check` verifies it; `spec/package/` fails when it is out of date.
+- `spec/package/forbidden_terms_spec.rb` scans the packaged files, the tracked specs, scripts and
+  workflows, and the documents, for terms that must not appear in a public repository.
+- CI (`.github/workflows/community-ci.yml`) runs RSpec, the installed-gem acceptance
+  (`script/installed_gem_acceptance`, which builds the gem and runs it from a temporary directory),
+  and RuboCop and Reek.
+- A release is a signed `vX.Y.Z` tag on `main`; the Release workflow publishes to RubyGems with trusted
+  publishing ([releasing](workflows/releasing.md)).
+
+## Public surface, kept stable
+
+The command names, flags and output of `aethor help`; the pack file formats and `apiVersion`
+(`aethorframework.org/v1alpha1`); `aethor.lock`; the extension API. Moving internal files is free;
+changing these breaks users.

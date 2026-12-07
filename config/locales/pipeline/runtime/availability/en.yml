@@ -1,0 +1,6 @@
+en:
+  pipeline:
+    runtime:
+      availability:
+        cli_missing: "%{cli_name} CLI is not available"
+        cli_missing_resolution: "Install %{cli_name} and ensure it is on PATH, then rerun aethor doctor"

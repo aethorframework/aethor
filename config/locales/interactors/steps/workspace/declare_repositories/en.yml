@@ -1,0 +1,10 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        declare_repositories:
+          declared: "Declared %{name} in .aethor/workspace.yml"
+          duplicate_alias: "%{name} is already listed in .aethor/workspace.yml; skipped."
+          missing_services: ".aethor/workspace.yml has no services: map; %{name} was not declared."
+          missing_file: ".aethor/workspace.yml is missing; %{name} was not declared."
+          invalid_remote: "Repository remotes must be scp-like SSH (git@host:org/repo.git): %{remotes}"

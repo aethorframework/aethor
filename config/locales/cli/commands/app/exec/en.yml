@@ -1,0 +1,14 @@
+en:
+  cli:
+    commands:
+      app:
+        exec:
+          desc: Execute a non-interactive command in the application
+          long_desc: |-
+            Run a command in the container of APP, without a terminal. The first argument is APP
+            when it names a service. Put the command after -- when it has options of its own.
+          examples:
+            - aethor exec -- bundle exec rails db:migrate
+            - aethor exec cart -- bin/rails db:migrate
+          errors:
+            empty_command: Pass a command (e.g. aethor exec -- bundle exec rails db:migrate).

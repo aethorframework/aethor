@@ -1,0 +1,11 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        discovery:
+          ok_enabled: Discovery (%{tool}) is configured
+          ok_disabled: Discovery is disabled for this profile
+          module_inactive: Discovery is enabled but the %{module} module is not active
+          module_inactive_resolution: Enable discovery on the active local pack profile
+          service_not_running: Stack is up but the %{service} service is not running
+          service_not_running_resolution: Run aethor up and verify the %{service} service is healthy

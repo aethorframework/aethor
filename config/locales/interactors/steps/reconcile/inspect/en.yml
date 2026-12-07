@@ -1,0 +1,11 @@
+en:
+  interactors:
+    steps:
+      reconcile:
+        inspect:
+          missing_pack: "product pack missing (run aethor init)"
+          target: "target configuration=%{configuration} profile=%{profile}"
+          target_with_instance: "target configuration=%{configuration} profile=%{profile} instance=%{instance}"
+          policy: "policy lifecycle=%{lifecycle} destroy=%{destroy} domain_pattern=%{domain_pattern}"
+          policy_missing: "policy: (none)"
+          resource: "%{identity}: %{status} present=%{present} matched=%{matched}"

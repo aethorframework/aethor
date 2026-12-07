@@ -1,0 +1,4 @@
+en:
+  presenters:
+    init:
+      portal: "Apps portal  %{url}"

@@ -1,0 +1,16 @@
+en:
+  interactors:
+    steps:
+      stack:
+        discover:
+          required: "%{name} is required to discover %{tool} services."
+          missing: "Nothing is running yet, so there is no service to discover: aethor up starts the workspace."
+          failed: "Unable to read %{tool} service status."
+          fail_error: "unable to discover %{tool} services"
+          unreachable: "%{tool} HTTP API is unreachable at %{address}."
+          unreachable_resolution: "Run aethor up and verify the %{module} service is healthy."
+          fail_unreachable: "unable to reach %{tool} HTTP API"
+          header: "%{tool} service catalog"
+          empty: "No application services registered in %{tool}."
+          disabled: "Service discovery is disabled for this environment."
+          disabled_resolution: "Enable capabilities.discovery and include the %{module} module (see .aethor/local.yml)."

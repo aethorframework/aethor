@@ -1,0 +1,193 @@
+# Commands
+
+`aethor help` lists the commands and `aethor help COMMAND` describes one in a few lines, with examples.
+This page holds the details those lines leave out. Every command takes `-v` (more detail) and `-w PATH`
+(the product root, instead of the directory walk-up or `AETHOR_PRODUCT_ROOT`).
+
+Output on a terminal uses the palette of the brand, in 24-bit color when `COLORTERM` says the terminal has
+it and in the nearest of 256 colors otherwise. aethor asks the terminal for its background (OSC 11) to use
+the deep shades on a light one; `AETHOR_THEME=dark` or `light` decides instead. `NO_COLOR` turns the colors
+and the logo off, and `AETHOR_LOGO=truecolor` draws the logo in 24-bit color.
+
+## Workspace
+
+### `aethor init [REMOTE...]`
+
+Brings the workspace in the product root to the state its pack (`.aethor/`) declares. Every run
+converges, so it is safe to repeat after editing the pack.
+
+- **Without a pack**, it creates `.aethor/workspace.yml` from the sample. With REMOTE arguments
+  (`git@host:org/repo.git`), the sample's services are replaced by those repositories, each named after
+  its repository, and init goes on. Without them it asks for the remote of the first service on a
+  terminal (blank stops); without a terminal it stops with the command to run.
+- **On an existing pack**, the remotes that are not listed yet are added.
+- `workspace.yml` is the only file a pack needs. `local.yml` (host tools, runtime, network, profiles)
+  comes from the default packaged with aethor until the pack has its own; `--eject` writes it, to edit
+  it, and stops. It never overwrites a file.
+- **The phases**: the workspace (the local profile: `--profile`, else the stored one in
+  `.aethor/state/profile`, else the one named `default`; a pack without `default` and with several
+  profiles shows a menu), this machine (the missing host tools, `aethor.lock`), the services (the
+  missing clones), the containers (one question for the host changes: start the container engine, trust
+  the runtime manager's configs, install the local HTTPS CA; then render and start the stack) and the
+  projects (initialized on the first run only; later, `aethor sync`). It
+  ends with the apps portal URL and the next steps.
+- When the container engine is unreachable, the start of the stack and the container steps of the
+  projects are skipped: start the engine, then `aethor up` (and `aethor doctor` if checks fail), then
+  `aethor sync` for the deferred project steps.
+- `--yes` accepts every question. Ctrl-C at a question cancels with exit 0.
+- Community binds one durable product root to the installation. A second product root is refused until
+  `--rebind` moves the binding there. When the bound root no longer holds a pack, init moves the binding
+  and says so.
+
+### `aethor add NAME|REMOTE`
+
+- With REMOTE (`git@github.com:acme/orders.git`), records the repository in `.aethor/workspace.yml`
+  under its name (`orders`) and runs `aethor init`, which clones it and renders and starts the stack.
+- With NAME, creates a new Rails API checkout in the product root, next to the other services, with
+  `aethorify new` (install it with `gem install aethorify`), records it in `workspace.yml`, refreshes
+  the Compose image when the stack is up. `--remote` sets the remote of the
+  new repository (default: the namespace of the other services). It does not install the git hooks, run
+  `aethor up` or create the remote repository.
+- `--dry-run` reports what a new service would create, without writing anything.
+
+### `aethor remove NAME`
+
+Removes NAME from `.aethor/workspace.yml`, stops and removes its container (its volumes stay) and renders
+the stack again. Without a running container engine it removes nothing from the engine and goes on.
+
+- The clone stays unless `--delete`, which asks first (Enter means no). `--yes` accepts. Without a
+  terminal and without `--yes`, nothing changes.
+- To leave a service out on one machine only, list it in `.aethor/local.yml` instead: it stays in the
+  `workspace.yml` every machine shares, and is not cloned, rendered, initialized or checked here.
+
+  ```yaml
+  services:
+    skip: [orders]
+  ```
+
+### `aethor sync`
+
+Pulls the clones (fetch, pull, submodules), initializes their projects again (dependencies, hooks,
+containers). It does not clone missing services (`aethor init` does), and
+it does not change the capability versions or `aethor.lock`.
+
+- `--fresh` purges the stack of the workspace (`compose down --rmi local`; named volumes stay), deletes
+  the clones, clones and initializes them again. It asks first (Enter means no); `--yes` accepts, and
+  without a terminal and without `--yes` it stops with nothing deleted. The active profile and the
+  locale stay; the host tools are not uninstalled.
+
+## Runtime
+
+### `aethor up [APP]`
+
+Renders the Compose stack and starts every service, then applies the reconcile plan (`aethor plan`):
+pending migrations and image roll-outs. With APP, starts only that service, without the plan. Without
+APP, inside a service checkout, that service is started instead of the whole stack. It starts only the
+services that have a clone: a service of `workspace.yml` that is not cloned is named in a warning at the
+end (`aethor init` clones it), then the URL of the apps portal. `aethor restart` ends with the portal URL too, and so does `aethor status` when the stack runs.
+
+### `aethor down [APP]` and `aethor restart [APP]`
+
+Stop or restart every service, or APP. Without APP, inside a service checkout, that service. `restart`
+renders the stack first, so the apps portal is up to date.
+
+### `aethor status [APP]`
+
+The running state, health, ports, uptime, runtime adapter and container ids of the stack, or of APP.
+The current directory is not used to infer APP. With `-v` and no APP it also prints the reconcile
+target, the observed state of each resource and the service catalog of the discovery module when
+discovery is on.
+
+### `aethor logs [APP]`
+
+Follows the logs of every running service, or of APP (the current directory is not used to infer it).
+`--no-follow` prints them once.
+
+### `aethor rebuild [APP]`
+
+Builds the image of APP again and recreates its container (`build`, then `up --force-recreate`),
+whatever the Gemfile says. APP defaults to the checkout around the current directory, or to the only
+service. The stack must be running.
+
+### `aethor profile [NAME]`
+
+Without NAME, lists the profiles of `local.yml`, the one named `default` first, then the others
+alphabetically, with the active one marked. With NAME, activates it: the choice is stored in
+`.aethor/state/profile` (ignored by git) and `aethor.lock` is written again. It does not provision the
+workspace; `aethor init` does.
+
+### `aethor plan`
+
+Resolves the pack for the local configuration and prints the reconcile actions `aethor up` would apply
+(stack start, migrations, image roll-outs), or why they cannot be evaluated. Nothing above the summary
+means nothing would change. `-v` prints every resource and its observed state; `--profile` evaluates
+another profile.
+
+## Applications
+
+`APP` is a service of `workspace.yml`. When it is left out, it is the checkout around the current
+directory, or the only service.
+
+### `aethor shell [APP] [COMMAND...]`
+
+An interactive shell in the container of APP: `bash`, or the command after APP (or after `--`). Needs a
+terminal on stdin and stdout.
+
+### `aethor exec [APP] COMMAND...`
+
+A command without a terminal in the container of APP. The first argument is APP when it names a service.
+Put the command after `--` when it has options of its own. Ctrl-C stops it (exit 130).
+
+### `aethor test [APP] [ARGS...]`
+
+The RSpec suite of APP in its container (`db:prepare`, then `bundle exec rspec` on the Compose network),
+through the helper script `aethorify init` installs. With arguments, only those spec paths and RSpec
+flags. The stack must be running. Ctrl-C stops it (exit 130).
+
+### `aethor debug [APP] [COMMAND...]`
+
+The debugging console of APP in its container: `bin/rails console` for Rails, or the command after APP.
+Needs a terminal. Only Rails services are supported.
+
+## General
+
+### `aethor doctor`
+
+Checks the workspace (`workspace.yml`, `local.yml`, the active profile and its modules), this machine
+(host tools, the local HTTPS CA, `aethor.lock`), the containers (engine, images) and the services (the
+ones of `workspace.yml` that are not cloned, their clones, what `aethorify` and `aethor.yml` say). One line per part, the problems under it, then the next
+steps, each once. `-v` prints every check with its id.
+
+`--fix` also lists what aethor can repair on this machine (install the missing host tools, start the
+container engine, write `aethor.lock`, trust the local HTTPS CA, for which the OS may ask for a
+password), asks once, applies it and checks again. `--yes` accepts. Upgrade host tools with your package
+manager, then run `aethor doctor --fix` to record the new versions in the lock.
+
+### `aethor help [COMMAND]`
+
+Without an argument, the command catalog. With a command, its description, examples and options. With
+an extension namespace, its commands.
+
+### `aethor self-update`
+
+- RubyGems install: compares each package (those of installed extensions first, then aethor) with the
+  latest stable release and runs `gem update` with the gem command of the running Ruby. When that Ruby
+  is managed by the runtime manager (mise), its reshim runs afterwards. When the gem directory is not
+  writable, use a Ruby installed under your home directory.
+- Bundler install: changes nothing and prints the `bundle update` command to run.
+- Development checkout: `git pull --ff-only`, then `bundle install`.
+- `--check` only reports: exit 1 when an update is available, 0 otherwise. Nothing runs in the
+  background. The host tools of the pack are upgraded with your package manager.
+
+### `aethor implode`
+
+Purges the platform Compose stack when it can (`compose down --rmi all --volumes`), prunes the BuildKit
+cache (informational, never stops), then deletes the per-user state directory
+(`${XDG_STATE_HOME:-~/.local/state}/aethor`: install preferences, locale, bootstrap marker and the
+installation binding) and the per-user data directory (`${XDG_DATA_HOME:-~/.local/share}/aethor`). It
+never removes the program: it ends with the command that does (`gem uninstall ...`).
+
+It does not uninstall host tools, delete packs or clones, purge the Compose files of the services or
+prune their build history; `aethor sync --fresh` and the other workspace and runtime commands do that
+for the workspace. A missing pack or runtime skips the purge and still deletes the directories. A
+partial failure warns and goes on. `--force` / `-f` is accepted and does nothing.

@@ -1,0 +1,7 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        unsupported_configurations:
+          ok_none: No unsupported configurations declared
+          ok_skipped: Configuration support check skipped (no product pack)

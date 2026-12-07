@@ -1,0 +1,13 @@
+Usage:  aethor profile [NAME]
+
+List the profiles of local.yml and mark the active one. With NAME, activate it
+and write aethor.lock again; aethor init applies it.
+
+Examples:
+  aethor profile
+  aethor profile minimal
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

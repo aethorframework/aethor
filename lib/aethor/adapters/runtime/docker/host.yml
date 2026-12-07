@@ -1,0 +1,22 @@
+# The host tools the Docker runtime needs, in the shape of host: in .aethor/local.yml (see
+# Aethor::Host::AdapterTools). On macOS the Docker Desktop cask brings Compose; on Linux the engine and
+# the Compose plugin are two packages.
+tools:
+  macos:
+    - name: docker
+      options:
+        formula: docker
+        cask: true
+  linux:
+    - name: docker
+      options:
+        formula:
+          apt: docker-ce
+          pacman: docker
+        command: docker
+    - name: docker-compose-plugin
+      options:
+        formula:
+          apt: docker-compose-plugin
+          pacman: docker-compose
+        compose_plugin: true

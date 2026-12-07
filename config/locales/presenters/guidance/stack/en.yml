@@ -1,0 +1,7 @@
+en:
+  presenters:
+    guidance:
+      stack:
+        deferred: "Platform stack is not running; container/DB project steps were skipped."
+        next_engine_unavailable: "Start a container engine, then run `$ aethor up` (and `$ aethor doctor` if checks fail). After the stack is up, run `$ aethor sync` to retry project init."
+        next_stack_not_running: "Run `$ aethor up` to render and start the platform stack. Then run `$ aethor sync` to retry project init."

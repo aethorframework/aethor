@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        resolution:
+          ok: Capability resolution succeeded
+          note:
+            one: "%{count} module"
+            other: "%{count} modules"
+          resolution: Align pack workspace and profile module bindings

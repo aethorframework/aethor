@@ -1,0 +1,78 @@
+/* Microservice cards: the whole card opens the app in a new tab */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  backdrop-filter: blur(8px);
+  transition:
+    background var(--ease),
+    border-color var(--ease),
+    box-shadow var(--ease),
+    transform var(--ease);
+}
+
+.card:hover,
+.card:focus-within {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--rule));
+  box-shadow: 0 10px 30px -12px var(--glow);
+  transform: translateY(-2px);
+}
+
+/* Same layout as a capability card: header (name, host), then the description */
+.card-link {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0.5rem;
+  height: 100%;
+  min-height: 8rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: inherit;
+}
+
+.card-link:focus-visible,
+.cap-body:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h3.card-name {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.card-host {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  font: 0.75rem/1.4 var(--mono);
+  color: var(--accent);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-arrow,
+.cap-arrow {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.85rem;
+  color: var(--accent);
+  opacity: 0.7;
+  transition: opacity var(--ease), transform var(--ease);
+}
+
+.card:hover .card-arrow,
+.card-link:focus-visible .card-arrow,
+.cap-link:hover .cap-arrow,
+.cap-body:focus-visible .cap-arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}

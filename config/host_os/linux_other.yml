@@ -1,0 +1,7 @@
+# Unrecognized Linux distro — offer all known Linux-capable managers.
+os_key: linux
+package_managers:
+  - apt
+  - homebrew
+  - pacman
+default_package_manager: homebrew

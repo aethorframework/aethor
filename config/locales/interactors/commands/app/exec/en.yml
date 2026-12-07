@@ -1,0 +1,9 @@
+en:
+  interactors:
+    commands:
+      app:
+        exec:
+          required: "%{name} is required to exec into an application."
+          missing: "Nothing is running yet, so there is no container to run the command in: aethor up starts the workspace."
+          failed: Unable to exec into %{service}.
+          fail_error: unable to exec into %{service}

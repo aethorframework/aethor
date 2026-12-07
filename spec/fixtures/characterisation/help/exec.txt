@@ -1,0 +1,14 @@
+Usage:  aethor exec [APP] COMMAND...
+
+Run a command in the container of APP, without a terminal. The first argument
+is APP when it names a service. Put the command after -- when it has options of
+its own.
+
+Examples:
+  aethor exec -- bundle exec rails db:migrate
+  aethor exec cart -- bin/rails db:migrate
+
+Options:
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

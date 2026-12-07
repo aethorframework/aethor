@@ -1,0 +1,11 @@
+# Debian-family Linux (Ubuntu, Mint, Pop!, Raspberry Pi OS, …).
+os_key: linux
+default_package_manager: apt
+package_managers:
+  - apt
+  - homebrew
+  - pacman
+distro_keys:
+  - debian
+  - linuxmint
+  - ubuntu

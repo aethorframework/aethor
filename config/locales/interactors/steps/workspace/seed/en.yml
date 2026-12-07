@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        seed:
+          created: Seeded workspace pack '%{workspace}' at %{path}
+          rebound: Installation binding moved from %{previous} to %{current}

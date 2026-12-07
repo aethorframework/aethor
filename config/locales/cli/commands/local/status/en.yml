@@ -1,0 +1,13 @@
+en:
+  cli:
+    commands:
+      local:
+        status:
+          desc: Display runtime status
+          long_desc: |-
+            Show the state, health, ports and uptime of every service, or of APP. With -v, also the
+            reconcile target, each resource and the %{discovery} catalog.
+          examples:
+            - aethor status
+            - aethor status cart
+            - aethor status -v

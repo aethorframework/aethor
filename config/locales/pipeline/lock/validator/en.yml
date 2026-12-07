@@ -1,0 +1,5 @@
+en:
+  pipeline:
+    lock:
+      validator:
+        must_be_mapping: platform lock must be a mapping

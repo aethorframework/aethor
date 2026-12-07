@@ -1,0 +1,7 @@
+en:
+  interactors:
+    steps:
+      workstation:
+        bootstrap:
+          persist:
+            marked: "Marked workstation as bootstrapped."

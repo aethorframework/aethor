@@ -1,0 +1,15 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        append_repository:
+          changed: "Appended %{alias} to .aethor/workspace.yml"
+          duplicate_alias: "Alias %{alias} is already listed in .aethor/workspace.yml."
+          duplicate_alias_resolution: Choose a different name, or use the existing service.
+          duplicate_alias_error: workspace alias already exists
+          missing_file: Pack .aethor/workspace.yml is missing; cannot append the new repository.
+          missing_file_resolution: Restore .aethor/workspace.yml, then run aethor add again.
+          missing_file_error: workspace.yml is missing
+          missing_services: ".aethor/workspace.yml has no services: map; cannot append the new service."
+          missing_services_resolution: "Add a services: map to .aethor/workspace.yml, then run aethor add again."
+          missing_services_error: workspace.yml services map is missing
