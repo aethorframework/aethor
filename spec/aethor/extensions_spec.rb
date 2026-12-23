@@ -95,6 +95,17 @@ RSpec.describe Aethor::Extensions do
     it "lists locale globs in registration order" do
       expect(described_class.locale_globs).to eq(["/one/*.yml", "/two/*.yml"])
     end
+
+    it "lists the pack files of the extensions" do
+      described_class.register("six") { |extension| extension.pack_files("api.yml") }
+      expect(described_class.pack_file_names).to eq(["api.yml"])
+    end
+
+    it "lists static site providers in registration order" do
+      provider = Class.new { def entries(product_root:) = [product_root] }.new
+      described_class.register("five") { |extension| extension.static_sites(provider) }
+      expect(described_class.static_site_providers).to eq([provider])
+    end
   end
 
   describe ".policy" do

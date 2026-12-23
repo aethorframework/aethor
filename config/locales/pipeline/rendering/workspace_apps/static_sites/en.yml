@@ -1,0 +1,12 @@
+en:
+  pipeline:
+    rendering:
+      workspace_apps:
+        static_sites:
+          duplicate_name: "static site %{name} is declared more than once"
+          duplicate_subdomain: "static sites %{first} and %{second} both use the subdomain %{subdomain}"
+          reserved_subdomain: "static site %{name} cannot use the subdomain %{subdomain}: it belongs to %{owner}"
+          owner:
+            portal: the apps portal
+            service: a workspace service
+            module: a module of the stack

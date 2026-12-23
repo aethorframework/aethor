@@ -1,0 +1,49 @@
+# frozen_string_literal: true
+
+module Aethor
+  module Extensions
+    # The lists an {Extension} fills, read back by the registry. They live in the +@lists+ hash of the
+    # extension, one array per kind of contribution.
+    module Contributions
+      # @return [Array<ConfigurationKind>]
+      def configuration_kinds
+        @lists[:configuration_kinds]
+      end
+
+      # @return [Array<Array(Symbol, Class)>] adapter registrations as +[kind, class]+
+      def adapter_registrations
+        @lists[:adapter_registrations]
+      end
+
+      # @return [Array<String>] directories holding command files
+      def commands_paths
+        @lists[:commands_paths]
+      end
+
+      # @return [Array<Class>] doctor check classes
+      def doctor_check_classes
+        @lists[:doctor_check_classes]
+      end
+
+      # @return [Array<String>] locale file globs
+      def locale_globs
+        @lists[:locale_globs]
+      end
+
+      # @return [Array<String>] gem names updated together with aethor
+      def package_names
+        @lists[:package_names]
+      end
+
+      # @return [Array<String>] names of the YAML files of +.aethor/+ that the extension owns
+      def pack_file_names
+        @lists[:pack_file_names]
+      end
+
+      # @return [Array<#entries>] the providers of static sites
+      def static_site_providers
+        @lists[:static_site_providers]
+      end
+    end
+  end
+end

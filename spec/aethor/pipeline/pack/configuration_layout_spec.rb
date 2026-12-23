@@ -45,6 +45,28 @@ RSpec.describe Aethor::Pipeline::Pack::ConfigurationLayout do
     expect(layout.unsupported_names).to eq(%w[alpha zeta])
   end
 
+  context "with a file an extension owns" do
+    before do
+      Aethor::Extensions.register("files") { |extension| extension.pack_files("api.yml") }
+      write_configuration("api.yml")
+    end
+
+    it "does not report the file as unsupported" do
+      expect(layout.unsupported_names).to be_empty
+    end
+
+    it "still reports another file" do
+      write_configuration("other.yml")
+      expect(layout.unsupported_names).to eq(["other"])
+    end
+
+    it "still reports a file of the same name in a subdirectory" do
+      FileUtils.rm_f(File.join(pack_dir, "api.yml"))
+      write_configuration("deeper/api.yml")
+      expect(layout.unsupported_names).to eq(["api"])
+    end
+  end
+
   context "with a kind registered" do
     before do
       register_fake_kind.call

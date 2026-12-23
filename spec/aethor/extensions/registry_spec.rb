@@ -3,6 +3,8 @@
 RSpec.describe Aethor::Extensions::Registry do
   subject(:registry) { described_class.new }
 
+  let(:providers) { Array.new(2) { Class.new { def entries(product_root:) = [product_root] }.new } }
+
   let(:extension_with_kind) do
     lambda do |name = "one"|
       Aethor::Extensions::Extension.new(name).tap do |extension|
@@ -61,5 +63,26 @@ RSpec.describe Aethor::Extensions::Registry do
     registry.add(build.call("one", installation_binding: false))
     registry.add(build.call("two", installation_binding: true))
     expect(registry.policy(:installation_binding)).to be(true)
+  end
+
+  it "lists the pack files of every extension" do
+    %w[a.yml b.yml].each do |file|
+      registry.add(Aethor::Extensions::Extension.new("ext-#{file}").tap { |ext| ext.pack_files(file) }.finish)
+    end
+    expect(registry.pack_file_names).to eq(%w[a.yml b.yml])
+  end
+
+  it "refuses a second extension that owns the same pack file" do
+    owning = ->(name) { Aethor::Extensions::Extension.new(name).tap { |ext| ext.pack_files("api.yml") }.finish }
+    registry.add(owning.call("one"))
+    expect { registry.add(owning.call("two")) }
+      .to raise_error(Aethor::Extensions::Error, /pack file api.yml is already registered/)
+  end
+
+  it "lists the static site providers of every extension in registration order" do
+    providers.each_with_index do |provider, index|
+      registry.add(Aethor::Extensions::Extension.new("ext#{index}").tap { |ext| ext.static_sites(provider) }.finish)
+    end
+    expect(registry.static_site_providers).to eq(providers)
   end
 end

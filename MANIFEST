@@ -167,6 +167,7 @@ config/locales/pipeline/pack/workspace/validator/en.yml
 config/locales/pipeline/rendering/workspace_apps/apps_portal/en.yml
 config/locales/pipeline/rendering/workspace_apps/portal_connection/en.yml
 config/locales/pipeline/rendering/workspace_apps/portal_lanes/en.yml
+config/locales/pipeline/rendering/workspace_apps/static_sites/en.yml
 config/locales/pipeline/runtime/availability/en.yml
 config/locales/pipeline/runtime/compose_project_name/en.yml
 config/locales/presenters/doctor/en.yml
@@ -327,13 +328,19 @@ lib/aethor/config/runtime_manager.rb
 lib/aethor/config/vcs.rb
 lib/aethor/extensions.rb
 lib/aethor/extensions/README.md
+lib/aethor/extensions/aggregates.rb
 lib/aethor/extensions/configuration_kind.rb
+lib/aethor/extensions/contributions.rb
 lib/aethor/extensions/discovery.rb
 lib/aethor/extensions/errors.rb
 lib/aethor/extensions/extension.rb
 lib/aethor/extensions/loader.rb
+lib/aethor/extensions/pack_files.rb
 lib/aethor/extensions/policies.rb
 lib/aethor/extensions/registry.rb
+lib/aethor/extensions/service.rb
+lib/aethor/extensions/services.rb
+lib/aethor/extensions/static_site.rb
 lib/aethor/host/README.md
 lib/aethor/host/adapter_tools.rb
 lib/aethor/host/docker_socket_guidance.rb
@@ -662,6 +669,7 @@ lib/aethor/pipeline/rendering/workspace_apps/portal_positioning.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_routes.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_utilities.rb
 lib/aethor/pipeline/rendering/workspace_apps/schema.rb
+lib/aethor/pipeline/rendering/workspace_apps/static_sites.rb
 lib/aethor/pipeline/rendering/workspace_apps/templates/aethor-logo.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/fonts/OFL.txt
 lib/aethor/pipeline/rendering/workspace_apps/templates/fonts/exo-2-latin-400.woff2
@@ -854,6 +862,7 @@ lib/aethor/workspace/apps/ruby_version.rb
 lib/aethor/workspace/apps/service_manifest.rb
 lib/aethor/workspace/apps/service_manifest/README.md
 lib/aethor/workspace/apps/service_manifest/api_check.rb
+lib/aethor/workspace/apps/service_manifest/api_versions.rb
 lib/aethor/workspace/apps/service_manifest/audit.rb
 lib/aethor/workspace/apps/service_manifest/document.rb
 lib/aethor/workspace/apps/service_manifest/service-v1.json

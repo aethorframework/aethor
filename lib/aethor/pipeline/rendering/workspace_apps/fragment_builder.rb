@@ -299,6 +299,14 @@ module Aethor
           # @param context [ComposeContext]
           # @return [void]
           def apply(merged, context)
+            apply_apps(merged, context)
+            StaticSites.apply(merged, context)
+          end
+
+          # @param merged [Hash]
+          # @param context [ComposeContext]
+          # @return [void]
+          def apply_apps(merged, context)
             view = context.view
             result = FragmentBuilder.build(
               FragmentBuilder::BuildConfig.new(

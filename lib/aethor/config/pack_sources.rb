@@ -59,11 +59,13 @@ module Aethor
           RUNTIME_MANAGER_DEFAULT
         end
 
+        # @param root [String] the product root; the current one by default
         # @return [Array<Aethor::Config::Entries::Repository>] the services of this machine: those of
         #   workspace.yml without the ones +services.skip+ leaves out
-        def repositories
-          root = Pipeline::ProductRoot.current
-          document = Pipeline::Pack::Workspace::Parser.load.without(skipped_services(root))
+        # @raise [Pipeline::Pack::ValidationError] when +root+ is not a pack or its workspace.yml is invalid
+        def repositories(root = Pipeline::ProductRoot.current)
+          path = Pipeline::Pack::Paths.workspace_path(Pipeline::ProductRoot.require_pack!(root))
+          document = Pipeline::Pack::Workspace::Parser.load(path).without(skipped_services(root))
           document.repositories.map { |entry| repository_entry(entry, root) }
         end
 

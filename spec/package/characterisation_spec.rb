@@ -53,7 +53,9 @@ RSpec.describe Characterisation do
       no_context = Aethor::Support::ProcessRunner::CaptureResult.new(success: false, stdout: "", stderr: "")
       allow(Aethor::Support::ProcessRunner).to receive(:capture).and_call_original
       allow(Aethor::Support::ProcessRunner)
-        .to receive(:capture).with("docker", "context", "inspect", "--format", "{{json .}}").and_return(no_context)
+        .to receive(:capture)
+        .with("docker", "context", "inspect", "--format", "{{json .}}")
+        .and_return(no_context)
     end
 
     after do
@@ -170,9 +172,14 @@ RSpec.describe Characterisation do
   end
 
   describe "the extension API" do
+    let(:registration_methods) do
+      extension = Aethor::Extensions::Extension
+      (extension.ancestors - Object.ancestors).flat_map { |owner| owner.public_instance_methods(false) }.uniq
+    end
+
     let(:surface) do
       {
-        "registration" => Aethor::Extensions::Extension.public_instance_methods(false).map(&:to_s).sort,
+        "registration" => registration_methods.map(&:to_s).sort,
         "adapter_kinds" => Aethor::Extensions::Extension::ADAPTER_KINDS.map(&:to_s),
         "module" => Aethor::Extensions.singleton_class.public_instance_methods(false).map(&:to_s).sort,
         "configuration_kind" => Aethor::Extensions::ConfigurationKind.members.map(&:to_s),

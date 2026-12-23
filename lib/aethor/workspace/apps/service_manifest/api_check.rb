@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "api_versions"
+
 module Aethor
   module Workspace
     module Apps
@@ -20,9 +22,6 @@ module Aethor
               versions.empty? ? "none" : versions.join(", ")
             end
           end
-
-          DOCUMENTS = "swagger/v*/swagger.yaml"
-          FOLDER = %r{/(v\d+)/swagger\.yaml\z}
 
           # @param path [String] the checkout of the service
           # @param settings [Settings]
@@ -59,26 +58,16 @@ module Aethor
 
           # @return [Array<Problem>] a difference between the versions declared and the folders found
           def drift
-            declared = declared_versions
-            found = found_versions
+            declared = versions.declared
+            found = versions.found
             return [] if declared == found
 
             [Problem.new(:versions_drift, "declared #{Listing.of(declared)}, found #{Listing.of(found)}")]
           end
 
-          # @return [Array<String>] the versions the manifest declares: `versions`, or the one `openapi` names
-          def declared_versions
-            names = settings.versions.map { |version| version["name"] }
-            names = [settings.openapi.to_s[FOLDER, 1]].compact if names.empty?
-            names.sort_by { |name| name.delete_prefix("v").to_i }.uniq
-          end
-
-          # @return [Array<String>]
-          def found_versions
-            Dir
-              .glob(File.join(path, DOCUMENTS))
-              .filter_map { |file| file[FOLDER, 1] }
-              .sort_by { |name| name.delete_prefix("v").to_i }
+          # @return [ApiVersions]
+          def versions
+            @versions ||= ApiVersions.new(path, settings)
           end
         end
       end

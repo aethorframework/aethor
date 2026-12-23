@@ -1,0 +1,39 @@
+# frozen_string_literal: true
+
+module Aethor
+  module Extensions
+    # What the registry reads from its extensions: each list is the lists of every extension, in
+    # registration order. Included by {Registry}, which holds +@extensions+.
+    module Aggregates
+      # @return [Array<String>] directories holding command files
+      def commands_paths
+        @extensions.flat_map(&:commands_paths)
+      end
+
+      # @return [Array<Class>]
+      def doctor_check_classes
+        @extensions.flat_map(&:doctor_check_classes)
+      end
+
+      # @return [Array<String>]
+      def locale_globs
+        @extensions.flat_map(&:locale_globs)
+      end
+
+      # @return [Array<String>] the files of +.aethor/+ that extensions own
+      def pack_file_names
+        @extensions.flat_map(&:pack_file_names)
+      end
+
+      # @return [Array<#entries>] the providers of static sites
+      def static_site_providers
+        @extensions.flat_map(&:static_site_providers)
+      end
+
+      # @return [Array<ConfigurationKind>]
+      def configuration_kinds
+        @extensions.flat_map(&:configuration_kinds)
+      end
+    end
+  end
+end

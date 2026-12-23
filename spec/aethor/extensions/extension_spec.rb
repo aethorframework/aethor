@@ -33,10 +33,44 @@ RSpec.describe Aethor::Extensions::Extension do
     end
   end
 
+  describe "#pack_files" do
+    it "records the names" do
+      extension.pack_files("api.yml", :"other-file.yml")
+      expect(extension.pack_file_names).to eq(%w[api.yml other-file.yml])
+    end
+
+    it "refuses a name aethor owns" do
+      expect { extension.pack_files("local.yml") }.to raise_error(Aethor::Extensions::Error, /owned by aethor/)
+    end
+
+    it "freezes the names with the extension" do
+      extension.pack_files("api.yml")
+      expect(extension.finish.pack_file_names).to be_frozen
+    end
+  end
+
+  describe "#static_sites" do
+    let(:provider) { Class.new { def entries(product_root:) = [product_root] }.new }
+
+    it "records the provider" do
+      extension.static_sites(provider)
+      expect(extension.static_site_providers).to eq([provider])
+    end
+
+    it "refuses a provider that does not answer entries" do
+      expect { extension.static_sites(Object.new) }.to raise_error(Aethor::Extensions::Error, /must respond to entries/)
+    end
+
+    it "freezes the providers with the extension" do
+      extension.static_sites(provider)
+      expect(extension.finish.static_site_providers).to be_frozen
+    end
+  end
+
   describe "#locales" do
     it "records every glob" do
       extension.locales("/a/*.yml", "/b/*.yml")
-      expect(extension.locale_globs).to eq(["/a/*.yml", "/b/*.yml"])
+      expect(extension.locale_globs).to eq(%w[/a/*.yml /b/*.yml])
     end
   end
 

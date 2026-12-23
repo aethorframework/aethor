@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "aggregates"
 require_relative "errors"
 require_relative "policies"
 
@@ -7,6 +8,8 @@ module Aethor
   module Extensions
     # Ordered set of registered extensions. Closed once the loader seals it.
     class Registry
+      include Aggregates
+
       def initialize
         @extensions = []
         @sealed = false
@@ -38,29 +41,9 @@ module Aethor
         @extensions << extension
       end
 
-      # @return [Array<String>]
-      def commands_paths
-        @extensions.flat_map(&:commands_paths)
-      end
-
-      # @return [Array<Class>]
-      def doctor_check_classes
-        @extensions.flat_map(&:doctor_check_classes)
-      end
-
-      # @return [Array<String>]
-      def locale_globs
-        @extensions.flat_map(&:locale_globs)
-      end
-
       # @return [Array<String>] in registration order, without duplicates
       def packages
         @extensions.flat_map(&:package_names).uniq
-      end
-
-      # @return [Array<ConfigurationKind>]
-      def configuration_kinds
-        @extensions.flat_map(&:configuration_kinds)
       end
 
       # @param name [Symbol, String]
@@ -87,8 +70,17 @@ module Aethor
         name = extension.name
         raise Error, "extension #{name} is already registered" if @extensions.any? { |known| known.name == name }
 
-        clash = extension.configuration_kinds.flat_map(&:keys) & configuration_kinds.flat_map(&:keys)
-        raise Error, "configuration kind #{clash.first} is already registered" unless clash.empty?
+        assert_free(
+          extension.configuration_kinds.flat_map(&:keys),
+          configuration_kinds.flat_map(&:keys),
+          "configuration kind",
+        )
+        assert_free(extension.pack_file_names, pack_file_names, "pack file")
+      end
+
+      def assert_free(wanted, taken, label)
+        first = (wanted & taken).first
+        raise Error, "#{label} #{first} is already registered" if first
       end
     end
   end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "extensions/errors"
+require_relative "extensions/static_site"
 require_relative "extensions/extension"
 require_relative "extensions/registry"
 require_relative "extensions/discovery"
@@ -13,6 +14,10 @@ module Aethor
   # {load!} requires that path for each such gem, and the file calls {register}.
   # The registry is frozen after {load!}.
   module Extensions
+    # Loaded on first use: reading services needs the pack, which itself loads this file.
+    autoload :Service, File.join(__dir__, "extensions", "service")
+    autoload :Services, File.join(__dir__, "extensions", "services")
+
     # Holds the current registry (avoids module instance variables).
     class State
       # @return [Registry]
@@ -73,6 +78,16 @@ module Aethor
       # @return [Array<String>] gem names registered with +extension.packages+
       def packages
         registry.packages
+      end
+
+      # @return [Array<String>] files of +.aethor/+ registered with +extension.pack_files+
+      def pack_file_names
+        registry.pack_file_names
+      end
+
+      # @return [Array<#entries>] providers registered with +extension.static_sites+
+      def static_site_providers
+        registry.static_site_providers
       end
 
       # @return [Array<ConfigurationKind>]

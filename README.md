@@ -104,7 +104,7 @@ Nothing is written inside the installed gem.
 
 ## Extensions
 
-A gem can extend Aethor by setting `spec.metadata["aethor_extension"]` to a require path. After boot, Aethor requires that path, and the file registers its additions with `Aethor::Extensions.register(name) { |extension| ... }`. The extension can add command directories (`commands_path`), doctor checks (`doctor_checks`), locale files (`locales`), provider adapters (`adapters`), configuration kinds (`configuration_kind`), gems updated by `aethor self-update` (`packages`) and named policies (`policy`). A configuration file that no installed extension owns is reported as not supported by this installation.
+A gem can extend Aethor by setting `spec.metadata["aethor_extension"]` to a require path. After boot, Aethor requires that path, and the file registers its additions with `Aethor::Extensions.register(name) { |extension| ... }`. The extension can add command directories (`commands_path`), doctor checks (`doctor_checks`), locale files (`locales`), provider adapters (`adapters`), configuration kinds (`configuration_kind`), gems updated by `aethor self-update` (`packages`), named policies (`policy`), YAML files of `.aethor/` it owns (`pack_files`) and directories of static files that `aethor up` serves at their own subdomain (`static_sites`). It can also read the services of the workspace, with their checkout and API versions, through `Aethor::Extensions::Services.for`. A configuration file that no installed extension owns is reported as not supported by this installation.
 
 ## Development
 
