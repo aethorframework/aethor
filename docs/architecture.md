@@ -115,7 +115,8 @@ lib/aethor/
   adapters/                 interchangeable tools, found through registry.rb: host/ (package managers,
                             runtime managers, vcs, hook managers), runtime/ (docker, podman), capabilities/
   config/                   per-user install preferences and the host tool catalog
-  extensions/               the extension API (registry, loader, policies, configuration kinds)
+  extensions/               the extension API (registry, loader, policies, configuration kinds, services,
+                            static sites, pack files)
   support/                  small helpers: process runner, host OS, XDG paths, locale, kit glue,
                             validation helpers
 modules/<name>/module.yml   one manifest per module
@@ -189,8 +190,16 @@ A gem that sets `spec.metadata["aethor_extension"]` to a require path is loaded 
 calls `Aethor::Extensions.register(name)` and can add command directories, doctor checks, locale files,
 provider and ingress adapters, configuration kinds, gems updated by `aethor self-update`, and named
 policies. The registry is frozen after loading. A configuration file that no installed kind owns is
-reported as not supported by this installation. `lib/aethor/extensions/` is the API; see the README
-("Extensions") for how a user sees it.
+reported as not supported by this installation, unless an extension declared it with `pack_files`.
+`lib/aethor/extensions/` is the API; see the README ("Extensions") for how a user sees it.
+
+Three points let an extension work with the workspace without private names:
+
+| Point | What aethor does |
+|---|---|
+| `Extensions::Services.for(product_root)` | Reads `workspace.yml` (without the services `services.skip` leaves out) and each service's `aethor.yml`, and returns one `Service` per service with its checkout and API versions. `ServiceManifest::ApiVersions` decides the versions: the manifest's `spec.api.versions`, else the one `spec.api.openapi` names, else the `swagger/v*/swagger.yaml` folders |
+| `extension.static_sites(provider)` | When the Compose file is rendered, `WorkspaceApps::StaticSites` adds one web server service per site whose directory exists, with the directory mounted read-only and an ingress route for `<subdomain>.<network domain>`. A subdomain cannot be the portal's (`apps`), a service's or a module's. Aethor never writes into the directory |
+| `extension.pack_files(*names)` | `Pack::ConfigurationLayout` treats these files of `.aethor/` as known, so `unsupported_configurations` does not report them |
 
 ## Files aethor writes
 

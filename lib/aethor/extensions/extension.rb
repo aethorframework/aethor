@@ -2,28 +2,22 @@
 
 require_relative "../adapters/registry"
 require_relative "configuration_kind"
+require_relative "contributions"
 require_relative "errors"
+require_relative "pack_files"
 require_relative "policies"
 
 module Aethor
   module Extensions
     # What one extension contributes. Built by the block passed to {Extensions.register}.
     class Extension
+      include Contributions
+
       # The kinds of adapter an extension may add, as {Aethor::Adapters::Registry} names them.
       ADAPTER_KINDS = Aethor::Adapters::Registry.extension_kinds.freeze
 
       # @return [String]
       attr_reader :name
-
-      # @return [Array<ConfigurationKind>]
-      def configuration_kinds
-        @lists[:configuration_kinds]
-      end
-
-      # @return [Array<Array(Symbol, Class)>] adapter registrations as +[kind, class]+
-      def adapter_registrations
-        @lists[:adapter_registrations]
-      end
 
       # @return [Hash{Symbol => Boolean}] policy overrides
       attr_reader :policies
@@ -33,26 +27,6 @@ module Aethor
         @name = name
         @lists = Hash.new { |hash, key| hash[key] = [] }
         @policies = {}
-      end
-
-      # @return [Array<String>] directories holding command files
-      def commands_paths
-        @lists[:commands_paths]
-      end
-
-      # @return [Array<Class>] doctor check classes
-      def doctor_check_classes
-        @lists[:doctor_check_classes]
-      end
-
-      # @return [Array<String>] locale file globs
-      def locale_globs
-        @lists[:locale_globs]
-      end
-
-      # @return [Array<String>] gem names updated together with aethor
-      def package_names
-        @lists[:package_names]
       end
 
       # Adds a directory of command files laid out as +<namespace>/<verb>.rb+.
@@ -89,6 +63,29 @@ module Aethor
         raise Error, "package names must not be blank" if names.any?(&:empty?)
 
         package_names.concat(names)
+      end
+
+      # Declares YAML files of +.aethor/+ that the extension reads and validates itself. Aethor does not read
+      # them; it only stops reporting them as unsupported configurations.
+      #
+      # @param names [Array<String>] file names such as +api.yml+
+      # @return [void]
+      # @raise [Error] when a name is not valid or is one aethor owns
+      def pack_files(*names)
+        pack_file_names.concat(PackFiles.validate(names))
+      end
+
+      # Declares a provider of static sites: a directory of files that aethor serves in the stack at its own
+      # subdomain. When the stack is rendered, aethor asks the provider for its sites; one whose directory
+      # does not exist is left out.
+      #
+      # @param provider [#entries] answers +entries(product_root:)+ with an array of {StaticSite}
+      # @return [void]
+      # @raise [Error] when the provider does not answer +entries+
+      def static_sites(provider)
+        raise Error, "static site provider must respond to entries" unless provider.public_methods.include?(:entries)
+
+        static_site_providers << provider
       end
 
       # Declares a configuration kind: a directory of +.aethor/+, next to +workspace.yml+, together with
@@ -132,6 +129,8 @@ module Aethor
           doctor_check_classes,
           locale_globs,
           package_names,
+          pack_file_names,
+          static_site_providers,
           configuration_kinds,
           adapter_registrations,
           @lists,

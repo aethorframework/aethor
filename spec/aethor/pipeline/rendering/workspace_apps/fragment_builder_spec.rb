@@ -158,4 +158,45 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::FragmentBuilder do
       expect(outcome.skip.reason).to start_with("invalid aethor.yml: ")
     end
   end
+
+  describe Aethor::Pipeline::Rendering::WorkspaceApps::ComposeMerge do
+    include_context "with a seeded pack"
+
+    let(:site_dir) { Dir.mktmpdir("site-") }
+    let(:merged) { { services: {} } }
+
+    let(:context) do
+      view = Aethor::Pipeline::Rendering::ComposeContext::ComposeView.new(
+        workspace_name: "sample",
+        platform_name: "platform",
+        profile_name: "default",
+        modules: [],
+        network_domain: "sample.localhost",
+        credentials: nil,
+      )
+      Struct.new(:view).new(view)
+    end
+
+    let(:provider) do
+      sites = [Aethor::Extensions::StaticSite.new(name: "docs", subdomain: "docs", directory: site_dir)]
+      Class.new { define_method(:entries) { |product_root:| product_root && sites } }.new
+    end
+
+    around do |example|
+      CommunitySpecHelpers::EnvScope.new.with("AETHOR_ALLOW_TEMP_PRODUCT_ROOT" => "1") do
+        Aethor::Pipeline::ProductRoot.with_explicit(root) { example.run }
+      end
+    ensure
+      FileUtils.remove_entry(site_dir)
+    end
+
+    before do
+      Aethor::Extensions.register("sites") { |extension| extension.static_sites(provider) }
+    end
+
+    it "renders the static sites of the extensions even when no workspace app is cloned" do
+      described_class.apply(merged, context)
+      expect(merged[:services].keys).to eq(%i[aethor_site_docs])
+    end
+  end
 end

@@ -51,10 +51,16 @@ module Aethor
         end
 
         # The files and directories of +.aethor/+ that are not unsupported configurations: the workspace,
-        # +local.yml+, the state, the directories of installed kinds and the retired entries (the loader
-        # names those itself).
+        # +local.yml+, the state, the files extensions own, the directories of installed kinds and the retired
+        # entries (the loader names those itself).
         def known_paths
-          names = [Schema::WORKSPACE_FILE, Schema::LOCAL_FILE, Schema::STATE_DIR_NAME, *Schema::RETIRED_ENTRIES.keys]
+          names = [
+            Schema::WORKSPACE_FILE,
+            Schema::LOCAL_FILE,
+            Schema::STATE_DIR_NAME,
+            *Extensions.pack_file_names,
+            *Schema::RETIRED_ENTRIES.keys,
+          ]
           names.map { |name| Pathname(pack_dir).join(name) } +
             Extensions.configuration_kinds.map { |kind| Pathname(Paths.kind_dir(product_root, kind)) }
         end

@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
+### Added
+
+- Extension API: `Aethor::Extensions::Services.for(product_root)` reads the services of a workspace (name, display name, description, checkout, whether it is cloned and its `aethor.yml` is valid, and its API versions with the OpenAPI document of each) without changing the current product root.
+- Extension API: `extension.static_sites(provider)` serves a directory of static files in the stack at `<subdomain>.<network domain>`. The rendered Compose file gets one web server service per site whose directory exists, routed through the ingress. A site cannot use the subdomain of the apps portal, a service or a module.
+- Extension API: `extension.pack_files(*names)` declares YAML files of `.aethor/` that an extension owns, so `aethor doctor` does not report them as not supported.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
