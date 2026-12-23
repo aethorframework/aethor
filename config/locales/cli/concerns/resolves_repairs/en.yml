@@ -3,3 +3,4 @@ en:
     concerns:
       resolves_repairs:
         confirm: Apply these changes?
+        remove_leftovers: Delete these images and databases? Their data is lost.

@@ -15,3 +15,6 @@ en:
         trust_ca:
           description: Trust the local HTTPS CA in the system store (the OS asks for your password)
           purpose: trusts the local HTTPS CA
+        remove_leftovers:
+          description: Delete the images and databases of a former name of this workspace (asks first)
+          purpose: deletes what a former name of this workspace left

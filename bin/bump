@@ -14,8 +14,8 @@ if args[0].nil? || args.include?("-h") || args.include?("--help")
       - README.md install pins (~> and git tag fallback), when it has them
       - Gemfile.lock
 
-    Commit them, then tag main with a signed annotated vX.Y.Z and push main and the tag
-    (.github/workflows/release.yml pushes the gem to RubyGems.org).
+    Commit them in a pull request. Merging it into main publishes the version
+    (.github/workflows/release.yml tags vX.Y.Z and pushes the gem to RubyGems.org).
   USAGE
   exit args[0].nil? ? 1 : 0
 end
@@ -32,7 +32,6 @@ puts "Bumped #{result[:from]} → #{result[:to]}"
 result[:paths].each { |path| puts "  updated #{path}" }
 puts <<~NEXT
 
-  Next: commit #{result[:paths].join(' ')} (for example "Release #{result[:to]}"), then:
-    git tag -s v#{result[:to]} -m "aethor #{result[:to]}"
-    git push origin main v#{result[:to]}
+  Next: commit #{result[:paths].join(' ')} in a pull request.
+  Merging it into main publishes v#{result[:to]}.
 NEXT

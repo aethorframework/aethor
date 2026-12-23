@@ -267,7 +267,8 @@ module InstalledGemAcceptance
 
     versions = matches.map { |spec, _path| spec.version }.uniq.sort
     if versions.size > 1
-      abort "ambiguous offline dependency: #{dependency.name} (#{dependency.requirement}) matches #{versions.join(", ")}"
+      abort "ambiguous offline dependency: #{dependency.name} (#{dependency.requirement}) " \
+              "matches #{versions.join(", ")}"
     end
 
     matches.first

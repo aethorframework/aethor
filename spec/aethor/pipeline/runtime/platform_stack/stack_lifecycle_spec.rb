@@ -18,6 +18,7 @@ RSpec.describe Aethor::Pipeline::Runtime::PlatformStack::StackLifecycle do
   before do
     allow(probe).to receive(:available?).and_return(runtime_available)
     allow(engine).to receive_messages(execute_defaults: engine_result, refresh_defaults: nil)
+    allow(Aethor::Pipeline::Runtime::ComposeProjectName).to receive(:ensure_current!)
   end
 
   describe ".refresh" do
@@ -48,6 +49,17 @@ RSpec.describe Aethor::Pipeline::Runtime::PlatformStack::StackLifecycle do
     it "reports :failed when networking raises" do
       allow(engine).to receive(:refresh_defaults).and_raise(Aethor::Pipeline::Networking::NetworkingError, ["boom"])
       expect(described_class.refresh).to eq(:failed)
+    end
+
+    it "checks that workspace.yml still has the rendered name" do
+      described_class.refresh
+      expect(Aethor::Pipeline::Runtime::ComposeProjectName).to have_received(:ensure_current!)
+    end
+
+    it "stops the run when workspace.yml was renamed during the render" do
+      renamed = Aethor::Pipeline::Runtime::WorkspaceRenamedError.new("renamed")
+      allow(Aethor::Pipeline::Runtime::ComposeProjectName).to receive(:ensure_current!).and_raise(renamed)
+      expect { described_class.refresh }.to raise_error(renamed)
     end
 
     context "when the runtime is unavailable" do
@@ -139,6 +151,22 @@ RSpec.describe Aethor::Pipeline::Runtime::PlatformStack::StackLifecycle do
         expect(engine)
           .to have_received(:execute_defaults)
           .with(action: :remove, services: ["db"], plan: plans::AUTO)
+      end
+    end
+
+    context "with down" do
+      subject(:result) { described_class.down }
+
+      before do
+        result
+      end
+
+      it { is_expected.to eq(:removed) }
+
+      it "takes the whole stack down with the AUTO plan" do
+        expect(engine)
+          .to have_received(:execute_defaults)
+          .with(action: :down, services: [], plan: plans::AUTO)
       end
     end
 

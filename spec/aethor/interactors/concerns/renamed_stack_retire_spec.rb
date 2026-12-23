@@ -36,11 +36,13 @@ RSpec.describe Aethor::Interactors::Concerns::RenamedStackRetire do
     expect(stack).to have_received(:retire_renamed_stack).with("cart")
   end
 
-  it "says it stopped it and its volumes stay" do
+  def retired_line
+    "Stopped cart, the stack of a former name of this workspace (its volumes stay). aethor doctor lists what it left"
+  end
+
+  it "says it stopped it, that its volumes stay and where to see what it left" do
     host.run
-    expect(shell)
-      .to have_received(:say_status)
-      .with(:ok, "Stopped cart, the stack of a former name of this workspace (its volumes stay)", :green)
+    expect(shell).to have_received(:say_status).with(:ok, retired_line, :green)
   end
 
   context "when it cannot stop it" do

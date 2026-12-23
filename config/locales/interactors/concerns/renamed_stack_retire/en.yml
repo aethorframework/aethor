@@ -2,5 +2,5 @@ en:
   interactors:
     concerns:
       renamed_stack_retire:
-        retired: "Stopped %{name}, the stack of a former name of this workspace (its volumes stay)"
+        retired: "Stopped %{name}, the stack of a former name of this workspace (its volumes stay). aethor doctor lists what it left"
         failed: "Could not stop %{name}, the stack of a former name of this workspace, which holds the ports of the stack. Run %{command}, then aethor up"

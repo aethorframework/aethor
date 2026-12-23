@@ -91,6 +91,9 @@ services:
       dockerfile: Dockerfile.dev
       args:
         RUBY_VERSION: 3.4.1
+      labels:
+        org.aethorframework.workspace.root: "<root>"
+        org.aethorframework.workspace.name: sample
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://aethor:aethor.local@postgres:5432/sample_app_development

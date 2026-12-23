@@ -60,7 +60,9 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalLanes do
 
     it "gives a band to each lane that has cards, with its name and its role" do
       expect(layout.bands).to eq(
-        %w[Edge Services Data Observability].each_with_index.map { |label, row| { label:, row:, role: label.downcase } },
+        %w[Edge Services Data Observability].each_with_index.map do |label, row|
+          { label:, row:, role: label.downcase }
+        end,
       )
     end
 

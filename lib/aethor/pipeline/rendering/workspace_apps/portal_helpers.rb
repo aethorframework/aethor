@@ -44,7 +44,8 @@ module Aethor
               @view = view
             end
 
-            # @param key [Symbol] +:id+, +:capability+, +:adapter+, +:logo+, +:description+, +:state+, +:href+, +:fields+
+            # @param key [Symbol] +:id+, +:capability+, +:adapter+, +:logo+, +:description+, +:state+,
+            #   +:href+, +:fields+
             def fetch(key) = @view.fetch(key)
 
             # @return [Symbol] +:link+, +:copy+, +:active+ or +:inactive+

@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        former_name_leftovers:
+          ok: Nothing is left of a former name of this workspace
+          images: "Images built under a former name of this workspace: %{items}"
+          databases: "Databases of a former name of this workspace: %{items}"
+          volumes: "Volumes of %{former}, a former name of this workspace: %{items}"
+          volume_purpose: deletes them, unless another workspace on this machine is called %{former}

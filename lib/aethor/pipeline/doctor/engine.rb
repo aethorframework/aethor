@@ -21,6 +21,8 @@ require_relative "checks/runtime"
 require_relative "checks/images"
 require_relative "checks/compose_artifact"
 require_relative "checks/renamed_stacks"
+require_relative "checks/detached_containers"
+require_relative "checks/former_name_leftovers"
 require_relative "checks/workspace_apps"
 require_relative "checks/workspace_clones"
 require_relative "checks/workspace_standardize"
@@ -56,6 +58,8 @@ module Aethor
           Checks::Images,
           Checks::ComposeArtifact,
           Checks::RenamedStacks,
+          Checks::DetachedContainers,
+          Checks::FormerNameLeftovers,
           Checks::WorkspaceClones,
           Checks::WorkspaceApps,
           Checks::WorkspaceStandardize,

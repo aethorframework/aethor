@@ -16,6 +16,7 @@ RSpec.describe Aethor::Interactors::Steps::Workstation::Fix do
       steps::Workstation::StartEngine,
       steps::Workspace::Lock,
       steps::Workstation::TrustCa,
+      steps::Workstation::RemoveLeftovers,
     ].each { |step| allow(step).to receive(:call!) { ran << step } }
   end
 
@@ -35,6 +36,15 @@ RSpec.describe Aethor::Interactors::Steps::Workstation::Fix do
     it "starts the engine without installing tools" do
       result
       expect(ran).to eq([steps::Workstation::StartEngine, steps::Workspace::Lock])
+    end
+  end
+
+  context "when a former workspace name left images or databases" do
+    let(:repairs) { %i[write_lock remove_leftovers] }
+
+    it "writes the lock, then deletes them" do
+      result
+      expect(ran).to eq([steps::Workspace::Lock, steps::Workstation::RemoveLeftovers])
     end
   end
 

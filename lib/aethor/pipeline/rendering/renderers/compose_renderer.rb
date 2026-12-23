@@ -4,7 +4,6 @@ require "erb"
 require "json"
 require "yaml"
 
-require_relative "../../pack/workspace/namespace"
 require_relative "../../networking/engine"
 require_relative "../../observability/engine"
 require_relative "../../lock/parser"
@@ -58,16 +57,18 @@ module Aethor
           def wire_platform_facets(merged, context)
             graph = module_binding.graph
             Networking::Engine.provision_tls(graph, tls:) if tls.provision?
-            merged = wire_ingress(merged, graph)
+            merged = wire_ingress(merged, graph, context)
             merged = Observability::Engine.wire_compose(compose: merged, graph:)
             Credentials.wire_compose(compose: merged, credentials: context.view.credentials)
           end
 
           # @param merged [Hash]
           # @param graph [Graph::Graph]
+          # @param context [ComposeContext] its workspace name is the namespace of the ingress
           # @return [Hash]
-          def wire_ingress(merged, graph)
-            host = Networking::IngressHost.for_machine(docker_socket: DockerSocket.resolve)
+          def wire_ingress(merged, graph, context)
+            namespace = context.view.workspace_name
+            host = Networking::IngressHost.new(namespace:, docker_socket: DockerSocket.resolve)
             fitted = Networking::Engine.fit_ingress(compose: merged, graph:, host:)
             Networking::Engine.wire_ingress(compose: fitted, graph:, registry: module_binding.registry)
           end
@@ -101,7 +102,7 @@ module Aethor
           # @return [Hash]
           def call(context)
             compose_modules = context.compose_modules
-            merged = merge(compose_modules)
+            merged = merge(compose_modules, context.view.workspace_name)
             LockImagePatcher.patch!(merged, compose_modules)
             WorkspaceApps::ComposeMerge.apply(merged, context)
             merged
@@ -109,9 +110,9 @@ module Aethor
 
           # @param compose_modules [Array<Modules::Document>]
           # @return [Hash]
-          def merge(compose_modules)
+          def merge(compose_modules, namespace)
             documents = ComposeDocumentLoader.load(compose_modules)
-            ComposeMerger.merge(documents, namespace: Pack::Workspace::Namespace.current)
+            ComposeMerger.merge(documents, namespace:)
           end
         end
 

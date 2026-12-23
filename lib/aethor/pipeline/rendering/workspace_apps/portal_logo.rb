@@ -29,7 +29,8 @@ module Aethor
           # @param module_name [String]
           # @return [String] HTML
           def initial(module_name)
-            %(<span class="logo logo-initial" aria-hidden="true">#{CGI.escapeHTML(module_name.to_s[0].to_s.upcase)}</span>)
+            letter = CGI.escapeHTML(module_name.to_s[0].to_s.upcase)
+            %(<span class="logo logo-initial" aria-hidden="true">#{letter}</span>)
           end
         end
       end

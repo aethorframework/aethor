@@ -165,6 +165,24 @@ A product root under OS temporary storage (`Dir.tmpdir`, `/tmp`), judged by wher
 is refused. Only the test harness accepts one (`ProductRoot.allow_temp_root`, or
 `AETHOR_ALLOW_TEMP_PRODUCT_ROOT=1` for the processes it starts), and such a root claims no binding.
 
+## The workspace name
+
+`metadata.name` of `workspace.yml` names the Compose project, its network, the app databases
+(`<name>_<service>_development`) and the hosts (`<service>.<name>.localhost`). One render reads it once:
+the Compose renderer takes it from the graph (`ComposeContext`), not from the file again. Every Compose
+call then takes the project from the `name:` of the rendered file (`Runtime::ComposeProjectName`), so a
+run never mixes two names. When the file is edited during a start, the start stops after the render
+(`WorkspaceRenamedError`) and nothing is created under the new name.
+
+After a rename, `aethor up` and `aethor init` retire the stack of the former name
+(`PlatformStack::RenamedStacks`). `aethor doctor` reports what the rename left
+(`PlatformStack::Leftovers`): the images built for this product root under another name, found by the
+`org.aethorframework.workspace.root` and `org.aethorframework.workspace.name` labels the renderer puts on
+each build; the databases of the workspace's services under another name, in its own database; and the
+volumes of the name `aethor.lock` still records. Only the first two are deleted by `doctor --fix`, after
+asking: volumes carry no owner, and in a multi-workspace installation another workspace may still have
+that name, so doctor only gives the command.
+
 ## Extensions
 
 A gem that sets `spec.metadata["aethor_extension"]` to a require path is loaded after boot. Its file
@@ -195,8 +213,8 @@ Nothing is written inside the installed gem.
 - CI (`.github/workflows/community-ci.yml`) runs RSpec, the installed-gem acceptance
   (`script/installed_gem_acceptance`, which builds the gem and runs it from a temporary directory),
   and RuboCop and Reek.
-- A release is a signed `vX.Y.Z` tag on `main`; the Release workflow publishes to RubyGems with trusted
-  publishing ([releasing](workflows/releasing.md)).
+- A release is a merged pull request that ran `bin/bump`: the Release workflow sees the untagged version
+  on `main`, tags it and publishes it to RubyGems with trusted publishing ([releasing](workflows/releasing.md)).
 
 ## Public surface, kept stable
 

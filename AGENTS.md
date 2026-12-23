@@ -14,7 +14,7 @@ bundle exec reek .                # with a path: without one it checks nothing
 script/generate_manifest          # after adding or removing a packaged file (--check verifies)
 bin/sandbox build                 # build the gem from this checkout (and the path: gems of the Gemfile) and install it in the sandbox
 bin/sandbox env                   # exports that put the sandbox install first: eval "$(bin/sandbox env)"
-bin/bump X.Y.Z|patch|minor|major  # version, CHANGELOG, README pins, Gemfile.lock; then commit and tag vX.Y.Z
+bin/bump X.Y.Z|patch|minor|major  # version, CHANGELOG, README pins, Gemfile.lock; merging the PR releases
 ruby -Ilib -Ivendor dev/load_every_file.rb   # every lib file loads alone
 ruby dev/move.rb --dry-run FROM TO           # move lib/aethor files with their specs, locales and requires
 bundle exec ruby dev/dead_code/report.rb     # dead code report; reviewed exceptions in dev/dead_code/keep.yml

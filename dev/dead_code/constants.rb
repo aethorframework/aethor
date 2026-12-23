@@ -10,7 +10,11 @@ module Dev
     # is what the keep-list is for. A name used only inside its own file, off its definition line,
     # counts as used.
     class Constants
-      DEFINITION = /^\s*(?:class|module)\s+(?:[A-Z]\w*::)*([A-Z]\w*)|^\s*([A-Z]\w*)\s*=\s*(?:Data\.define|Struct\.new|Class\.new|Module\.new)/
+      DEFINITION = /
+        ^\s*(?:class|module)\s+(?:[A-Z]\w*::)*([A-Z]\w*)
+        |
+        ^\s*([A-Z]\w*)\s*=\s*(?:Data\.define|Struct\.new|Class\.new|Module\.new)
+      /x
 
       # One definition and where it is.
       Definition = Data.define(:name, :file, :line) do

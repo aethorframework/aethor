@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative "../../adapters/hooks"
-require_relative "../pack/workspace/namespace"
 require_relative "ingress_adapters"
 
 module Aethor
@@ -30,12 +29,6 @@ module Aethor
         end
 
         class << self
-          # @param docker_socket [String, nil] the socket of the active Docker context
-          # @return [IngressHost] for the workspace of this machine
-          def for_machine(docker_socket:)
-            new(namespace: Pack::Workspace::Namespace.current, docker_socket:)
-          end
-
           # @param compose [Hash]
           # @param network [Graph::Graph::NetworkPayload, nil]
           # @return [Hash, nil] the Compose service of the ingress, when there is one

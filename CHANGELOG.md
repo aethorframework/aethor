@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+### Added
+
+- `aethor down --remove` also removes the containers (and, for the whole stack, its network and the containers of services it no longer has). The volumes stay.
+- `aethor doctor` reports the containers of the stack that are on a network it no longer has, which cannot start again, with `aethor down --remove` and `aethor up` as the next steps.
+- `aethor doctor` reports what a former `metadata.name` left: the images built for this product root under it, the databases of the workspace's services under it, and the volumes of the name `aethor.lock` records. `aethor doctor --fix` deletes the images and databases after asking again (Enter is no, `--yes` accepts); for the volumes it gives the command, since another workspace may have that name.
+- The images the stack builds carry the labels `org.aethorframework.workspace.root` and `org.aethorframework.workspace.name`, so a workspace finds the ones it built under a former name and never those of another workspace. The rendered Compose file changes, so the next `aethor up` builds the images and creates the containers again.
+
+### Fixed
+
+- Editing `metadata.name` in `workspace.yml` while `aethor init` or `aethor up` started the stack could leave containers of the new name on the network of the former one, after which every start failed with `could not find a network matching network mode`. Every Compose call of a run now takes the project from the rendered file, one render uses one name, and a start whose `workspace.yml` was renamed after the render stops with `metadata.name of .aethor/workspace.yml changed from A to B while the command ran. Run it again`.
+- `aethor down`, `aethor status` and the other commands that do not render reach the stack that runs, under the name it was rendered with, after `metadata.name` changed.
+
 ## [0.1.0] - 2026-12-21
 
 First release of the Community edition.

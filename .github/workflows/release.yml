@@ -1,39 +1,72 @@
 name: Release
 
-# Real releases only: semver tags (vX.Y.Z) whose commit is on main.
-# Accidental tags like v1 / v-test / feature tags do not match and will not run.
+# Publishes the version in lib/aethor/version.rb when it reaches main without its vX.Y.Z tag:
+# merging a pull request that ran bin/bump releases it. Pushes to main that keep the version
+# (no bump) do nothing. `rubygems/release-gem` runs `rake release`: it builds the gem, creates and
+# pushes the tag, and pushes the gem to RubyGems.org with trusted publishing (OIDC), so no API key
+# is stored here. The trusted publisher is bound to this file name and the `release` environment.
 on:
   push:
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
+    branches:
+      - main
+  # To retry a release that failed after the merge (the tag is still missing). Only from main.
+  workflow_dispatch:
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release
   cancel-in-progress: false
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 jobs:
-  release:
-    if: github.repository == 'aethorframework/aethor'
-    environment: release
+  version:
+    # Only main releases: a dispatch from another branch must not tag or publish its tree. The
+    # `release` environment also allows only main, so the publish job refuses another ref as well.
+    if: github.repository == 'aethorframework/aethor' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.tag.outputs.missing }}
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Require tag commit on main
+      - name: Read VERSION
+        id: version
         run: |
-          git fetch origin main
-          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
-            echo "Refusing release: ${GITHUB_SHA} is not on origin/main"
-            exit 1
+          version="$(ruby -e 'require_relative "lib/aethor/version"; print Aethor::VERSION')"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Check the tag
+        id: tag
+        env:
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" > /dev/null; then
+            echo "${TAG} already exists: nothing to release."
+            echo "missing=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "${TAG} is not tagged yet: releasing."
+            echo "missing=true" >> "$GITHUB_OUTPUT"
           fi
+
+  release:
+    needs: version
+    if: needs.version.outputs.release == 'true' && github.ref == 'refs/heads/main'
+    environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # rake release pushes the tag; the GitHub Release is created here
+      id-token: write # trusted publishing
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -41,24 +74,21 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Verify tag matches VERSION
-        run: |
-          tag="${GITHUB_REF_NAME#v}"
-          version="$(ruby -e 'require_relative "lib/aethor/version"; print Aethor::VERSION')"
-          echo "tag=${tag} version=${version}"
-          test "${tag}" = "${version}"
-
       - name: Verify MANIFEST
         run: script/generate_manifest --check
 
+      # The installed-gem acceptance installs the runtime dependencies offline from vendor/cache
+      # (ignored by git, so `rake release` still sees a clean tree).
       - name: Cache runtime dependency .gem files
         run: bundle cache
 
       # The dead code tools run debride in its own bundle (it pins prism 1.x, the main bundle uses
-      # prism 2), and spec/dev/dead_code runs it, as in Community CI.
+      # prism 2), and spec/dev/dead_code runs it, as in Community CI. Frozen, so its lock is not
+      # rewritten and `rake release` still sees a clean tree.
       - name: Install the dead code tools
         env:
           BUNDLE_GEMFILE: dev/dead_code/Gemfile
+          BUNDLE_FROZEN: "true"
         run: bundle install
 
       - name: RSpec
@@ -71,22 +101,16 @@ jobs:
         run: bundle exec rubocop --no-server --format github
 
       - name: Reek
+        timeout-minutes: 5
         run: bundle exec reek .
 
-      - name: Build gem
-        run: gem build aethor.gemspec
-
-      - name: Configure RubyGems credentials (trusted publishing, OIDC)
-        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
-        with:
-          # Only needed for the first release, while the publisher is still "pending".
-          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
-
+      # Builds pkg/aethor-X.Y.Z.gem, tags vX.Y.Z, pushes the tag and the gem.
       - name: Publish to RubyGems.org
-        run: gem push aethor-*.gem
+        uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
+          tag_name: v${{ needs.version.outputs.version }}
           generate_release_notes: true
-          files: aethor-*.gem
+          files: pkg/aethor-*.gem

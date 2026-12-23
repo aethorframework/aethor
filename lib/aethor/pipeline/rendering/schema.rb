@@ -22,6 +22,15 @@ module Aethor
 
         include ComposeDefaults
 
+        # Labels on the images the stack builds: the product root and the workspace name they were built
+        # for. A workspace finds by them what it left under a former name, and never what another one built.
+        module OwnerLabels
+          ROOT_LABEL = "org.aethorframework.workspace.root"
+          NAME_LABEL = "org.aethorframework.workspace.name"
+        end
+
+        include OwnerLabels
+
         class << self
           # @return [String]
           # @raise [Pack::ValidationError]

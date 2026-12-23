@@ -92,7 +92,9 @@ module Aethor
         def leaf_paths(namespace_class, prefix)
           namespace_class
             .subcommand_classes
-            .flat_map { |register_as, child| child_paths(child, prefix + [CommandLoader.public_verb_name(register_as)]) }
+            .flat_map do |register_as, child|
+              child_paths(child, prefix + [CommandLoader.public_verb_name(register_as)])
+            end
             .sort
         end
 

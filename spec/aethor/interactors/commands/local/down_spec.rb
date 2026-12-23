@@ -61,6 +61,62 @@ RSpec.describe Aethor::Interactors::Commands::Local::Down do
     end
   end
 
+  context "with --remove for the whole stack" do
+    before do
+      allow(stack).to receive(:down).and_return(:removed)
+      described_class.call(shell:, service: nil, options: { remove: true }, spinner_factory: ->(_message) {})
+    end
+
+    it "removes the containers and the network of the stack" do
+      expect(stack).to have_received(:down)
+    end
+
+    it "does not only stop them" do
+      expect(stack).not_to have_received(:stop)
+    end
+
+    it "reports the stack removed" do
+      expect(session)
+        .to have_received(:conclude).with(true, "Local stack removed (its volumes stay).", failure: :error)
+    end
+  end
+
+  context "with --remove for one service" do
+    before do
+      allow(stack).to receive(:remove).and_return(:removed)
+      described_class.call(shell:, service: "cart", options: { remove: true }, spinner_factory: ->(_message) {})
+    end
+
+    it "removes the container of that service" do
+      expect(stack).to have_received(:remove).with(service: "cart")
+    end
+
+    it "reports the service removed" do
+      expect(session)
+        .to have_received(:conclude).with(true, "Service cart removed (its volumes stay).", failure: :error)
+    end
+  end
+
+  context "when compose fails to remove the stack" do
+    let(:result) do
+      described_class.call(shell:, service: nil, options: { remove: true }, spinner_factory: ->(_message) {})
+    end
+
+    before do
+      allow(stack).to receive(:down).and_return(:failed)
+    end
+
+    it "fails with the reported remove error" do
+      expect(result).to have_attributes(error: "unable to remove local stack", reported: true)
+    end
+
+    it "reports the failure on the spinner" do
+      result
+      expect(session).to have_received(:conclude)
+        .with(false, "Unable to remove the containers of the local stack.", failure: :error)
+    end
+  end
+
   context "when the runtime is unavailable" do
     before do
       allow(stack).to receive(:available?).and_return(false)

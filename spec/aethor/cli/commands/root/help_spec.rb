@@ -34,7 +34,8 @@ RSpec.describe Aethor::Cli::Commands::Root::Help do
     end
 
     it "writes the wordmark and the version in one line, then the usage beside the logo" do
-      expect(catalog(100)).to match(/A E T H O R · 0\.1\.0\n.*\n.*   Usage: aethor COMMAND \[OPTIONS\]\n/i)
+      version = Regexp.escape(Aethor::VERSION)
+      expect(catalog(100)).to match(/A E T H O R · #{version}\n.*\n.*   Usage: aethor COMMAND \[OPTIONS\]\n/i)
     end
 
     it "writes the pointer to the site on the last row of the logo" do

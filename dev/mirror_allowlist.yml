@@ -213,7 +213,6 @@ unmirrored:
   - lib/aethor/pipeline/runtime/artifact_ref.rb
   - lib/aethor/pipeline/runtime/availability.rb
   - lib/aethor/pipeline/runtime/compose_file_args.rb
-  - lib/aethor/pipeline/runtime/compose_project_name.rb
   - lib/aethor/pipeline/runtime/dependent_availability.rb
   - lib/aethor/pipeline/runtime/discovery.rb
   - lib/aethor/pipeline/runtime/errors.rb

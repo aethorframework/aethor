@@ -226,10 +226,14 @@ module Aethor
           private
 
           def data
-            @data ||= begin
-              loaded = YAML.safe_load(@raw, permitted_classes: [], aliases: false)
-              loaded.is_a?(Hash) ? loaded : raise(InstallationError, ["Community installation state is malformed at #{@path}"])
-            end
+            @data ||= parsed
+          end
+
+          def parsed
+            loaded = YAML.safe_load(@raw, permitted_classes: [], aliases: false)
+            return loaded if loaded.is_a?(Hash)
+
+            raise(InstallationError, ["Community installation state is malformed at #{@path}"])
           end
 
           def field(key)
