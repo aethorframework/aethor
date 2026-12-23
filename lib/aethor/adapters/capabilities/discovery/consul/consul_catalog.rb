@@ -57,6 +57,7 @@ module Aethor
 
             OPEN_TIMEOUT = 2
             READ_TIMEOUT = 5
+            TIMEOUTS = { open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT }.freeze
             SKIP_SERVICES = %w[consul].freeze
 
             class << self
@@ -112,7 +113,7 @@ module Aethor
             # @raise [UnavailableError] on non-success status
             def http_get(path)
               uri = request_uri(path)
-              Net::HTTP.start(base_uri.host, base_uri.port, open_timeout: OPEN_TIMEOUT, read_timeout: READ_TIMEOUT) do |http|
+              Net::HTTP.start(base_uri.host, base_uri.port, **TIMEOUTS) do |http|
                 http.request(Net::HTTP::Get.new(uri)).tap(&:value).body
               end
             rescue Net::HTTPExceptions => error

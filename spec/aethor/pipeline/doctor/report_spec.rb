@@ -10,7 +10,9 @@ RSpec.describe Aethor::Pipeline::Doctor::Report do
     [
       base.ok(:workspace, "fine").with(section: :workspace),
       base.warning(:lock, "no lock", repairs: [:write_lock]).with(section: :machine),
-      base.warning(:apps, "app lacks skills", step.new(action: "aethor sync", purpose: "links app")).with(section: :services),
+      base
+        .warning(:apps, "app lacks skills", step.new(action: "aethor sync", purpose: "links app"))
+        .with(section: :services),
       base.error(:runtime, "engine down", repairs: [:start_engine]).with(section: :containers),
     ]
   end

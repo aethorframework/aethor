@@ -1,0 +1,13 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        detached_containers:
+          ok: Every container of the stack is on its network
+          found: "Containers on a network the stack no longer has, which cannot start again: %{names}"
+          remove:
+            action: aethor down --remove
+            purpose: removes the containers of the stack (its volumes stay)
+          start:
+            action: aethor up
+            purpose: creates them again on the network of the stack

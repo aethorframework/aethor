@@ -84,7 +84,8 @@ module Aethor
           end
 
           # @param repo [Aethor::Config::Entries::Repository]
-          # @param skip_platform_containers [Boolean] (required) skip redundant platform-stack Containers/AppBoot after SoftStart
+          # @param skip_platform_containers [Boolean] (required) skip redundant platform-stack
+          #   Containers/AppBoot after SoftStart
           # @yield [step] capability id before each step runs
           # @return [Outcome]
           def install(repo, skip_platform_containers:, &block)

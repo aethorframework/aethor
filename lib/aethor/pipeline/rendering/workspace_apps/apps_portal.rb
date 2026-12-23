@@ -198,7 +198,8 @@ module Aethor
                 }
               end
 
-              # @return [Array<PortalHelpers::LayoutChoice>] an entry of the layout menu for each preset, the first chosen
+              # @return [Array<PortalHelpers::LayoutChoice>] an entry of the layout menu for each preset, the
+              #   first chosen
               def layout_choices
                 PortalLayouts.all.each_with_index.map do |preset, index|
                   name = preset.name

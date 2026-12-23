@@ -169,7 +169,8 @@ module Aethor
               def header(shell)
                 rows = cli_options_section.rows
                 width = ColumnFormatter.width("", rows)
-                [I18n.t("#{CATALOG_SCOPE}.usage"), "", *rows.map { |row| ColumnFormatter.styled_row(shell, row, width) }]
+                styled = rows.map { |row| ColumnFormatter.styled_row(shell, row, width) }
+                [I18n.t("#{CATALOG_SCOPE}.usage"), "", *styled]
               end
 
               # @param path [String] public path (+doctor+, +tools install+, …)

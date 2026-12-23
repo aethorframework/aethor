@@ -33,6 +33,25 @@ module Aethor
           def projects_of(config_file)
             ComposeProjects.of(config_file)
           end
+
+          # @param config_file [String]
+          # @param network [String]
+          # @return [Array<String>]
+          def detached_containers(config_file, network)
+            ComposeProjects.detached_containers(config_file, network)
+          end
+
+          # @param owner [Hash] +root:+ and +name:+
+          # @return [Array<String>]
+          def leftover_images(**owner)
+            ComposeProjects.leftover_images(**owner)
+          end
+
+          # @param project [String]
+          # @return [Array<String>]
+          def project_volumes(project)
+            ComposeProjects.project_volumes(project)
+          end
         end
 
         private

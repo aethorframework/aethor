@@ -190,7 +190,7 @@ module Aethor
             domain = request.network_domain
             port = settings.port
             {
-              build: build_section(path, settings),
+              build: build_section(path, settings).merge(labels: owner_labels(request)),
               restart: Rendering::Schema::RESTART_POLICY,
               environment: environment(request, domain),
               volumes: ["#{path}:#{settings.workdir}"],
@@ -209,6 +209,15 @@ module Aethor
               context: path,
               dockerfile: settings.dockerfile,
               args: { RUBY_VERSION: ruby_version(path) },
+            }
+          end
+
+          # @param request [Request]
+          # @return [Hash{String => String}] the product root and the workspace name the image is built for
+          def owner_labels(request)
+            {
+              Rendering::Schema::ROOT_LABEL => Pipeline::ProductRoot.current,
+              Rendering::Schema::NAME_LABEL => request.workspace_name,
             }
           end
 

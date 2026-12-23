@@ -1,12 +1,16 @@
 Usage:  aethor down [APP]
 
 Stop every service. With APP, or inside its checkout, stop only that service.
+With --remove, also remove the containers (and the network of the stack); the
+volumes stay.
 
 Examples:
   aethor down
   aethor down cart
+  aethor down --remove
 
 Options:
+      --remove          Also remove the containers; the volumes stay
   -v, --verbose         Show detailed command output
   -w, --workspace PATH  Use another product root
 

@@ -38,6 +38,12 @@ compose:
 renamed_stacks:
 - ok
 - No stack of a former name of this workspace is left
+detached_containers:
+- ok
+- Every container of the stack is on its network
+former_name_leftovers:
+- ok
+- Nothing is left of a former name of this workspace
 workspace_clones:
 - warning
 - 1 service of workspace.yml is not cloned, so aethor up leaves it out

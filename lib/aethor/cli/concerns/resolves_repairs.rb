@@ -3,7 +3,8 @@
 module Aethor
   module Cli
     module Concerns
-      # The one question of +aethor doctor --fix+, asked after it listed the repairs. +--yes+ accepts them.
+      # The questions of +aethor doctor --fix+: the one asked after it listed the repairs, and the one asked
+      # before it deletes what a former workspace name left. +--yes+ accepts them.
       module ResolvesRepairs
         SCOPE = "cli.concerns.resolves_repairs"
 
@@ -13,6 +14,18 @@ module Aethor
           return :unattended unless interactive?
 
           prompt.yes?(I18n.t("#{SCOPE}.confirm")) ? :accepted : :declined
+        end
+
+        # Asked after the list of images and databases; Enter is no, since a database holds data.
+        #
+        # @return [Symbol] +:accepted+, +:declined+, or +:unattended+ (no terminal and no +--yes+)
+        def remove_leftovers
+          return :accepted if force_flag?
+          return :unattended unless interactive?
+
+          prompt.yes?(I18n.t("#{SCOPE}.remove_leftovers"), default: false) ? :accepted : :declined
+        rescue TTY::Reader::InputInterrupt
+          :declined
         end
       end
     end

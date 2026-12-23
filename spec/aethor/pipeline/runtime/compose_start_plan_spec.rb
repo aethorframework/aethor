@@ -23,6 +23,13 @@ RSpec.describe Aethor::Pipeline::Runtime::ComposeStartPlan do
     }
   end
 
+  # The answer of +compose config+: the services, or a failure when there are none.
+  def config_result
+    return CaptureResults.build(false) unless services
+
+    CaptureResults.build(true, stdout: JSON.generate("services" => services))
+  end
+
   before do
     allow(Aethor::Pipeline::Runtime::ComposeFileArgs).to receive(:prefix).and_return([])
     allow(runner).to receive_messages(capture: CaptureResults.build(true), call: true)
@@ -32,7 +39,7 @@ RSpec.describe Aethor::Pipeline::Runtime::ComposeStartPlan do
     allow(runner)
       .to receive(:capture)
       .with("docker", "compose", any_args, "config", "--format", "json")
-      .and_return(services ? CaptureResults.build(true, stdout: JSON.generate("services" => services)) : CaptureResults.build(false))
+      .and_return(config_result)
     allow(runner).to receive(:capture).with("docker", "image", "inspect", anything) do |*args|
       CaptureResults.build(local_images.include?(args.last) || args.last == "grafana/grafana:12.3")
     end
@@ -52,11 +59,13 @@ RSpec.describe Aethor::Pipeline::Runtime::ComposeStartPlan do
     expect(plan.services).to contain_exactly("postgres", "redis", "app")
   end
 
+  def prebuilt = %w[prometheus postgres redis grafana]
+
   it "pulls only prebuilt images, ignoring pull failures" do
     plan
     expect(runner)
       .to have_received(:capture)
-      .with("docker", "compose", any_args, "pull", "--ignore-pull-failures", "--quiet", "prometheus", "postgres", "redis", "grafana")
+      .with("docker", "compose", any_args, "pull", "--ignore-pull-failures", "--quiet", *prebuilt)
   end
 
   it "builds each service with a build section on its own, quietly" do

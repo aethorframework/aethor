@@ -19,6 +19,11 @@ RSpec.describe Aethor::Cli::Commands::Local::Down do
     expect(down).to have_received(:call).with(hash_including(service: "cart"))
   end
 
+  it "passes --remove to the interactor" do
+    described_class.start(%w[down --remove])
+    expect(down).to have_received(:call).with(hash_including(options: hash_including("remove" => true)))
+  end
+
   context "when the application is unknown" do
     before do
       allow(Aethor::Workspace::Apps::AppResolver).to receive_messages(resolve: :unknown, names: %w[cart])

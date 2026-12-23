@@ -14,7 +14,7 @@ module Aethor
           # {Steps::Stack::Action} (Stop Template Method) and by Up/Restart after they
           # drop Action inheritance.
           module Lifecycle
-            SUCCESS_STATUSES = %i[started stopped restarted].freeze
+            SUCCESS_STATUSES = %i[started stopped restarted removed].freeze
             SUCCESS_FOR = { start: :started, stop: :stopped, restart: :restarted }.freeze
             SHARED_SCOPE = "interactors.concerns.compose_artifact"
 

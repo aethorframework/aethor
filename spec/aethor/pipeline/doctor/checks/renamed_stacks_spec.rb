@@ -24,7 +24,10 @@ RSpec.describe Aethor::Pipeline::Doctor::Checks::RenamedStacks do
     let(:names) { %w[cart] }
 
     it { expect(finding.status).to eq(Aethor::Pipeline::Doctor::Schema::STATUS_WARNING) }
-    it { expect(finding.message).to eq("The stack of cart, a former name of this workspace, holds the ports of the stack") }
+
+    it "names the stack and why it is in the way" do
+      expect(finding.message).to eq("The stack of cart, a former name of this workspace, holds the ports of the stack")
+    end
 
     it "asks for aethor up, which stops it" do
       expect(finding.resolution).to eq(

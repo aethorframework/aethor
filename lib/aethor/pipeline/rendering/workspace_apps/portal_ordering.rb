@@ -122,7 +122,9 @@ module Aethor
               place = before.each_with_index.to_h
               row
                 .each_with_index
-                .sort_by { |key, index| [Crossings.barycentre(@segments.public_send(side, key), place) || index, index] }
+                .sort_by do |key, index|
+                  [Crossings.barycentre(@segments.public_send(side, key), place) || index, index]
+                end
                 .map(&:first)
             end
           end

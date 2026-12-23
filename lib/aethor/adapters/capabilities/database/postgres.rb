@@ -12,6 +12,7 @@ module Aethor
           # Published on the host so local tools can connect.
           HOST_PORT = 5433
           MAINTENANCE_DATABASE = "postgres"
+          LIST_DATABASES_SQL = "SELECT datname FROM pg_database WHERE NOT datistemplate"
 
           class << self
             # @return [String]
@@ -41,6 +42,19 @@ module Aethor
             # @return [Array<String>]
             def healthcheck_test(user)
               ["CMD-SHELL", "pg_isready -U #{user}"]
+            end
+
+            # @return [Array<String>] the command, run in the container, that prints one database per line
+            def list_databases_command
+              ["sh", "-c", %(psql -U "$POSTGRES_USER" -d #{MAINTENANCE_DATABASE} -Atc "#{LIST_DATABASES_SQL}")]
+            end
+
+            # The name reaches the shell as an argument, never as part of the script.
+            #
+            # @param name [String]
+            # @return [Array<String>] the command, run in the container, that drops the database
+            def drop_database_command(name)
+              ["sh", "-c", 'dropdb -U "$POSTGRES_USER" --if-exists --force -- "$1"', "dropdb", name]
             end
 
             # @param user [String]

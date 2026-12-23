@@ -26,7 +26,8 @@ module Aethor
         #
         # @return [Hash{String => Symbol}] Thor +map+ entries
         def aliases
-          ([verb, VerbNames.public_verb_name(register_as)] - [register_as]).uniq.to_h { |name| [name, register_as.to_sym] }
+          target = register_as.to_sym
+          ([verb, VerbNames.public_verb_name(register_as)] - [register_as]).uniq.to_h { |name| [name, target] }
         end
       end
 

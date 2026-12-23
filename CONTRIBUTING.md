@@ -73,27 +73,17 @@ The Aethor names and logo are not covered by the code license. See [TRADEMARKS.m
 
 ## Releasing (maintainers)
 
-Releases are published to [RubyGems.org](https://rubygems.org/gems/aethor) by the **Release** workflow when a signed, annotated `vX.Y.Z` tag whose commit is on `main` is pushed. The tag must match `Aethor::VERSION` in `lib/aethor/version.rb`. Publishing uses RubyGems.org [trusted publishing](https://guides.rubygems.org/trusted-publishing/) (OIDC), so no API key is stored in the repository. A published version cannot be reused, only yanked.
+Releases are published to [RubyGems.org](https://rubygems.org/gems/aethor) by the **Release** workflow (`.github/workflows/release.yml`) when `main` receives a version that has no `vX.Y.Z` tag yet. Merging the pull request that bumps the version is the release: there is no manual tag or local command. A push to `main` that keeps the version publishes nothing. A published version cannot be reused, only yanked.
 
-### One-time setup
+Publishing uses RubyGems.org [trusted publishing](https://guides.rubygems.org/trusted-publishing/) (OIDC) through [rubygems/release-gem](https://github.com/rubygems/release-gem), so no API key is stored in the repository. The workflow creates the tag itself, as `github-actions[bot]`.
 
-- **GitHub environment.** The repository has an environment named `release` (Settings → Environments). The workflow runs on the pushed tag, so its deployment rule allows tags matching `v*` (or no rule); one that allows only the `main` branch refuses the run.
-- **RubyGems.org trusted publisher.** It names the owner `aethorframework`, the repository `aethor`, the workflow `release.yml` and the environment `release`. Before the first release the gem does not exist yet, so it is a *pending* trusted publisher for the gem name `aethor` (rubygems.org → Profile → Trusted publishers); the first push turns it into the publisher of the gem. Renaming the workflow or the environment breaks publishing until the publisher is updated.
-- **`RUBYGEMS_OWNER_ID`.** A repository variable (Settings → Secrets and variables → Actions → Variables) with the numeric id of the RubyGems.org account that will own the gem (`https://rubygems.org/api/v1/gems/aethorify/owners.json` shows the id of the account that owns the other gems). A pending trusted publisher needs it to push a new gem; once the gem exists it is not used and can be removed.
+### Setup
+
+The trusted publisher of `aethor` on RubyGems.org names the owner `aethorframework`, the repository `aethor`, the workflow `release.yml` and the environment `release`: renaming either breaks publishing until the publisher is updated. The `release` environment allows only the `main` branch (a custom deployment branch policy), and the workflow releases only from `main`, so a dispatch from another branch publishes nothing.
 
 ### Cutting a release
 
-1. Run `bin/bump X.Y.Z` (or `patch`, `minor`, `major`). It sets `Aethor::VERSION`, moves the notes from `## [Unreleased]` to the new version in `CHANGELOG.md` with today's date, refreshes the pins in `README.md` and the version in `Gemfile.lock`, and lists the files to commit. Commit them and push `main`.
-2. Tag and push:
-
-   ```bash
-   git tag -s v0.1.0 -m "aethor 0.1.0"
-   git push origin v0.1.0
-   ```
-
-The workflow checks the tag, the `MANIFEST`, RSpec, RuboCop and Reek, then builds and pushes the gem and creates the GitHub Release.
-
-`bin/bump` only moves to a higher version. The first release, `0.1.0`, which `lib/aethor/version.rb` already holds, gets its date in `CHANGELOG.md` by hand before the tag.
+`main` is protected: it requires a pull request, passing checks and signed commits. The steps (notes, `bin/bump`, manifest, pull request, what the workflow does and how to rerun it) are in [`docs/workflows/releasing.md`](docs/workflows/releasing.md).
 
 ## Reporting security issues
 

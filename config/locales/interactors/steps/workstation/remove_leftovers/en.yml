@@ -1,0 +1,10 @@
+en:
+  interactors:
+    steps:
+      workstation:
+        remove_leftovers:
+          images: "Images built under a former name of this workspace: %{items}"
+          databases: "Databases of a former name of this workspace: %{items}"
+          removed: Deleted what a former name of this workspace left (its volumes stay)
+          failed: "Could not delete %{items}"
+          unattended: Nothing deleted without a terminal; run aethor doctor --fix --yes to delete them

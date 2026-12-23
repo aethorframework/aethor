@@ -16,3 +16,8 @@ AllCops:
     - "plans/**/*"
     - "tmp/**/*"
     - "vendor/**/*"
+
+# rubocop-shopify disables it; this gem holds lines to RuboCop's default limit.
+Layout/LineLength:
+  Enabled: true
+  Max: 120

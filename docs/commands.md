@@ -91,6 +91,11 @@ end (`aethor init` clones it), then the URL of the apps portal. `aethor restart`
 Stop or restart every service, or APP. Without APP, inside a service checkout, that service. `restart`
 renders the stack first, so the apps portal is up to date.
 
+`aethor down --remove` also removes the containers (`compose down --remove-orphans` for the whole stack,
+which removes its network too; the container of APP with APP). The volumes stay. A start reuses stopped
+containers as they are, so this is the way out when one of them points to a network that no longer
+exists, as `aethor doctor` reports.
+
 ### `aethor status [APP]`
 
 The running state, health, ports, uptime, runtime adapter and container ids of the stack, or of APP.
@@ -162,6 +167,16 @@ steps, each once. `-v` prints every check with its id.
 container engine, write `aethor.lock`, trust the local HTTPS CA, for which the OS may ask for a
 password), asks once, applies it and checks again. `--yes` accepts. Upgrade host tools with your package
 manager, then run `aethor doctor --fix` to record the new versions in the lock.
+
+After a rename of `metadata.name`, the containers part also reports:
+
+- containers on a network the stack no longer has, which cannot start again (an error; the next steps
+  are `aethor down --remove`, then `aethor up`);
+- what the former name left: the images built for this product root under it and the databases of the
+  workspace's services under it. `--fix` lists them and asks again before it deletes them (Enter is no;
+  `--yes` accepts);
+- the volumes of the former name recorded in `aethor.lock`, with the command that deletes them. aethor
+  never deletes them: another workspace on the machine may have that name.
 
 ### `aethor help [COMMAND]`
 

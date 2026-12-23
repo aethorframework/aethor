@@ -4,13 +4,14 @@ module Aethor
   module Pipeline
     module Doctor
       # What `aethor doctor --fix` can repair on this machine: +:install_tools+, +:start_engine+,
-      # +:write_lock+ and +:trust_ca+. A finding names the repairs that would clear it; the report offers
-      # them once, in {ORDER}, and the fix applies them in that order.
+      # +:write_lock+, +:trust_ca+ and +:remove_leftovers+. A finding names the repairs that would clear it;
+      # the report offers them once, in {ORDER}, and the fix applies them in that order. The last one asks
+      # again before it deletes anything, so the host repairs before it are not held up by that answer.
       module Repair
         SCOPE = "pipeline.doctor.repair"
         # The command that applies them.
         COMMAND = "aethor doctor --fix"
-        ORDER = %i[install_tools start_engine write_lock trust_ca].freeze
+        ORDER = %i[install_tools start_engine write_lock trust_ca remove_leftovers].freeze
 
         module_function
 

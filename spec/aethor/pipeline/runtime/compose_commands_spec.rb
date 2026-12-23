@@ -51,11 +51,12 @@ RSpec.describe Aethor::Pipeline::Runtime::ComposeCommands do
   context "when some services are left out" do
     let(:plan) { start_plan_class::Plan.new(services: %w[postgres redis], skipped: { "prometheus" => [:image, "x"] }) }
 
+    def up_args = [*described_class::ACTION_ARGS.fetch(:up), "postgres", "redis"]
+
     it "starts only the startable services" do
       commands.execute(request)
       expect(Aethor::Support::ProcessRunner)
-        .to have_received(:call)
-        .with("docker", "compose", "-f", "/work/platform.compose.yml", *described_class::ACTION_ARGS.fetch(:up), "postgres", "redis")
+        .to have_received(:call).with("docker", "compose", "-f", "/work/platform.compose.yml", *up_args)
     end
 
     it "records what was left out for the command to report" do

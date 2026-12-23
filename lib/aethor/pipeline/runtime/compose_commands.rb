@@ -22,7 +22,7 @@ module Aethor
             "up", "-d", "--build", "--wait",
             "--wait-timeout", Schema::COMPOSE_UP_WAIT_TIMEOUT_SECONDS.to_s,
           ].freeze,
-          down: %w[down],
+          down: %w[down --remove-orphans],
           stop: %w[stop],
           restart: %w[restart],
           remove: %w[rm --stop --force],

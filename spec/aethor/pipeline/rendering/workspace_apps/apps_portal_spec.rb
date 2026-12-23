@@ -100,11 +100,9 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
     end
 
     it "lets a template render its partials with +render+" do
-      expect(
-        renderer.render(
-          File.join(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Templates::PARTIALS_DIR, "_close_button.html.erb")
-        )
-      ).to include("flyout-close")
+      templates = Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Templates
+      partial = File.join(templates::PARTIALS_DIR, "_close_button.html.erb")
+      expect(renderer.render(partial)).to include("flyout-close")
     end
   end
 
@@ -270,7 +268,8 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       end
 
       it "lights the led of each chip in the colour of its role" do
-        expect(page_parts.last).to include('<li data-role="services">', '<li data-role="data">', '<li data-role="edge">')
+        expect(page_parts.last)
+          .to include('<li data-role="services">', '<li data-role="data">', '<li data-role="edge">')
       end
 
       it "keeps the name of each adapter in the sidebar, behind its logo" do

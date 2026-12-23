@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../compose_project_name"
 require_relative "../engine"
 require_relative "../../../support/process_runner"
 require_relative "../../../adapters/runtime/docker/build_history_pruner"
@@ -17,12 +18,14 @@ module Aethor
             stop: :stop,
             restart: :restart,
             remove: :remove,
+            down: :down,
           }.freeze
           SUCCESS_STATUSES = {
             start: :started,
             stop: :stopped,
             restart: :restarted,
             remove: :removed,
+            down: :removed,
           }.freeze
           REBUILD_ACTIONS = %i[build up].freeze
 
@@ -34,6 +37,7 @@ module Aethor
             def refresh(plan: Aethor::Pipeline::Runtime::RenderPlan::FORCED)
               RuntimeProbe.with_available_runtime do
                 Aethor::Pipeline::Runtime::Engine.refresh_defaults(plan:)
+                ComposeProjectName.ensure_current!
                 :refreshed
               end
             rescue Aethor::Pipeline::Networking::NetworkingError, Aethor::Pipeline::Rendering::RenderError
@@ -41,7 +45,8 @@ module Aethor
             end
 
             # @param service [String, nil]
-            # @param plan [Aethor::Pipeline::Runtime::RenderPlan] +RENDERED+ skips the re-render (caller already refreshed)
+            # @param plan [Aethor::Pipeline::Runtime::RenderPlan] +RENDERED+ skips the re-render (the caller
+            #   already refreshed)
             # @return [Symbol]
             def start(service: nil, plan: Aethor::Pipeline::Runtime::RenderPlan::FORCED)
               result = execute(:start, service:, plan:)
@@ -68,6 +73,14 @@ module Aethor
             # @return [Symbol] +:removed+, +:failed+, or +:unavailable+
             def remove(service:)
               execute(:remove, service:)
+            end
+
+            # Stops and removes the containers and the network of the whole stack, and the containers of
+            # services it no longer has (its volumes stay).
+            #
+            # @return [Symbol] +:removed+, +:failed+, or +:unavailable+
+            def down
+              execute(:down)
             end
 
             # Rebuilds one Compose service (`build` then `up`) for reconcile AppWorkload.

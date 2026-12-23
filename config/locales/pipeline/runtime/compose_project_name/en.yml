@@ -1,0 +1,5 @@
+en:
+  pipeline:
+    runtime:
+      compose_project_name:
+        changed: "metadata.name of .aethor/workspace.yml changed from %{from} to %{to} while the command ran. Run it again"

@@ -4,6 +4,7 @@ require_relative "../../base"
 require_relative "install_tools"
 require_relative "start_engine"
 require_relative "trust_ca"
+require_relative "remove_leftovers"
 require_relative "../workspace/lock"
 
 module Aethor
@@ -13,13 +14,15 @@ module Aethor
         # Applies the repairs of +aethor doctor --fix+ the user accepted (+context.repairs+,
         # {Pipeline::Doctor::Repair}): installs the missing host tools, starts the container engine, writes
         # the lock (also after installing tools, since it records their versions) and trusts the local HTTPS
-        # CA. Halts when the user cancels the package manager choice.
+        # CA, then deletes what a former workspace name left, after asking again. Halts when the user cancels
+        # the package manager choice.
         class Fix < Base
           def call
             context.start_engine = repair?(:start_engine)
             tools_and_engine
             Steps::Workspace::Lock.call!(context) if repair?(:install_tools) || repair?(:write_lock)
             TrustCa.call!(context) if repair?(:trust_ca)
+            RemoveLeftovers.call!(context) if repair?(:remove_leftovers)
           end
 
           private

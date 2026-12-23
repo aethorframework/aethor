@@ -59,6 +59,14 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::FragmentBuilder do
     it "builds with the bare Ruby version" do
       expect(service.dig(:build, :args, :RUBY_VERSION)).to eq("4.0.10")
     end
+
+    it "labels the image with the product root and the workspace name it is built for" do
+      allow(Aethor::Pipeline::ProductRoot).to receive(:current).and_return("/work/shop")
+      expect(service.dig(:build, :labels)).to eq(
+        "org.aethorframework.workspace.root" => "/work/shop",
+        "org.aethorframework.workspace.name" => "sample",
+      )
+    end
   end
 
   describe "from the aethor.yml of the service" do
