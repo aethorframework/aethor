@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-24
+
+### Fixed
+
+- Apps portal sidebar: every chip has the same height, whatever closes its first line (a host, a status or an adapter logo). The host of a static site stays on one line, cut with an ellipsis as a microservice's is, instead of wrapping onto a second line. The count of each section (`4 active`) is aligned to the right.
+
 ## [0.5.1] - 2026-12-24
 
 ### Changed

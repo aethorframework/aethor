@@ -42,10 +42,13 @@ button.chip:focus-visible {
   opacity: 0.55;
 }
 
+/* One line of a fixed height whatever closes it (a host, a status or an adapter logo), so every chip of every
+   section has the same height. */
 .chip-top {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  height: 1.35rem;
   min-width: 0;
 }
 

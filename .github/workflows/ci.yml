@@ -1,4 +1,4 @@
-name: Community CI
+name: CI
 
 # Autonomous product validation with no Bundler overlay. Proves the gem builds,
 # tests, and passes installed-gem acceptance from this repository alone.
@@ -14,8 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  community-spec:
-    name: Community RSpec
+  rspec:
+    name: RSpec
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,7 +37,7 @@ jobs:
           BUNDLE_GEMFILE: dev/dead_code/Gemfile
         run: bundle install
 
-      - name: Run Community suite
+      - name: Run the suite
         # The end-to-end acceptance spec is the job below; running it here would build the gem twice.
         env:
           AETHOR_ACCEPTANCE_GEM_CACHE: ${{ github.workspace }}/vendor/cache
