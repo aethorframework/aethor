@@ -40,6 +40,11 @@ module Aethor
         @lists[:pack_file_names]
       end
 
+      # @return [Array<WorkspaceSection>] the sections of +workspace.yml+ that the extension owns
+      def workspace_sections
+        @lists[:workspace_sections]
+      end
+
       # @return [Array<#entries>] the providers of static sites
       def static_site_providers
         @lists[:static_site_providers]

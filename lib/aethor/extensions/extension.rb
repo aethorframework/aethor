@@ -5,6 +5,7 @@ require_relative "configuration_kind"
 require_relative "contributions"
 require_relative "errors"
 require_relative "pack_files"
+require_relative "workspace_section"
 require_relative "policies"
 
 module Aethor
@@ -75,6 +76,17 @@ module Aethor
         pack_file_names.concat(PackFiles.validate(names))
       end
 
+      # Declares a top-level section of +.aethor/workspace.yml+ that the extension owns: aethor accepts the key
+      # and reports the problems the contract finds in it, as problems of the file; it never reads the section.
+      #
+      # @param name [Symbol, String] the key, such as +docs+
+      # @param contract [#errors] answers +errors(value)+ with an array of messages
+      # @return [void]
+      # @raise [Error] when the name is not valid or is one aethor owns, or the contract does not answer +errors+
+      def workspace_section(name, contract)
+        workspace_sections << WorkspaceSection.new(name:, contract:)
+      end
+
       # Declares a provider of static sites: a directory of files that aethor serves in the stack at its own
       # subdomain. When the stack is rendered, aethor asks the provider for its sites; one whose directory
       # does not exist is left out.
@@ -130,6 +142,7 @@ module Aethor
           locale_globs,
           package_names,
           pack_file_names,
+          workspace_sections,
           static_site_providers,
           configuration_kinds,
           adapter_registrations,

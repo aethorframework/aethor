@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
+### Added
+
+- Extension API: `extension.workspace_section(name, contract)` lets an extension own a top-level section of `.aethor/workspace.yml`. Aethor validates the rest of the file and reports what the extension's contract finds in the section as `<name>.<message>`.
+
+### Changed
+
+- A top-level key of `workspace.yml` that neither aethor nor an installed extension owns is reported as `<key> is not a section of workspace.yml; install the extension that owns it, or remove it`.
+
 ## [0.4.0] - 2026-12-24
 
 ### Changed

@@ -2,8 +2,10 @@
 
 require "bundler/gem_tasks"
 require "rspec/core/rake_task"
+require "rubocop/rake_task"
 
 RSpec::Core::RakeTask.new(:spec)
+RuboCop::RakeTask.new
 
 desc "Build gem then run installed-gem acceptance"
 task :acceptance do
@@ -19,4 +21,5 @@ rescue AethorSandbox::Error => e
   abort("error  #{e.message}")
 end
 
-task default: :spec
+desc "Run tests and RuboCop"
+task default: [:spec, :rubocop]
