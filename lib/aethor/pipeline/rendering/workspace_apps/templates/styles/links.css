@@ -23,7 +23,7 @@
 
 /* A link floats over the blueprint as the cards do, its shadow cast below it, arrow included. */
 .graph .edge-shadow feDropShadow {
-  flood-color: var(--shadow);
+  flood-color: var(--graph-shadow);
 }
 
 .graph .edge-traffic path {

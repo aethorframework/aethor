@@ -27,6 +27,7 @@ module InstalledGemAcceptance
   RUBY = RbConfig.ruby
   ALLOWED_RUNTIME_DEPS = %w[
     aethor-cli-kit
+    aethor-design-system
     dry-validation
     i18n
     interactor

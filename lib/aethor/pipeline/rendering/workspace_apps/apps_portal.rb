@@ -26,8 +26,8 @@ module Aethor
           SERVICE_KEY = :aethor_apps
           PORTAL_PORT = 80
 
-          # One portal build: the Compose document, its context and the workspace apps.
-          Job = Data.define(:merged, :context, :entries) do
+          # One portal build: the Compose document, its context, the workspace apps and the static sites.
+          Job = Data.define(:merged, :context, :entries, :sites) do
             # @return [String]
             def domain = Domain.normalize(context.view.network_domain)
 
@@ -57,12 +57,13 @@ module Aethor
 
             # @param merged [Hash]
             # @param context [ComposeContext]
+            # @param sites [Array<StaticSites::Placement>] the static sites the extensions offer, in any state
             # @return [void]
-            def apply(merged, context)
+            def apply(merged, context, sites: [])
               entries = repository_entries
               return if entries.empty?
 
-              install_portal(Job.new(merged:, context:, entries:))
+              install_portal(Job.new(merged:, context:, entries:, sites:))
             end
 
             private
@@ -84,7 +85,7 @@ module Aethor
             def page_for(job)
               view = job.context.view
               Page.new(
-                listing: Page::Listing.new(entries: job.entries, graph: architecture(job)),
+                listing: Page::Listing.new(entries: job.entries, graph: architecture(job), sites: job.sites),
                 modules: job.modules,
                 project_name: view.workspace_name,
                 site: PortalCapabilities::Site.new(domain: job.domain, credentials: view.credentials),
@@ -145,6 +146,8 @@ module Aethor
           class Page
             SCOPE = "pipeline.rendering.workspace_apps.apps_portal"
             SERVICES_ROLE = PortalLanes.role(kind: :app)
+            # Static sites are tools of the platform, not services: they take its colour.
+            SITES_ROLE = "platform"
 
             # Escaped I18n strings for the portal HTML template.
             module Copy
@@ -233,6 +236,26 @@ module Aethor
                 }
               end
 
+              # @param placement [StaticSites::Placement]
+              # @return [Hash] the escaped fields of its chip; +status+ is nil when it is served
+              def site_chip(placement)
+                site = placement.site
+                host = CGI.escapeHTML(placement.host)
+                {
+                  name: escape(site.display_name || site.name),
+                  url: escape(placement.url),
+                  display_host: breakable(host),
+                  description: escape(site.description),
+                  status: placement.status_text&.then { |text| escape(text) },
+                }
+              end
+
+              # @param served [Integer] static sites that are served
+              # @return [Array(String, String)] title and count label of the section of the static sites
+              def sites_title(served)
+                [fetch(:sites), fetch(:"sidebar.active", count: served)]
+              end
+
               # @return [Hash] the words of the sidebar
               def sidebar_labels
                 { sidebar_title: fetch(:"sidebar.title"), sidebar_toggle_label: fetch(:"sidebar.toggle") }
@@ -269,8 +292,13 @@ module Aethor
               def collection(name, items, as:) = items.map { |item| call(name, as => item) }.join
             end
 
-            # What the page lists besides the capability cards: the workspace apps and the architecture graph.
-            Listing = Data.define(:entries, :graph)
+            # What the page lists besides the capability cards: the workspace apps, the architecture graph and
+            # the static sites the extensions offer (none unless an extension does).
+            Listing = Data.define(:entries, :graph, :sites) do
+              def initialize(entries:, graph:, sites: [])
+                super
+              end
+            end
 
             # @param listing [Listing]
             # @param modules [Array<String>]
@@ -305,12 +333,14 @@ module Aethor
               running, available = capabilities.partition { |card| card.fetch(:state) != :inactive }
               texts.merge(
                 architecture_data: graph.to_json_script,
-                stylesheets: Schema::Templates::STYLES,
+                stylesheets: Schema::Templates.stylesheets,
                 head_scripts: Schema::Scripts::HEAD,
                 graph_scripts: Schema::Scripts::GRAPH,
                 applications: apps,
-                helpers: PortalHelpers::Helpers.new(apps, running, available),
-                section_titles: Copy.section_titles(apps.size, running.size, available.size),
+                helpers: PortalHelpers::Helpers.new(apps, running, available, sites: static_sites),
+                section_titles: Copy.section_titles(apps.size, running.size, available.size).merge(
+                  sites: Copy.sites_title(listing.sites.count(&:served?)),
+                ),
                 legend_roles: legend_roles(running),
                 **Copy.zoom_labels,
                 **Copy.legend_labels,
@@ -353,6 +383,11 @@ module Aethor
                   role: SERVICES_ROLE,
                 }
               end
+            end
+
+            # @return [Array<Hash>] escaped chip fields of each static site; +status+ is nil when it is served
+            def static_sites
+              listing.sites.map { |placement| Copy.site_chip(placement).merge(role: SITES_ROLE) }
             end
 
             # @return [Array<Hash>] escaped card fields, the logo as HTML

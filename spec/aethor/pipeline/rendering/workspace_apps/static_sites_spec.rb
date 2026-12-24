@@ -20,8 +20,8 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
     Struct.new(:view).new(view)
   end
 
-  def static_site(name: "docs", subdomain: "docs", directory: site_dir)
-    Aethor::Extensions::StaticSite.new(name:, subdomain:, directory:)
+  def static_site(**attributes)
+    Aethor::Extensions::StaticSite.new(**{ name: "docs", subdomain: "docs", directory: site_dir }.merge(attributes))
   end
 
   def provider
@@ -120,6 +120,23 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
       end
     end
 
+    context "when the site is off" do
+      let(:entries) { [static_site(enabled: false)] }
+
+      it "leaves the site out, even with its directory there" do
+        rendered
+        expect(merged[:services].keys).to eq(%i[redis])
+      end
+    end
+
+    context "when an off site shares a subdomain with a served one" do
+      let(:entries) { [static_site, static_site(name: "api", enabled: false)] }
+
+      it "still refuses the render" do
+        expect { rendered }.to raise_error(Aethor::Pipeline::Rendering::RenderError, /both use the subdomain docs/)
+      end
+    end
+
     {
       "apps" => "the apps portal",
       "app" => "a workspace service",
@@ -132,6 +149,50 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
           expect { rendered }.to raise_error(Aethor::Pipeline::Rendering::RenderError, /belongs to #{owner}/)
         end
       end
+    end
+  end
+
+  describe ".placements" do
+    let(:entries) do
+      [
+        static_site,
+        static_site(name: "api", subdomain: "api", directory: "/no/such/dir"),
+        static_site(name: "blog", subdomain: "blog", enabled: false),
+      ]
+    end
+
+    it "gives every site with its state, in the order of the providers" do
+      expect(described_class.placements(context).map(&:state)).to eq(%i[served not_built off])
+    end
+
+    it "gives the URL each one has when served" do
+      expect(described_class.placements(context).map(&:url))
+        .to eq(%w[https://docs.sample.localhost https://api.sample.localhost https://blog.sample.localhost])
+    end
+  end
+
+  describe described_class::Placement do
+    def placement(**details)
+      site = Aethor::Extensions::StaticSite.new(name: "docs", subdomain: "docs", directory: site_dir, **details)
+      described_class.new(site:, host: "docs.sample.localhost")
+    end
+
+    it "says nothing more of a served site" do
+      expect(placement.status_text).to be_nil
+    end
+
+    it "says the state of a site that is not served" do
+      expect(placement(enabled: false).status_text).to eq("off")
+    end
+
+    it "adds the hint of the extension" do
+      expect(placement(enabled: false, hints: { off: "turn it on" }).status_text).to eq("off: turn it on")
+    end
+  end
+
+  describe ".listing" do
+    it "gives the sites for a network domain, without a render" do
+      expect(described_class.listing(domain: "shop.localhost").map(&:host)).to eq(["docs.shop.localhost"])
     end
   end
 end

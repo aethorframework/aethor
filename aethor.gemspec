@@ -29,6 +29,7 @@ Gem::Specification.new do |spec|
 
   # Runtime dependencies: the Community allowlist only
   spec.add_dependency("aethor-cli-kit", "~> 0.1.0")
+  spec.add_dependency("aethor-design-system", "~> 0.1")
   spec.add_dependency("dry-validation", "~> 1.11")
   spec.add_dependency("i18n", "~> 1.15")
   spec.add_dependency("interactor", "~> 3.2")

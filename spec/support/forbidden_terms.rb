@@ -53,7 +53,6 @@ class ForbiddenTerms
     LEGAL_FILES = %w[
       CLA.md
       CODE_OF_CONDUCT.md
-      lib/aethor/pipeline/rendering/workspace_apps/templates/fonts/OFL.txt
       LICENSE.txt
       NOTICE
       TRADEMARKS.md

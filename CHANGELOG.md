@@ -1,5 +1,18 @@
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+### Changed
+
+- The apps portal takes the Aethor logo, the Exo 2 typeface with its licence and the palette and glows from the new dependency `aethor-design-system ~> 0.1`, copied into the rendered page; aethor no longer carries a copy of them. The page looks the same. The shadow of the graph is now `--graph-shadow`, so it cannot be mistaken for the brand's `--aethor-shadow`.
+- `NOTICE` credits Exo 2 through `aethor-design-system` and gives the current path of the capability logos.
+
+### Added
+
+- Extension API: a static site has a state. `StaticSite` takes `enabled:` (default `true`, so a provider written for `0.3` is unchanged) and `hints:` (`off:` and `not_built:`, the step that moves the site on); `#state` is `:off`, `:not_built` or `:served`, and only a served site gets a service. An off site is still checked for clashes with the other sites, the portal, the services and the modules.
+- The apps portal lists the static sites the extensions offer in a section of the sidebar above the microservices: a lit chip that links to a served site, an inactive one with its state and the extension's hint for the others. The section is not drawn when no extension offers a site. Static sites are not nodes of the graph.
+- `aethor up`, `aethor restart` and `aethor status` print one line per static site under the portal line: its URL when it is served, else its state and hint (`docs  not built: <hint>`).
+
 ## [0.3.0] - 2026-12-23
 
 ### Added

@@ -107,20 +107,23 @@ module Aethor
             # @return [Section, nil] its section, nil when it has nothing to list
             def section(titles, lists)
               items = lists.fetch(key)
+              return if items.empty?
+
               title, count = titles.fetch(key)
-              Section.new(title:, count:, kind: self, items:) unless items.empty?
+              Section.new(title:, count:, kind: self, items:)
             end
           end
 
           # The sections of the sidebar in order.
           SECTIONS = [
+            SectionKind.new(key: :sites, partial: "site_chip", local: :site),
             SectionKind.new(key: :apps, partial: "app_chip", local: :app),
             SectionKind.new(key: :running, partial: "chip", local: :cap),
             SectionKind.new(key: :available, partial: "chip", local: :cap),
           ].freeze
 
-          # What the sidebar and the graph list: the microservices, the capabilities that run and the
-          # available ones.
+          # What the sidebar and the graph list: the static sites the extensions offer, the microservices, the
+          # capabilities that run and the available ones.
           class Helpers
             # @return [Array<Capability>] capabilities with an active adapter
             attr_reader :running
@@ -128,17 +131,19 @@ module Aethor
             # @param apps [Array<Hash>] the microservices
             # @param running [Array<Hash>] cards of the capabilities with an active adapter
             # @param available [Array<Hash>] cards of the ones with none
-            def initialize(apps, running, available)
+            # @param sites [Array<Hash>] chips of the static sites (sidebar only; they are not in the graph)
+            def initialize(apps, running, available, sites: [])
+              @sites = sites
               @apps = apps
               @running = running.map { |view| Capability.new(view) }
               @available = available.map { |view| Capability.new(view) }
             end
 
-            # @param titles [Hash{Symbol => Array(String, String)}] title and count label of the +:apps+,
-            #   +:running+ and +:available+ sections
+            # @param titles [Hash{Symbol => Array(String, String)}] title and count label of the +:sites+,
+            #   +:apps+, +:running+ and +:available+ sections
             # @return [Array<Section>] the sections of the sidebar, in order, without the empty ones
             def sections(titles)
-              lists = { apps: @apps, running: @running, available: @available }
+              lists = { sites: @sites, apps: @apps, running: @running, available: @available }
               SECTIONS.filter_map { |kind| kind.section(titles, lists) }
             end
 

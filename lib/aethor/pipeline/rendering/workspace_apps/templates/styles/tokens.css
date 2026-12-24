@@ -1,16 +1,6 @@
-/* Aethor apps portal. Brand palette and type from the Aethor brand kit. */
+/* Aethor apps portal. The palette (--aethor-*) and the glows come from aethor-design-system
+   (aethor-tokens.css, linked first); this file maps them onto the portal's own variables. */
 :root {
-  --aethor-aether-light: #8e77ff;
-  --aethor-aether: #8064f0;
-  --aethor-aether-deep: #6943e0;
-  --aethor-thor-light: #cc7705;
-  --aethor-thor: #b45305;
-  --aethor-thor-deep: #9e4904;
-  --aethor-void: #070818;
-  --aethor-night: #14162e;
-  --aethor-slate: #2a2d4f;
-  --aethor-fog: #a9accb;
-  --aethor-ice: #f4f5ff;
   --radius: 0.9rem;
   /* The space between the graph frame and the sides and the bottom of the window. */
   --gutter: clamp(1rem, 2.5vw, 2rem);
@@ -27,8 +17,8 @@
   --surface: color-mix(in srgb, var(--aethor-night) 78%, transparent);
   --surface-hover: var(--aethor-night);
   --rule: var(--aethor-slate);
-  --glow: rgb(142 119 255 / 28%);
-  --glow-warm: rgb(204 119 5 / 14%);
+  --glow: var(--aethor-glow);
+  --glow-warm: var(--aethor-glow-warm);
   /* The blueprint behind the graph (blueprint.css): a faint Aether grid with Ice marks and rulers, and
      the shadow the graph casts on it. The cards are opaque there, so the grid does not show through. */
   --blueprint: color-mix(in srgb, var(--aethor-night) 55%, transparent);
@@ -36,7 +26,7 @@
   --grid-major: rgb(142 119 255 / 10%);
   --grid-mark: rgb(244 245 255 / 16%);
   --grid-ruler: rgb(244 245 255 / 22%);
-  --shadow: rgb(0 0 0 / 55%);
+  --graph-shadow: rgb(0 0 0 / 55%);
   --surface-solid: color-mix(in srgb, var(--aethor-night) 78%, var(--aethor-void));
   /* The colour of each role of a card (its lane): amber for the edge, where the traffic comes in,
      violet for what runs, Ice for what keeps data, Fog (with a dashed stripe) for what watches. Each
@@ -57,14 +47,14 @@
   --surface: color-mix(in srgb, #fff 80%, transparent);
   --surface-hover: #fff;
   --rule: color-mix(in srgb, var(--aethor-fog) 60%, var(--aethor-ice));
-  --glow: rgb(128 100 240 / 22%);
-  --glow-warm: rgb(180 83 5 / 10%);
+  --glow: var(--aethor-glow-for-light);
+  --glow-warm: var(--aethor-glow-warm-for-light);
   --blueprint: color-mix(in srgb, var(--aethor-aether-light) 4%, transparent);
   --grid-minor: rgb(105 67 224 / 5%);
   --grid-major: rgb(105 67 224 / 9%);
   --grid-mark: rgb(42 45 79 / 20%);
   --grid-ruler: rgb(42 45 79 / 30%);
-  --shadow: rgb(42 45 79 / 22%);
+  --graph-shadow: rgb(42 45 79 / 22%);
   --surface-solid: color-mix(in srgb, #fff 80%, var(--aethor-ice));
   --role-edge: var(--aethor-thor);
   --role-services: var(--aethor-aether);

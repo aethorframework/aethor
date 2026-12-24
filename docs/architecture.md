@@ -35,7 +35,7 @@ Every command that touches the stack walks the same stages, in this order. Each 
 | 3 | Resolution | `resolution/` | Chooses the active modules, orders them and resolves the capabilities they depend on |
 | 4 | Graph | `graph/` | Builds the nodes and edges of the resolved stack |
 | 5 | Wiring | `networking/`, `observability/` | Adds what the capabilities need: ingress routes, TLS, DNS, metrics scrape targets, tracing |
-| 6 | Rendering | `rendering/` | Produces the Compose file and the config files (and the apps portal) |
+| 6 | Rendering | `rendering/` | Produces the Compose file and the config files (and the apps portal, with the static sites the extensions offer in its sidebar; its logo, fonts and palette come from `aethor-design-system`) |
 | 7 | Reconcile | `reconcile/` | Compares the plan with what runs and applies the difference (stack, app migrations, image roll-outs) |
 | 8 | Runtime | `runtime/` | Starts, stops and inspects through the container runtime (Docker or Podman) |
 
@@ -143,6 +143,7 @@ docs/                       this documentation
 | A check or action on the host that is not one tool's knowledge | `lib/aethor/host/` |
 | The wording of a consent or remediation | `lib/aethor/presenters/guidance/` |
 | A color, the logo, a spinner frame or the layout of the help | The gem `aethor-cli-kit` (its own repository), never a copy here |
+| The logo, the typeface or a color of the apps portal (the web identity) | The gem `aethor-design-system` (its own repository): the portal copies its files at render time (`WorkspaceApps::Schema::Portal::BRAND_ASSETS`) and maps its variables onto its own in `templates/styles/tokens.css`, never a copy here |
 | The version or the words the kit prints for `aethor` | `lib/aethor/support/kit.rb` and `config/locales/support/kit/` |
 | A stage of the pipeline | `lib/aethor/pipeline/<stage>/` |
 | A health check | `lib/aethor/pipeline/doctor/checks/` ([adding a doctor check](workflows/adding-a-doctor-check.md)) |
@@ -198,7 +199,7 @@ Three points let an extension work with the workspace without private names:
 | Point | What aethor does |
 |---|---|
 | `Extensions::Services.for(product_root)` | Reads `workspace.yml` (without the services `services.skip` leaves out) and each service's `aethor.yml`, and returns one `Service` per service with its checkout and API versions. `ServiceManifest::ApiVersions` decides the versions: the manifest's `spec.api.versions`, else the one `spec.api.openapi` names, else the `swagger/v*/swagger.yaml` folders |
-| `extension.static_sites(provider)` | When the Compose file is rendered, `WorkspaceApps::StaticSites` adds one web server service per site whose directory exists, with the directory mounted read-only and an ingress route for `<subdomain>.<network domain>`. A subdomain cannot be the portal's (`apps`), a service's or a module's. Aethor never writes into the directory |
+| `extension.static_sites(provider)` | When the Compose file is rendered, `WorkspaceApps::StaticSites` adds one web server service per served site (on, its directory there), with the directory mounted read-only and an ingress route for `<subdomain>.<network domain>`. A site that is off or not built gets no service; `StaticSites.placements` and `.listing` still give it, with its state and the extension's hint, for the portal and the commands that show it. A subdomain cannot be the portal's (`apps`), a service's or a module's. Aethor never writes into the directory |
 | `extension.pack_files(*names)` | `Pack::ConfigurationLayout` treats these files of `.aethor/` as known, so `unsupported_configurations` does not report them |
 
 ## Files aethor writes

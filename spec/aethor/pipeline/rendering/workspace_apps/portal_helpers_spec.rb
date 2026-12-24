@@ -110,6 +110,13 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalHelpers do
         .to eq([["app_chip", :app], ["chip", :cap], ["chip", :cap]])
     end
 
+    it "puts the static sites above the microservices, with their own chip" do
+      with_sites = described_class.new([{ key: "app:cart" }], [], [], sites: [{ name: "Docs" }])
+      sections = with_sites.sections(titles.merge(sites: ["Sites", "1 active"]))
+      expect(sections.map { |section| [section.title, section.partial] })
+        .to eq([%w[Sites site_chip], %w[Microservices app_chip]])
+    end
+
     it "leaves out a section with nothing to list" do
       only_running = described_class.new([], [view.call("traefik", :link)], [])
       expect(only_running.sections(titles).map(&:count)).to eq(["2 active"])
