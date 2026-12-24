@@ -1,7 +1,7 @@
 <%# A static site an extension offers: a link when it is served, otherwise inactive with what moves it on. -%>
 <li data-role="<%= site.fetch(:role) %>">
   <% if site.fetch(:status) -%>
-  <span class="chip chip-inactive" title="<%= site.fetch(:status) %>">
+  <span class="chip chip-inactive" title="<%= site.fetch(:detail) %>">
     <span class="chip-top">
       <span class="chip-led" aria-hidden="true"></span>
       <span class="chip-name"><%= site.fetch(:name) %></span>

@@ -48,10 +48,25 @@ module Aethor
             def status_text
               return if served?
 
-              state = I18n.t("#{SCOPE}.states.#{self.state}")
               hint = site.hint
-              hint ? I18n.t("#{SCOPE}.with_hint", state:, hint:) : state
+              hint ? I18n.t("#{SCOPE}.with_hint", state: state_text, hint:) : state_text
             end
+
+            # The short form of {#status_text}, for the chip of the apps portal: the state, and where to read the
+            # step when the extension gave one (`off: run aethor doctor`). The whole {#status_text} goes in the
+            # chip's tooltip.
+            #
+            # @return [String, nil] nil for a served site
+            def chip_text
+              return if served?
+              return state_text unless site.hint
+
+              I18n.t("#{SCOPE}.with_hint", state: state_text, hint: I18n.t("#{SCOPE}.see_doctor"))
+            end
+
+            private
+
+            def state_text = I18n.t("#{SCOPE}.states.#{state}")
           end
 
           # The sites the providers gave, checked together: names and subdomains are unique, and no subdomain

@@ -188,6 +188,18 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
     it "adds the hint of the extension" do
       expect(placement(enabled: false, hints: { off: "turn it on" }).status_text).to eq("off: turn it on")
     end
+
+    it "has no chip text for a served site" do
+      expect(placement.chip_text).to be_nil
+    end
+
+    it "points the chip to doctor when the extension gave a hint" do
+      expect(placement(enabled: false, hints: { off: "turn it on" }).chip_text).to eq("off: run aethor doctor")
+    end
+
+    it "gives the chip the state alone without a hint" do
+      expect(placement(enabled: false).chip_text).to eq("off")
+    end
   end
 
   describe ".listing" do
