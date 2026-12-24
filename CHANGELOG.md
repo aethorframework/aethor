@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-24
+
+### Changed
+
+- Apps portal: the chip of a static site that is off or not built says its state and `run aethor doctor` (`off: run aethor doctor`) instead of the whole step, which did not fit; the step is in the chip's tooltip. `aethor up`, `restart` and `status` still print the whole step.
+
 ## [0.5.2] - 2026-12-24
 
 ### Fixed
