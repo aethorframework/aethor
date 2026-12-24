@@ -28,7 +28,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = %w[lib vendor]
 
   # Runtime dependencies: the Community allowlist only
-  spec.add_dependency("aethor-cli-kit", "~> 0.1.0")
+  spec.add_dependency("aethor-cli-kit", "~> 0.1.3")
   spec.add_dependency("aethor-design-system", "~> 0.1")
   spec.add_dependency("dry-validation", "~> 1.11")
   spec.add_dependency("i18n", "~> 1.15")
