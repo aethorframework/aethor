@@ -7,12 +7,13 @@ Framework. The Apache License does not grant permission to use these names or
 marks (see section 6 of the License), except for reasonable and customary use
 in describing the origin of this work (see TRADEMARKS.md).
 
-The apps portal bundles the Exo 2 typeface, Copyright 2013 The Exo 2 Project
-Authors, licensed under the SIL Open Font License 1.1
-(lib/aethor/platform/rendering/workspace_apps/templates/fonts/OFL.txt).
+The apps portal uses the Exo 2 typeface, Copyright 2013 The Exo 2 Project
+Authors, licensed under the SIL Open Font License 1.1. aethor does not bundle
+it: the font and its licence come from the aethor-design-system gem, which the
+portal copies into the page it renders (fonts/OFL-Exo2.txt there).
 
 The capability logos in the apps portal
-(lib/aethor/platform/rendering/workspace_apps/templates/icons/) come from the
+(lib/aethor/pipeline/rendering/workspace_apps/templates/icons/) come from the
 Simple Icons project (CC0 1.0). Each logo remains a trademark of its owner and
 only identifies the tool it names.
 

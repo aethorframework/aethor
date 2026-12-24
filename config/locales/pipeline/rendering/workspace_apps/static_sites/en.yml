@@ -10,3 +10,7 @@ en:
             portal: the apps portal
             service: a workspace service
             module: a module of the stack
+          states:
+            not_built: not built
+            "off": "off"
+          with_hint: "%{state}: %{hint}"

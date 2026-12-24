@@ -30,6 +30,46 @@ RSpec.describe Aethor::Interactors::Concerns::AppsPortalLink do
       expect(command.lines).to eq([[:portal, "https://apps.acme.localhost", :cyan]])
     end
 
+    context "with static sites" do
+      let(:sites) do
+        place = Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites::Placement
+        [
+          Aethor::Extensions::StaticSite.new(
+            name: "docs",
+            subdomain: "docs",
+            directory: Dir.mktmpdir("site-"),
+          ),
+          Aethor::Extensions::StaticSite.new(
+            name: "blog",
+            subdomain: "blog",
+            directory: "/no/such/dir",
+            hints: { not_built: "build it" },
+          ),
+        ].map { |site| place.new(site:, host: "#{site.name}.acme.localhost") }
+      end
+
+      def lines
+        [
+          [:portal, "https://apps.acme.localhost", :cyan],
+          ["docs", "https://docs.acme.localhost", :cyan],
+          ["blog", "not built: build it", :yellow],
+        ]
+      end
+
+      before do
+        allow(described_class::Portal).to receive(:sites).and_return(sites)
+      end
+
+      after do
+        FileUtils.remove_entry(sites.first.site.directory)
+      end
+
+      it "prints one line per site under the portal: the URL of a served one, the step of the others" do
+        command.announce
+        expect(command.lines).to eq(lines)
+      end
+    end
+
     it "says nothing when the workspace has no services" do
       allow(apps).to receive(:enabled?).and_return(false)
       command.announce
@@ -38,6 +78,10 @@ RSpec.describe Aethor::Interactors::Concerns::AppsPortalLink do
   end
 
   describe Aethor::Interactors::Concerns::AppsPortalLink::Portal do
+    it "has no static site when no extension offers one" do
+      expect(described_class.sites).to eq([])
+    end
+
     it "is nil without the ingress module" do
       allow(Aethor::Pipeline::Resolution::Engine)
         .to receive(:resolve_defaults)

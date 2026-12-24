@@ -6,6 +6,7 @@ en:
           title: Aethor
           tagline: Private IDP for %{project_name}.
           applications: Microservices
+          sites: Sites
           capabilities: Capabilities
           architecture_label: Graph of the active microservices and capabilities and how they connect
           open_in_new_tab: Open in new tab

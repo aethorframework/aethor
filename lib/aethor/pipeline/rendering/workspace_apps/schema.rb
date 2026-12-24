@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "aethor_design"
+
 require_relative "../../../adapters/registry"
 require_relative "../schema"
 
@@ -82,8 +84,13 @@ module Aethor
               sidebar
               chips
             ].map { |name| "styles/#{name}.css" }.freeze
+            # The variables of the identity (aethor-design-system), linked before the portal's own styles.
+            BRAND_STYLES = %w[styles/aethor-tokens.css].freeze
 
             module_function
+
+            # @return [Array<String>] every style sheet the page links, in order
+            def stylesheets = [*BRAND_STYLES, *STYLES]
 
             # @param name [String] the section, as the page names it (+"sidebar"+)
             # @return [String] path of its partial, +partials/_sidebar.html.erb+
@@ -107,18 +114,24 @@ module Aethor
 
           # Portal static assets and the remediation contract message.
           module Portal
-            # Paths relative to the templates directory, copied as is into the rendered portal.
-            # The fonts are Exo 2 (SIL Open Font License 1.1, see templates/fonts/OFL.txt).
+            # The files of the Aethor identity, from aethor-design-system, at the paths the templates link: the
+            # palette and the effects as CSS variables, the logo, and Exo 2 with its licence (SIL Open Font
+            # License 1.1). aethor keeps no copy of them.
+            BRAND_ASSETS = {
+              "styles/aethor-tokens.css" => "css/tokens.css",
+              "aethor-logo.svg" => "logo/aethor-logo.svg",
+              "fonts/exo-2-latin-400.woff2" => "fonts/exo-2-latin-400.woff2",
+              "fonts/exo-2-latin-600.woff2" => "fonts/exo-2-latin-600.woff2",
+              "fonts/OFL-Exo2.txt" => "fonts/OFL-Exo2.txt",
+            }.freeze
+            # Source and path in the rendered portal of each file: the portal's own styles and scripts (relative
+            # to the templates directory), then the files of the identity.
             PORTAL_ASSETS = [
-              *Templates::STYLES,
-              *Scripts::HEAD,
-              *Scripts::GRAPH,
-              *%w[
-                aethor-logo.svg
-                fonts/exo-2-latin-400.woff2
-                fonts/exo-2-latin-600.woff2
-              ],
-            ].map { |name| [File.join(Templates::TEMPLATES_DIR, name), name] }.freeze
+              *[*Templates::STYLES, *Scripts::HEAD, *Scripts::GRAPH].map do |name|
+                [File.join(Templates::TEMPLATES_DIR, name), name]
+              end,
+              *BRAND_ASSETS.map { |name, asset| [AethorDesign.path(asset), name] },
+            ].freeze
             REMEDIATION_CONTRACT =
               "Apply the aethor/ms/aethor-ms-init skill (see Aethor::Workspace::Apps::Contract::Contract)"
           end

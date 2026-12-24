@@ -10,7 +10,7 @@ RSpec.describe Aethor do
     let(:runtime_names) { spec.runtime_dependencies.map(&:name) }
 
     let(:allowed_runtime) do
-      %w[aethor-cli-kit dry-validation i18n interactor json_schemer thor tsort tty-prompt]
+      %w[aethor-cli-kit aethor-design-system dry-validation i18n interactor json_schemer thor tsort tty-prompt]
     end
 
     describe "Community package metadata" do

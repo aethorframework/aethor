@@ -8,6 +8,7 @@ Community is **local-only** and covers one workspace per installation.
 
 - Ruby, at the version in `.ruby-version`.
 - A container engine with Compose: Docker or Podman.
+- Installed with the gem: [`aethor-cli-kit`](https://rubygems.org/gems/aethor-cli-kit) (the look of the terminal) and [`aethor-design-system`](https://rubygems.org/gems/aethor-design-system) (the logo, the typeface and the palette of the apps portal).
 - [`aethorify`](https://rubygems.org/gems/aethorify), only for `aethor add NAME` (a new service). It is installed on its own and is not a dependency of this gem:
 
   ```bash

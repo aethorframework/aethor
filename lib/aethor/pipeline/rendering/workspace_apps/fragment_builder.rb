@@ -299,14 +299,16 @@ module Aethor
           # @param context [ComposeContext]
           # @return [void]
           def apply(merged, context)
-            apply_apps(merged, context)
-            StaticSites.apply(merged, context)
+            sites = StaticSites.placements(context)
+            apply_apps(merged, context, sites)
+            StaticSites.render(merged, sites)
           end
 
           # @param merged [Hash]
           # @param context [ComposeContext]
+          # @param sites [Array<StaticSites::Placement>] every static site, for the portal
           # @return [void]
-          def apply_apps(merged, context)
+          def apply_apps(merged, context, sites = [])
             view = context.view
             result = FragmentBuilder.build(
               FragmentBuilder::BuildConfig.new(
@@ -320,7 +322,7 @@ module Aethor
             return if result.services.empty?
 
             DocumentSectionMerger.merge!(merged, result.compose_document)
-            AppsPortal.apply(merged, context)
+            AppsPortal.apply(merged, context, sites:)
           end
         end
       end

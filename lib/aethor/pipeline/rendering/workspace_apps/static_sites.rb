@@ -16,17 +16,43 @@ module Aethor
       module WorkspaceApps
         # The directories of static files that extensions ask aethor to serve (+extension.static_sites+).
         #
-        # Each site whose directory exists becomes one Compose service: the directory is mounted read-only in
-        # a web server and the ingress routes +<subdomain>.<network domain>+ to it, as for the apps portal.
-        # A site whose directory does not exist is left out. Aethor never writes into a directory.
+        # Each served site (turned on, its directory there) becomes one Compose service: the directory is mounted
+        # read-only in a web server and the ingress routes +<subdomain>.<network domain>+ to it, as for the apps
+        # portal. A site that is off or not built gets no service; {.placements} and {.listing} still give it, with
+        # its state, for the portal and the commands that show it. Aethor never writes into a directory.
         module StaticSites
           SCOPE = "pipeline.rendering.workspace_apps.static_sites"
           IMAGE = "nginx:alpine"
           DOCUMENT_ROOT = "/usr/share/nginx/html"
           PORT = 80
 
-          # One site that will be rendered, with the host it gets.
-          Placement = Data.define(:site, :host)
+          # One site an extension offers, with the host it gets when it is served.
+          Placement = Data.define(:site, :host) do
+            # @return [Symbol] +:off+, +:not_built+ or +:served+ ({Aethor::Extensions::StaticSite#state})
+            def state = site.state
+
+            # @return [Boolean] whether the stack serves it
+            def served? = state == :served
+
+            # @return [String] its URL
+            def url = "https://#{host}"
+
+            # @return [Array(String, String)] its name and what a command prints for it: the URL when it is served,
+            #   else {#status_text}
+            def line = [site.name, status_text || url]
+
+            # What a person reads about a site that is not served: its state, and the extension's hint when it
+            # gave one (`not built: <hint>`).
+            #
+            # @return [String, nil] nil for a served site
+            def status_text
+              return if served?
+
+              state = I18n.t("#{SCOPE}.states.#{self.state}")
+              hint = site.hint
+              hint ? I18n.t("#{SCOPE}.with_hint", state:, hint:) : state
+            end
+          end
 
           # The sites the providers gave, checked together: names and subdomains are unique, and no subdomain
           # belongs to something else.
@@ -83,22 +109,44 @@ module Aethor
           # @return [void]
           # @raise [RenderError] when two sites clash, or a subdomain belongs to something else
           def apply(merged, context)
-            domain = Domain.normalize(context.view.network_domain)
-            placements(context, domain).each do |placement|
+            render(merged, placements(context))
+          end
+
+          # @param merged [Hash] the Compose document being built
+          # @param placements [Array<Placement>] from {.placements}
+          # @return [void]
+          def render(merged, placements)
+            placements.select(&:served?).each do |placement|
               key = :"aethor_site_#{placement.site.name.tr("-", "_")}"
               DocumentSectionMerger.merge!(merged, { services: { key => service(placement) } })
             end
           end
 
+          # Every site the providers offer, whatever its state, checked together (an off site still may not clash).
+          #
           # @param context [ComposeContext]
-          # @param domain [String]
-          # @return [Array<Placement>] the sites to render, in the order the providers gave them
-          def placements(context, domain)
+          # @return [Array<Placement>] in the order the providers gave them
+          # @raise [RenderError] when two sites clash, or a subdomain belongs to something else
+          def placements(context)
             sites = sites_of(Aethor::Extensions.static_site_providers)
             Roster.new(sites, reserved(context)).verify
-            sites
-              .select { |site| File.directory?(site.directory) }
-              .map { |site| Placement.new(site:, host: "#{site.subdomain}.#{domain}") }
+            place(sites, Domain.normalize(context.view.network_domain))
+          end
+
+          # The sites, for a command that shows them next to the apps portal; not checked for clashes (rendering
+          # the stack does that).
+          #
+          # @param domain [String] the network domain
+          # @return [Array<Placement>]
+          def listing(domain:)
+            place(sites_of(Aethor::Extensions.static_site_providers), Domain.normalize(domain))
+          end
+
+          # @param sites [Array<Aethor::Extensions::StaticSite>]
+          # @param domain [String]
+          # @return [Array<Placement>]
+          def place(sites, domain)
+            sites.map { |site| Placement.new(site:, host: "#{site.subdomain}.#{domain}") }
           end
 
           # @param providers [Array<#entries>]

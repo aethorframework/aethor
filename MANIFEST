@@ -670,10 +670,6 @@ lib/aethor/pipeline/rendering/workspace_apps/portal_routes.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_utilities.rb
 lib/aethor/pipeline/rendering/workspace_apps/schema.rb
 lib/aethor/pipeline/rendering/workspace_apps/static_sites.rb
-lib/aethor/pipeline/rendering/workspace_apps/templates/aethor-logo.svg
-lib/aethor/pipeline/rendering/workspace_apps/templates/fonts/OFL.txt
-lib/aethor/pipeline/rendering/workspace_apps/templates/fonts/exo-2-latin-400.woff2
-lib/aethor/pipeline/rendering/workspace_apps/templates/fonts/exo-2-latin-600.woff2
 lib/aethor/pipeline/rendering/workspace_apps/templates/icons/consul.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/icons/grafana.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/icons/jaeger.svg
@@ -706,6 +702,7 @@ lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_layout_icon_ort
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_layout_menu.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_legend.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_sidebar.html.erb
+lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_site_chip.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_theme_toggle.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_zoom.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/scripts/architecture.js

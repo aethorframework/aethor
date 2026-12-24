@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
+require "digest"
 require "fileutils"
 require "aethor/pipeline/rendering/workspace_apps/apps_portal"
+require "aethor/pipeline/rendering/workspace_apps/static_sites"
 
 RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
   describe "the page templates" do
@@ -52,6 +54,22 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
     it "keeps no partial that nothing renders" do
       expect(partials - rendered).to be_empty
+    end
+
+    it "keeps no copy of a file of the Aethor identity: they come from aethor-design-system" do
+      digest = ->(path) { Digest::SHA256.file(path).hexdigest }
+      own = Dir.glob(File.join(templates::TEMPLATES_DIR, "**", "*")).select { |path| File.file?(path) }.map(&digest)
+      expect(own & AethorDesign.files.map { |name| digest.call(AethorDesign.path(name)) }).to be_empty
+    end
+
+    it "takes each file of the identity from aethor-design-system, byte for byte" do
+      portal = Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Portal
+      sources = portal::PORTAL_ASSETS.to_h.invert.slice(*portal::BRAND_ASSETS.keys)
+      expect(sources).to eq(portal::BRAND_ASSETS.transform_values { |asset| AethorDesign.path(asset) })
+    end
+
+    it "links the variables of the identity before the portal's own styles" do
+      expect(templates.stylesheets.first(2)).to eq(%w[styles/aethor-tokens.css styles/tokens.css])
     end
   end
 
@@ -159,12 +177,14 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
       def assets
         %w[
+          styles/aethor-tokens.css
           styles/tokens.css
           styles/graph.css
           scripts/theme.js
           aethor-logo.svg
           fonts/exo-2-latin-400.woff2
           fonts/exo-2-latin-600.woff2
+          fonts/OFL-Exo2.txt
         ]
       end
 
@@ -201,7 +221,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
       it "links the style sheets of the components in the order they are listed" do
         links = portal_file("index.html").read.scan(%r{<link rel="stylesheet" href="([^"]+)">}).flatten
-        expect(links).to eq(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Templates::STYLES)
+        expect(links).to eq(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Templates.stylesheets)
       end
 
       it "loads the scripts of the page in the head and those of the graph at its end, in the order listed" do
@@ -421,6 +441,72 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
         described_class.apply(merged, context)
         expect(merged[:services]).to be_empty
       end
+    end
+  end
+
+  describe ".apply with static sites" do
+    let(:output_dir) { Pathname(Dir.mktmpdir("aethor-portal-")) }
+    let(:site_dir) { Dir.mktmpdir("site-") }
+    let(:hints) { { not_built: "build it", off: "turn it on" } }
+
+    let(:context) do
+      view = Aethor::Pipeline::Rendering::ComposeContext::ComposeView.new(
+        workspace_name: "acme",
+        platform_name: "local",
+        profile_name: "minimal",
+        modules: %w[traefik],
+        network_domain: "acme.localhost",
+        credentials: nil,
+      )
+      instance_double(Aethor::Pipeline::Rendering::ComposeContext, output_path: output_dir.join("x.yml"), view:)
+    end
+
+    let(:entries) do
+      presentation = Aethor::Config::Entries::Repository::Presentation.new(display_name: "Cart", description: "Carts.")
+      [instance_double(Aethor::Config::Entries::Repository, name: "cart", presentation:)]
+    end
+
+    def placement(name, **details)
+      attributes = { name:, subdomain: name, directory: site_dir, hints: }.merge(details)
+      site = Aethor::Extensions::StaticSite.new(**attributes)
+      Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites::Placement.new(site:, host: "#{name}.acme.localhost")
+    end
+
+    def sidebar(sites)
+      described_class.apply({ services: {} }, context, sites:)
+      output_dir.join("apps-portal", "index.html").read[%r{<aside class="sidebar".*?</aside>}m]
+    end
+
+    before do
+      allow(Aethor::Workspace::Repositories::RepositoryCatalog).to receive(:entries).and_return(entries)
+    end
+
+    after do
+      FileUtils.remove_entry(output_dir)
+      FileUtils.remove_entry(site_dir)
+    end
+
+    it "lists the static sites above the microservices" do
+      html = sidebar([placement("docs", display_name: "Docs")])
+      expect(html.index("Sites")).to be < html.index("Microservices")
+    end
+
+    it "links a served site, lit" do
+      expect(sidebar([placement("docs", display_name: "Docs")]))
+        .to include('class="chip chip-active"', 'href="https://docs.acme.localhost"', ">Docs<")
+    end
+
+    it "shows a site that is not built as inactive, with the step to build it" do
+      expect(sidebar([placement("docs", directory: "/no/such/dir")]))
+        .to include('class="chip chip-inactive"', "not built: build it")
+    end
+
+    it "shows a site that is off as inactive, with the step to turn it on" do
+      expect(sidebar([placement("docs", enabled: false)])).to include("off: turn it on")
+    end
+
+    it "has no section of sites when no extension offers one" do
+      expect(sidebar([])).not_to include(">Sites")
     end
   end
 end
