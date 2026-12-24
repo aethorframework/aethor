@@ -1,7 +1,22 @@
-<%# A static site an extension offers: a link when it is served, otherwise inactive with what moves it on. -%>
+<%# A static site an extension offers: a link when it is served, otherwise inactive. An inactive site whose
+    extension says how to move it on copies `aethor doctor` when clicked (copy.js); the doctor says the step. -%>
 <li data-role="<%= site.fetch(:role) %>">
-  <% if site.fetch(:status) -%>
-  <span class="chip chip-inactive" title="<%= site.fetch(:detail) %>">
+  <% if site.fetch(:command) -%>
+    <button class="chip chip-inactive"
+            type="button"
+            data-copy="<%= site.fetch(:command) %>"
+            data-copied="<%= site.fetch(:copied) %>"
+            title="<%= site.fetch(:copy_title) %>"
+            aria-label="<%= site.fetch(:name) %>: <%= site.fetch(:copy_title) %>">
+    <span class="chip-top">
+      <span class="chip-led" aria-hidden="true"></span>
+      <span class="chip-name"><%= site.fetch(:name) %></span>
+      <code class="chip-host"><%= site.fetch(:command) %></code>
+    </span>
+      <span class="chip-desc"><%= site.fetch(:description) %></span>
+    </button>
+  <% elsif site.fetch(:status) -%>
+  <span class="chip chip-inactive" title="<%= site.fetch(:status) %>">
     <span class="chip-top">
       <span class="chip-led" aria-hidden="true"></span>
       <span class="chip-name"><%= site.fetch(:name) %></span>

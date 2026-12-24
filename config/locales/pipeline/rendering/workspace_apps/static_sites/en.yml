@@ -14,4 +14,3 @@ en:
             not_built: not built
             "off": "off"
           with_hint: "%{state}: %{hint}"
-          see_doctor: run aethor doctor

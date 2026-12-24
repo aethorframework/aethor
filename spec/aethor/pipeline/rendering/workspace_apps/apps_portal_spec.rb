@@ -502,16 +502,20 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
     it "shows a site that is not built as inactive, pointing to doctor" do
       expect(sidebar([placement("docs", directory: "/no/such/dir")]))
-        .to include('class="chip chip-inactive"', '<span class="chip-host">not built: run aethor doctor</span>')
+        .to include('<button class="chip chip-inactive"', '<code class="chip-host">aethor doctor</code>')
     end
 
-    it "keeps the step to build it in the tooltip" do
-      expect(sidebar([placement("docs", directory: "/no/such/dir")])).to include('title="not built: build it"')
+    it "copies aethor doctor when clicked, leaving the step to the extension's doctor check" do
+      expect(sidebar([placement("docs", directory: "/no/such/dir")]))
+        .to include('data-copy="aethor doctor"', 'data-copied="Copied"', 'title="Copy aethor doctor, then run it')
+    end
+
+    it "keeps the extension's step out of the chip" do
+      expect(sidebar([placement("docs", directory: "/no/such/dir")])).not_to include("build it")
     end
 
     it "shows a site that is off as inactive, pointing to doctor" do
-      expect(sidebar([placement("docs", enabled: false)]))
-        .to include('<span class="chip-host">off: run aethor doctor</span>', 'title="off: turn it on"')
+      expect(sidebar([placement("docs", enabled: false)])).to include('<code class="chip-host">aethor doctor</code>')
     end
 
     it "has no section of sites when no extension offers one" do

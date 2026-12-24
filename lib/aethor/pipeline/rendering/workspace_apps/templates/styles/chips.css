@@ -42,6 +42,19 @@ button.chip:focus-visible {
   opacity: 0.55;
 }
 
+/* An inactive site chip that copies a command (copy.js): it lights a little on hover and while it shows that
+   the command was copied, and keeps its dashed border so it does not read as a running site. */
+button.chip-inactive:hover,
+button.chip-inactive:focus-visible,
+button.chip-inactive.copied {
+  opacity: 0.85;
+}
+
+button.chip-inactive.copied .chip-host {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 /* One line of a fixed height whatever closes it (a host, a status or an adapter logo), so every chip of every
    section has the same height. */
 .chip-top {

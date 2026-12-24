@@ -237,7 +237,8 @@ module Aethor
               end
 
               # @param placement [StaticSites::Placement]
-              # @return [Hash] the escaped fields of its chip; +status+ and +detail+ are nil when it is served
+              # @return [Hash] the escaped fields of its chip; +status+ is nil when it is served, +command+ when the
+              #   chip copies nothing
               def site_chip(placement)
                 site = placement.site
                 host = CGI.escapeHTML(placement.host)
@@ -246,17 +247,18 @@ module Aethor
                   url: escape(placement.url),
                   host:,
                   description: escape(site.description),
-                  **state_texts(placement),
+                  status: placement.chip_text&.then { |text| escape(text) },
+                  **copy_fields(placement.chip_command),
                 }
               end
 
-              # @param placement [StaticSites::Placement]
-              # @return [Hash{Symbol => String, nil}] +status+, the short text the chip shows, and +detail+, the whole
-              #   one of its tooltip, escaped; both nil when the site is served
-              def state_texts(placement)
-                return { status: nil, detail: nil } if placement.served?
+              # @param command [String, nil] what the chip copies
+              # @return [Hash] the escaped +command+ the chip copies and the words of its tooltip and its copied
+              #   state; +command+ nil when the chip copies nothing
+              def copy_fields(command)
+                return { command: nil } unless command
 
-                { status: escape(placement.chip_text), detail: escape(placement.status_text) }
+                { command: escape(command), copy_title: fetch(:copy_doctor), copied: fetch(:copied) }
               end
 
               # @param served [Integer] static sites that are served

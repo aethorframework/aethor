@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    aethor (0.5.3)
+    aethor (0.5.4)
       aethor-cli-kit (~> 0.1.3)
       aethor-design-system (~> 0.1)
       dry-validation (~> 1.11)
@@ -210,7 +210,7 @@ DEPENDENCIES
 
 CHECKSUMS
   addressable (2.10.0) sha256=5e13b9c001adf01dd65ad6e0d2a91d2bc07885c0ff2b83f48cbcd95e08d9de62
-  aethor (0.5.3)
+  aethor (0.5.4)
   aethor-cli-kit (0.1.3) sha256=ae28b36bd606ff01bcd0222235c3f5a1ae1c73619b6a384c3d0690a73cfa9ab1
   aethor-design-system (0.1.0) sha256=757e4708a2dfd51cdc6e6c915ecc8bfcac9c659012848a6473920773f0b25661
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
