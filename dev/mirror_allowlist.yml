@@ -162,7 +162,6 @@ unmirrored:
   - lib/aethor/pipeline/pack/platform_document.rb
   - lib/aethor/pipeline/pack/resolved_capability.rb
   - lib/aethor/pipeline/pack/schema.rb
-  - lib/aethor/pipeline/pack/workspace/contract.rb
   - lib/aethor/pipeline/pack/workspace/errors.rb
   - lib/aethor/pipeline/pack/workspace/namespace.rb
   - lib/aethor/pipeline/pack/workspace/parser.rb

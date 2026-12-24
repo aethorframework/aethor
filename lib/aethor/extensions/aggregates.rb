@@ -25,6 +25,11 @@ module Aethor
         @extensions.flat_map(&:pack_file_names)
       end
 
+      # @return [Array<WorkspaceSection>] the sections of +workspace.yml+ that extensions own
+      def workspace_sections
+        @extensions.flat_map(&:workspace_sections)
+      end
+
       # @return [Array<#entries>] the providers of static sites
       def static_site_providers
         @extensions.flat_map(&:static_site_providers)

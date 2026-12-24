@@ -20,6 +20,8 @@ registration:
 - policy
 - static_site_providers
 - static_sites
+- workspace_section
+- workspace_sections
 adapter_kinds:
 - provider
 - ingress
@@ -37,6 +39,7 @@ module:
 - register
 - reset!
 - static_site_providers
+- workspace_sections
 configuration_kind:
 - name
 - directory

@@ -70,12 +70,17 @@ module Aethor
         name = extension.name
         raise Error, "extension #{name} is already registered" if @extensions.any? { |known| known.name == name }
 
+        assert_claims_free(extension)
+      end
+
+      def assert_claims_free(extension)
         assert_free(
           extension.configuration_kinds.flat_map(&:keys),
           configuration_kinds.flat_map(&:keys),
           "configuration kind",
         )
         assert_free(extension.pack_file_names, pack_file_names, "pack file")
+        assert_free(extension.workspace_sections.map(&:name), workspace_sections.map(&:name), "workspace section")
       end
 
       def assert_free(wanted, taken, label)

@@ -85,6 +85,11 @@ module Aethor
         registry.pack_file_names
       end
 
+      # @return [Array<WorkspaceSection>] sections of +workspace.yml+ registered with +extension.workspace_section+
+      def workspace_sections
+        registry.workspace_sections
+      end
+
       # @return [Array<#entries>] providers registered with +extension.static_sites+
       def static_site_providers
         registry.static_site_providers

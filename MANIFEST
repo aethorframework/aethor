@@ -341,6 +341,7 @@ lib/aethor/extensions/registry.rb
 lib/aethor/extensions/service.rb
 lib/aethor/extensions/services.rb
 lib/aethor/extensions/static_site.rb
+lib/aethor/extensions/workspace_section.rb
 lib/aethor/host/README.md
 lib/aethor/host/adapter_tools.rb
 lib/aethor/host/docker_socket_guidance.rb
