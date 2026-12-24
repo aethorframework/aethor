@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-24
+
+### Changed
+
+- Apps portal: the chip of a static site that is off or not built shows only `aethor doctor`, without the state (`off: `), which the inactive chip already shows and which left the text cut, and a click copies the command (`Copied` for a moment). The step is the extension's to explain in its doctor check, so the chip and its tooltip no longer carry it. A site whose extension gives no hint still shows its state.
+
 ## [0.5.3] - 2026-12-24
 
 ### Changed

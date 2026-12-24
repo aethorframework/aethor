@@ -25,6 +25,8 @@ module Aethor
           IMAGE = "nginx:alpine"
           DOCUMENT_ROOT = "/usr/share/nginx/html"
           PORT = 80
+          # The command a person runs to read the step that moves a site on, from the extension's doctor check.
+          DOCTOR = "aethor doctor"
 
           # One site an extension offers, with the host it gets when it is served.
           Placement = Data.define(:site, :host) do
@@ -52,16 +54,22 @@ module Aethor
               hint ? I18n.t("#{SCOPE}.with_hint", state: state_text, hint:) : state_text
             end
 
-            # The short form of {#status_text}, for the chip of the apps portal: the state, and where to read the
-            # step when the extension gave one (`off: run aethor doctor`). The whole {#status_text} goes in the
-            # chip's tooltip.
+            # The command the chip of the apps portal offers, to copy, for a site that is not served and whose
+            # extension gave a hint: the chip already looks inactive, so it only says where to read the step. The
+            # step itself is the extension's to explain, in its doctor check.
+            #
+            # @return [String, nil] +aethor doctor+, or nil for a served site or one without a hint
+            def chip_command
+              DOCTOR if !served? && site.hint
+            end
+
+            # What the chip of the apps portal says for a site that is not served: {#chip_command}, else the state.
             #
             # @return [String, nil] nil for a served site
             def chip_text
               return if served?
-              return state_text unless site.hint
 
-              I18n.t("#{SCOPE}.with_hint", state: state_text, hint: I18n.t("#{SCOPE}.see_doctor"))
+              chip_command || state_text
             end
 
             private

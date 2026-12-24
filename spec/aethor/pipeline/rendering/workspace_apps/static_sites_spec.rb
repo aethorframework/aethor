@@ -194,7 +194,19 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
     end
 
     it "points the chip to doctor when the extension gave a hint" do
-      expect(placement(enabled: false, hints: { off: "turn it on" }).chip_text).to eq("off: run aethor doctor")
+      expect(placement(enabled: false, hints: { off: "turn it on" }).chip_text).to eq("aethor doctor")
+    end
+
+    it "offers aethor doctor to copy when the extension gave a hint" do
+      expect(placement(enabled: false, hints: { off: "turn it on" }).chip_command).to eq("aethor doctor")
+    end
+
+    it "offers nothing to copy without a hint" do
+      expect(placement(enabled: false).chip_command).to be_nil
+    end
+
+    it "offers nothing to copy for a served site, even with a hint" do
+      expect(placement(hints: { off: "turn it on" }).chip_command).to be_nil
     end
 
     it "gives the chip the state alone without a hint" do

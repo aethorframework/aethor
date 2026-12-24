@@ -12,6 +12,7 @@ en:
           open_in_new_tab: Open in new tab
           copy: Copy to clipboard
           copied: Copied
+          copy_doctor: Copy aethor doctor, then run it in the workspace
           details: Show connection details
           close: Close
           sidebar:
