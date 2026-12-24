@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-24
+
+### Changed
+
+- Requires `aethor-cli-kit ~> 0.1.3`. Versions 0.1.1 and 0.1.2 collapsed the spacing of a status message that fits the terminal, so the aligned columns of `doctor` and `init` (`Workspace     4 images`) lost their padding. 0.1.3 keeps them.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added

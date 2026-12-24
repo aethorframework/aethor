@@ -22,5 +22,5 @@ group :development, :test do
   gem "rake", "~> 13.4"
   gem "rspec", "~> 3.13"
   gem "simplecov", "~> 1.3", require: false
-  gem "webmock", "~> 3.37"
+  gem "webmock", "~> 6.0"
 end

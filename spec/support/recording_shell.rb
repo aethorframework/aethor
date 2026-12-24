@@ -10,6 +10,11 @@ class RecordingShell
     @lines = []
   end
 
+  # @return [IO] a stream that is not a terminal, so a report writer does not wrap to a terminal width
+  def stdout
+    @stdout ||= StringIO.new
+  end
+
   # @param text [String]
   # @return [void]
   def say(text = "")
