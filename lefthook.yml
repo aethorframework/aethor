@@ -2,12 +2,11 @@
 # https://github.com/evilmartians/lefthook
 #
 # pre-commit -> fast feedback, scoped to the staged files.
-# pre-push   -> the fast checks of the whole project. The specs tagged `:slow` (installed-gem
-#               acceptance, load-every-file, the move tool) and the dependency audit run in CI;
-#               run them by hand with `bundle exec rspec` before a release.
+# pre-push   -> the checks of the whole project. The specs tagged `:slow` (installed-gem acceptance,
+#               load-every-file, the move tool) run in CI; run them by hand with `bundle exec rspec`
+#               before a release.
 #
-# Brakeman is not used: it analyses Rails applications, and this is a plain gem.
-# Dependency vulnerabilities are covered by bundler-audit instead.
+# Dependency vulnerabilities are covered by bundler-audit. Brakeman is not used: this is a plain gem.
 # Prefer `bundle exec` so hooks work without a global gem install.
 #
 # Install the hooks once with `bundle exec lefthook install`.
@@ -45,3 +44,6 @@ pre-push:
 
     manifest:
       run: script/generate_manifest --check
+
+    bundler-audit:
+      run: bundle exec bundle-audit check --update

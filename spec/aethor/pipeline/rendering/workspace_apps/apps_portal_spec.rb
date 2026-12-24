@@ -496,6 +496,10 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
         .to include('class="chip chip-active"', 'href="https://docs.acme.localhost"', ">Docs<")
     end
 
+    it "shows the host of a served site on one line, as a microservice does" do
+      expect(sidebar([placement("docs")])).to include('<span class="chip-host">docs.acme.localhost</span>')
+    end
+
     it "shows a site that is not built as inactive, with the step to build it" do
       expect(sidebar([placement("docs", directory: "/no/such/dir")]))
         .to include('class="chip chip-inactive"', "not built: build it")

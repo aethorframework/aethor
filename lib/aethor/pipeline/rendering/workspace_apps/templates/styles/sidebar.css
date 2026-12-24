@@ -224,7 +224,12 @@
   }
 }
 
+/* The title of a section on the left and its count ("4 active") on the right. */
 .sidebar h3.group-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
   margin: 0 0 0.5rem;
   font-size: 0.68rem;
   font-weight: 600;
@@ -234,7 +239,7 @@
 }
 
 .sidebar h3.group-title .count {
-  margin-left: 0.35rem;
+  flex: none;
   font: 0.56rem var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;

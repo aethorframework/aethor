@@ -221,7 +221,7 @@ Nothing is written inside the installed gem.
   `--check` verifies it; `spec/package/` fails when it is out of date.
 - `spec/package/forbidden_terms_spec.rb` scans the packaged files, the tracked specs, scripts and
   workflows, and the documents, for terms that must not appear in a public repository.
-- CI (`.github/workflows/community-ci.yml`) runs RSpec, the installed-gem acceptance
+- CI (`.github/workflows/ci.yml`) runs RSpec, the installed-gem acceptance
   (`script/installed_gem_acceptance`, which builds the gem and runs it from a temporary directory),
   and RuboCop and Reek.
 - A release is a merged pull request that ran `bin/bump`: the Release workflow sees the untagged version

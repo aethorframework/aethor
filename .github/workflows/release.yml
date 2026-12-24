@@ -83,7 +83,7 @@ jobs:
         run: bundle cache
 
       # The dead code tools run debride in its own bundle (it pins prism 1.x, the main bundle uses
-      # prism 2), and spec/dev/dead_code runs it, as in Community CI. Frozen, so its lock is not
+      # prism 2), and spec/dev/dead_code runs it, as in CI. Frozen, so its lock is not
       # rewritten and `rake release` still sees a clean tree.
       - name: Install the dead code tools
         env:

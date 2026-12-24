@@ -244,7 +244,7 @@ module Aethor
                 {
                   name: escape(site.display_name || site.name),
                   url: escape(placement.url),
-                  display_host: breakable(host),
+                  host:,
                   description: escape(site.description),
                   status: placement.status_text&.then { |text| escape(text) },
                 }
