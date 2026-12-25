@@ -9,6 +9,8 @@ registration:
 - doctor_check_classes
 - doctor_checks
 - finish
+- ingress_network_names
+- ingress_networks
 - locale_globs
 - locales
 - name
@@ -33,6 +35,7 @@ module:
 - configuration_kind
 - configuration_kinds
 - doctor_check_classes
+- ingress_networks
 - load!
 - locale_globs
 - pack_file_names

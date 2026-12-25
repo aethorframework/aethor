@@ -67,6 +67,23 @@ RSpec.describe Aethor::Extensions::Extension do
     end
   end
 
+  describe "#ingress_networks" do
+    it "records the names" do
+      extension.ingress_networks("aethor-edge", "shared_net.1")
+      expect(extension.ingress_network_names).to eq(%w[aethor-edge shared_net.1])
+    end
+
+    it "refuses a name Docker would not take" do
+      expect { extension.ingress_networks("-edge", :edge) }
+        .to raise_error(Aethor::Extensions::Error, /invalid ingress network names: -edge, edge/)
+    end
+
+    it "freezes the names with the extension" do
+      extension.ingress_networks("aethor-edge")
+      expect(extension.finish.ingress_network_names).to be_frozen
+    end
+  end
+
   describe "#locales" do
     it "records every glob" do
       extension.locales("/a/*.yml", "/b/*.yml")

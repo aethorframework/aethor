@@ -1,5 +1,22 @@
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
+### Added
+
+- `extension.ingress_networks(*names)`: Docker networks made outside the workspace that its ingress joins, declared
+  `external`, with the ingress at `<namespace>-ingress` on each, for an extension that runs one entry in front of
+  several stacks. The services stay on the workspace's network; a workspace without such an extension renders as
+  before.
+- The ingress adapter's optional edge hooks: `edge_service(mounts)` returns the Compose service of an entry on the
+  host's ports 80 and 443, and `edge_config(routes)` its configuration, passing each workspace's domain through by
+  SNI to its ingress and terminating TLS itself, with only `http/1.1` offered, for the hosts it is given
+  (`Ingress::Edge::Mounts`, `Ingress::Edge::Routes`). Traefik implements them; aethor does not run the edge.
+
+### Fixed
+
+- `Adapters::Hooks.call` passes keyword arguments on to the hook.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

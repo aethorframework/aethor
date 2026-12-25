@@ -20,8 +20,8 @@ module Aethor
       # @param adapter [Class]
       # @param name [Symbol] the hook
       # @return [Object, nil] what the hook returns, or nil when +adapter+ does not answer it
-      def call(adapter, name, *)
-        adapter.public_send(name, *) if answers?(adapter, name)
+      def call(adapter, name, ...)
+        adapter.public_send(name, ...) if answers?(adapter, name)
       end
     end
   end

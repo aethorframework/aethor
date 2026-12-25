@@ -200,7 +200,9 @@ lib/aethor/adapters/capabilities/discovery/consul/consul_catalog.rb
 lib/aethor/adapters/capabilities/gateway/README.md
 lib/aethor/adapters/capabilities/gateway/traefik.rb
 lib/aethor/adapters/capabilities/ingress/README.md
+lib/aethor/adapters/capabilities/ingress/edge.rb
 lib/aethor/adapters/capabilities/ingress/traefik.rb
+lib/aethor/adapters/capabilities/ingress/traefik_edge.rb
 lib/aethor/adapters/capabilities/mail/README.md
 lib/aethor/adapters/capabilities/mail/mailpit.rb
 lib/aethor/adapters/capabilities/messaging/README.md
@@ -568,6 +570,7 @@ lib/aethor/pipeline/networking/engine.rb
 lib/aethor/pipeline/networking/errors.rb
 lib/aethor/pipeline/networking/ingress_adapters.rb
 lib/aethor/pipeline/networking/ingress_host.rb
+lib/aethor/pipeline/networking/ingress_networks.rb
 lib/aethor/pipeline/networking/ingress_wiring.rb
 lib/aethor/pipeline/networking/schema.rb
 lib/aethor/pipeline/networking/service_discovery.rb

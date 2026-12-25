@@ -49,6 +49,11 @@ module Aethor
       def static_site_providers
         @lists[:static_site_providers]
       end
+
+      # @return [Array<String>] the Docker networks the workspace's ingress joins
+      def ingress_network_names
+        @lists[:ingress_network_names]
+      end
     end
   end
 end

@@ -16,6 +16,8 @@ module Aethor
 
       # The kinds of adapter an extension may add, as {Aethor::Adapters::Registry} names them.
       ADAPTER_KINDS = Aethor::Adapters::Registry.extension_kinds.freeze
+      # What Docker accepts as the name of a network.
+      NETWORK_NAME = /\A[a-zA-Z0-9][a-zA-Z0-9_.-]*\z/
 
       # @return [String]
       attr_reader :name
@@ -100,6 +102,19 @@ module Aethor
         static_site_providers << provider
       end
 
+      # Declares Docker networks, made outside the workspace, that the workspace's ingress joins, so that an
+      # entry the extension runs in front of the stacks reaches it there (see {Pipeline::Networking::IngressNetworks}).
+      #
+      # @param names [Array<String>]
+      # @return [void]
+      # @raise [Error] when a name is not a Docker network name
+      def ingress_networks(*names)
+        invalid = names.reject { |name| name.is_a?(String) && name.match?(NETWORK_NAME) }
+        raise Error, "invalid ingress network names: #{invalid.join(", ")}" unless invalid.empty?
+
+        ingress_network_names.concat(names)
+      end
+
       # Declares a configuration kind: a directory of +.aethor/+, next to +workspace.yml+, together with
       # its contract, resolver, reconcile target and inventory (see {ConfigurationKind}).
       #
@@ -144,6 +159,7 @@ module Aethor
           pack_file_names,
           workspace_sections,
           static_site_providers,
+          ingress_network_names,
           configuration_kinds,
           adapter_registrations,
           @lists,

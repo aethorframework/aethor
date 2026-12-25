@@ -99,4 +99,37 @@ RSpec.describe Aethor::Adapters::Capabilities::Ingress::Traefik do
         .to eq("tls" => { "certificates" => [{ "certFile" => "/certs/tls.pem", "keyFile" => "/certs/tls-key.pem" }] })
     end
   end
+
+  describe "::IMAGE" do
+    it "is the image of the ingress module" do
+      compose = YAML.safe_load_file(File.expand_path("../../../../../compose/traefik.compose.yml", __dir__))
+      expect(described_class::IMAGE).to eq(compose.dig("services", "traefik", "image"))
+    end
+  end
+
+  describe ".edge_service" do
+    subject(:service) { described_class.edge_service(mounts) }
+
+    let(:mounts) { Aethor::Adapters::Capabilities::Ingress::Edge::Mounts.new(certs_dir: "/data/edge/certs") }
+
+    it "runs the ingress image" do
+      expect(service["image"]).to eq(described_class::IMAGE)
+    end
+  end
+
+  describe ".edge_config" do
+    subject(:config) { described_class.edge_config(routes) }
+
+    let(:routes) do
+      Aethor::Adapters::Capabilities::Ingress::Edge::Routes.new(
+        terminated: ["console.aethor.localhost"],
+        terminated_address: "host.docker.internal:4555",
+      )
+    end
+
+    it "serves the certificate for the terminated hosts" do
+      expect(config.dig("tls", "certificates"))
+        .to eq(described_class.certificate_config.dig("tls", "certificates"))
+    end
+  end
 end

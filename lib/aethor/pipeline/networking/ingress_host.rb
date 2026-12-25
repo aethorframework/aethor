@@ -2,20 +2,23 @@
 
 require_relative "../../adapters/hooks"
 require_relative "ingress_adapters"
+require_relative "ingress_networks"
 
 module Aethor
   module Pipeline
     module Networking
       # What the ingress service needs to know about this machine, and the fitting of its Compose
-      # service to it: the workspace namespace (the Compose project and network) and the socket of the
-      # active Docker context.
+      # service to it: the workspace namespace (the Compose project and network), the socket of the
+      # active Docker context, and the networks made outside the workspace that it joins.
       #
       # The adapter does the editing, through its optional hooks +join_network+ and +use_docker_socket+;
-      # an adapter without them is left as it is.
-      IngressHost = Data.define(:namespace, :docker_socket) do
+      # an adapter without them is left as it is. Joining the outside networks is plain Compose
+      # ({IngressNetworks}).
+      IngressHost = Data.define(:namespace, :docker_socket, :networks) do
         # @param namespace [String, nil]
         # @param docker_socket [String, nil]
-        def initialize(namespace: nil, docker_socket: nil)
+        # @param networks [Array<String>] from +extension.ingress_networks+
+        def initialize(namespace: nil, docker_socket: nil, networks: [])
           super
         end
 
@@ -24,8 +27,10 @@ module Aethor
         # @return [Hash] +compose+
         def fit(compose, network)
           service = self.class.ingress_service(compose, network)
-          hooks(IngressAdapters.fetch(network.ingress), service) if service
-          compose
+          return compose unless service
+
+          hooks(IngressAdapters.fetch(network.ingress), service)
+          namespace ? IngressNetworks.new(names: networks, namespace:).join(compose, service) : compose
         end
 
         class << self
