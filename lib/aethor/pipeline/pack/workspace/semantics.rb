@@ -12,6 +12,9 @@ module Aethor
         module Semantics
           SCOPE = "pipeline.pack.workspace.semantics"
           RETIRED_TOP_LEVEL_KEYS = %i[capabilities toolchain].freeze
+          # Names a workspace cannot take: +aethor+ names what is the host's, not a workspace's
+          # (+aethor.localhost+ and the names under it).
+          RESERVED_NAMES = %w[aethor].freeze
 
           module_function
 
@@ -23,7 +26,18 @@ module Aethor
               ->(document) { service_remotes(document[:services]) },
               method(:retired_top_level_keys),
               method(:forbidden_keys),
+              method(:reserved_name),
             ).call(raw)
+          end
+
+          # @param raw [Hash]
+          # @return [Array<String>]
+          def reserved_name(raw)
+            metadata = raw[:metadata]
+            name = metadata[:name].to_s.strip.downcase if metadata.is_a?(Hash)
+            return [] unless RESERVED_NAMES.include?(name)
+
+            [I18n.t("#{SCOPE}.reserved_name", name:)]
           end
 
           # @param raw [Hash]

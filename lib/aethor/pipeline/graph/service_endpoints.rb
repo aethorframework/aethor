@@ -18,7 +18,14 @@ module Aethor
           domain = definition.network&.domain
           return module_name unless domain
 
-          "#{module_name}.#{domain}"
+          "#{subdomain(module_name)}.#{domain}"
+        end
+
+        # @param module_name [String]
+        # @return [String] the first label of the module's host: its adapter's +subdomain+ (the gateway answers at
+        #   +api+), else the module's name
+        def subdomain(module_name)
+          Aethor::Adapters::Registry.service(module_name)&.subdomain || module_name
         end
 
         # @param module_name [String]

@@ -189,7 +189,7 @@ that name, so doctor only gives the command.
 
 A gem that sets `spec.metadata["aethor_extension"]` to a require path is loaded after boot. Its file
 calls `Aethor::Extensions.register(name)` and can add command directories, doctor checks, locale files,
-provider and ingress adapters, configuration kinds, gems updated by `aethor self-update`, and named
+provider, ingress, gateway and static hosting adapters, configuration kinds, gems updated by `aethor self-update`, and named
 policies. The registry is frozen after loading. A configuration file that no installed kind owns is
 reported as not supported by this installation, unless an extension declared it with `pack_files`.
 `lib/aethor/extensions/` is the API; see the README ("Extensions") for how a user sees it.

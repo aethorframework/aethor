@@ -20,6 +20,7 @@ network:
   domain: sample.localhost
   ingress: traefik
   dns: docker
+  # static_hosting: nginx   # the web server of the static sites extensions offer (nginx by default)
 
 policy:
   lifecycle: persistent
@@ -37,6 +38,10 @@ profiles:
     ingress:
       module: traefik
       version: "3.7"
+    # The API gateway at api.<domain>, routing each path of the services' OpenAPI documents (optional):
+    # gateway:
+    #   module: traefik-gateway
+    #   version: "3.7"
     tls:
       module: mkcert
     observability:

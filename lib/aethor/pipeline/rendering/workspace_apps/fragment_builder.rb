@@ -301,7 +301,7 @@ module Aethor
           def apply(merged, context)
             sites = StaticSites.placements(context)
             apply_apps(merged, context, sites)
-            StaticSites.render(merged, sites)
+            StaticSites.render(merged, sites, StaticSites.hosting(context.view.static_hosting))
           end
 
           # @param merged [Hash]

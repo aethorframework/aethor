@@ -29,6 +29,7 @@ module Aethor
         dashboards
         database
         discovery
+        gateway
         ingress
         mail
         messaging
@@ -88,6 +89,20 @@ module Aethor
           contract: [*SERVICE, :ingress_id, :route_labels, :dashboard_labels],
           built_in: {
             "traefik" => %w[capabilities/ingress/traefik Capabilities::Ingress::Traefik],
+          }
+        ),
+        Kind.new(
+          id: :gateway, group: GROUPS[:capabilities], extension_name: :gateway, id_method: :gateway_id,
+          contract: [*SERVICE, :gateway_id, :subdomain, :route_config],
+          built_in: {
+            "traefik" => %w[capabilities/gateway/traefik Capabilities::Gateway::Traefik],
+          }
+        ),
+        Kind.new(
+          id: :static_hosting, group: GROUPS[:capabilities], extension_name: :static_hosting,
+          id_method: :static_hosting_id, contract: %i[static_hosting_id image document_root port],
+          built_in: {
+            "nginx" => %w[capabilities/static_hosting/nginx Capabilities::StaticHosting::Nginx],
           }
         ),
         Kind.new(

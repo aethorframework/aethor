@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../../adapters/registry"
 require_relative "../../../extensions"
 require_relative "../../../workspace/repositories/repository_catalog"
 require_relative "../../networking/ingress_wiring"
@@ -22,9 +23,6 @@ module Aethor
         # its state, for the portal and the commands that show it. Aethor never writes into a directory.
         module StaticSites
           SCOPE = "pipeline.rendering.workspace_apps.static_sites"
-          IMAGE = "nginx:alpine"
-          DOCUMENT_ROOT = "/usr/share/nginx/html"
-          PORT = 80
           # The command a person runs to read the step that moves a site on, from the extension's doctor check.
           DOCTOR = "aethor doctor"
 
@@ -132,17 +130,26 @@ module Aethor
           # @return [void]
           # @raise [RenderError] when two sites clash, or a subdomain belongs to something else
           def apply(merged, context)
-            render(merged, placements(context))
+            render(merged, placements(context), hosting(context.view.static_hosting))
           end
 
           # @param merged [Hash] the Compose document being built
           # @param placements [Array<Placement>] from {.placements}
+          # @param hosting [Class] the static hosting adapter ({.hosting})
           # @return [void]
-          def render(merged, placements)
+          def render(merged, placements, hosting)
             placements.select(&:served?).each do |placement|
               key = :"aethor_site_#{placement.site.name.tr("-", "_")}"
-              DocumentSectionMerger.merge!(merged, { services: { key => service(placement) } })
+              DocumentSectionMerger.merge!(merged, { services: { key => service(placement, hosting) } })
             end
+          end
+
+          # @param id [String] +network.static_hosting+ of +local.yml+ (+nginx+ when it says nothing)
+          # @return [Class] its adapter
+          # @raise [RenderError] when no adapter has that id
+          def hosting(id)
+            Aethor::Adapters::Registry.find(:static_hosting, id.to_s) ||
+              raise(RenderError, I18n.t("#{SCOPE}.unknown_hosting", id:))
           end
 
           # Every site the providers offer, whatever its state, checked together (an off site still may not clash).
@@ -190,14 +197,15 @@ module Aethor
           end
 
           # @param placement [Placement]
+          # @param hosting [Class] the static hosting adapter
           # @return [Hash] the Compose service
-          def service(placement)
+          def service(placement, hosting)
             {
-              image: IMAGE,
+              image: hosting.image,
               restart: Rendering::Schema::RESTART_POLICY,
-              volumes: ["#{placement.site.directory}:#{DOCUMENT_ROOT}:ro"],
+              volumes: ["#{placement.site.directory}:#{hosting.document_root}:ro"],
               networks: [Schema::NETWORK_KEY],
-              **Networking::IngressWiring.route(host: placement.host, port: PORT),
+              **Networking::IngressWiring.route(host: placement.host, port: hosting.port),
             }
           end
         end

@@ -28,7 +28,7 @@ module Aethor
 
           # The lanes from the top. A card whose capability no lane names goes in +platform+.
           LANES = [
-            Lane.new(name: "edge", capabilities: %w[ingress tls discovery], apps: false),
+            Lane.new(name: "edge", capabilities: %w[ingress gateway tls discovery], apps: false),
             Lane.new(name: "services", capabilities: [], apps: true),
             Lane.new(name: "data", capabilities: %w[database cache messaging storage mail], apps: false),
             Lane.new(name: "observability", capabilities: %w[metrics dashboards tracing tracing_backend], apps: false),

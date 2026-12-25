@@ -16,7 +16,7 @@ RSpec.describe Aethor::Adapters::Registry do
 
   describe ".extension_kinds" do
     it "names the kinds an extension may add to" do
-      expect(described_class.extension_kinds).to eq(%i[provider ingress])
+      expect(described_class.extension_kinds).to eq(%i[provider ingress gateway static_hosting])
     end
   end
 

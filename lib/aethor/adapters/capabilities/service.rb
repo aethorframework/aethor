@@ -30,6 +30,11 @@ module Aethor
             false
           end
 
+          # @return [String] the first label of its host (+<subdomain>.<domain>+), when it is routed
+          def subdomain
+            module_name
+          end
+
           # @return [Hash{Symbol => String}, nil] the environment keys of its admin user (+:user+,
           #   +:password+), when the stack sets one
           def credentials

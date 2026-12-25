@@ -25,6 +25,8 @@ registration:
 adapter_kinds:
 - provider
 - ingress
+- gateway
+- static_hosting
 module:
 - adapters
 - commands_paths

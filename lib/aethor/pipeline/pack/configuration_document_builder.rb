@@ -46,6 +46,7 @@ module Aethor
               domain: network.fetch(:domain).to_s,
               ingress: network.fetch(:ingress).to_s,
               dns: network.fetch(:dns).to_s,
+              **{ static_hosting: optional_string(network[:static_hosting]) }.compact,
             )
           end
         end

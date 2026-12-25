@@ -257,7 +257,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       it "lists in the sidebar the microservices, then the capabilities that run, then the available ones" do
         sections = page_parts.last.scan(%r{group-title">\s*(\w+)\s*<span class="count">([^<]+)</span>})
         expect(sections)
-          .to eq([["Microservices", "1 active"], ["Capabilities", "2 active"], ["Capabilities", "9 available"]])
+          .to eq([["Microservices", "1 active"], ["Capabilities", "2 active"], ["Capabilities", "10 available"]])
       end
 
       it "links each microservice from the sidebar" do
@@ -282,9 +282,9 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
         expect(portal_file("index.html").read.scan("class=\"cap-description\"").size).to eq(4)
       end
 
-      it "gives the microservice and each of the 11 capabilities a led in the sidebar" do
+      it "gives the microservice and each of the 12 capabilities a led in the sidebar" do
         expect(portal_file("index.html").read.scan('<span class="chip-led" aria-hidden="true"></span>').size)
-          .to eq(12)
+          .to eq(13)
       end
 
       it "lights the led of each chip in the colour of its role" do
@@ -296,8 +296,8 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
         expect(page_parts.last).to include('<span class="chip-adapter-name">PostgreSQL</span>')
       end
 
-      it "gives the microservice and each of the 11 capabilities a one-line description in the sidebar" do
-        expect(portal_file("index.html").read.scan("class=\"chip-desc\"").size).to eq(12)
+      it "gives the microservice and each of the 12 capabilities a one-line description in the sidebar" do
+        expect(portal_file("index.html").read.scan("class=\"chip-desc\"").size).to eq(13)
       end
 
       it "shows the whole description of a capability as a tooltip" do
@@ -319,7 +319,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       it "lists every microservice and capability in the sidebar, the active ones apart from the available ones" do
         sidebar = page_parts.last
         expect([sidebar.scan('class="chip chip-active"').size, sidebar.scan('class="chip chip-inactive"').size])
-          .to eq([3, 9])
+          .to eq([3, 10])
       end
 
       it "opens the Postgres connection details in a side flyout from its card" do

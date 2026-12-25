@@ -19,6 +19,7 @@ module Aethor
           mail
           discovery
           ingress
+          gateway
           tls
         ].freeze
 

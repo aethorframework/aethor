@@ -4,6 +4,7 @@ require "erb"
 require "json"
 require "yaml"
 
+require_relative "../../gateway/wiring"
 require_relative "../../networking/engine"
 require_relative "../../observability/engine"
 require_relative "../../lock/parser"
@@ -13,6 +14,7 @@ require_relative "../../../support/process_runner"
 require_relative "../compose_context"
 require_relative "../compose_merger"
 require_relative "../credentials"
+require_relative "../host_ports"
 require_relative "../workspace_apps/fragment_builder"
 require_relative "../workspace_apps/apps_portal"
 require_relative "../workspace_apps/static_sites"
@@ -49,6 +51,7 @@ module Aethor
           # @return [Hash]
           def build_compose(context)
             merged = ModuleComposer.call(context)
+            Gateway::Wiring.write(merged, directory: File.dirname(context.output_path.to_s))
             wire_platform_facets(merged, context)
           end
 
@@ -106,7 +109,7 @@ module Aethor
             merged = merge(compose_modules, context.view.workspace_name)
             LockImagePatcher.patch!(merged, compose_modules)
             WorkspaceApps::ComposeMerge.apply(merged, context)
-            merged
+            HostPorts.apply(merged)
           end
 
           # @param compose_modules [Array<Modules::Document>]

@@ -9,12 +9,20 @@ module Aethor
         Metadata = Data.define(:name)
         # Container runtime selection for this platform profile.
         Runtime = Data.define(:implementation)
+        # The static hosting adapter when +local.yml+ names none.
+        DEFAULT_STATIC_HOSTING = "nginx"
         # Networking strategy for local service discovery and ingress.
-        Network = Data.define(:domain, :ingress, :dns) do
+        # +static_hosting+ is the adapter that serves the static sites (+nginx+ when +local.yml+ says nothing).
+        Network = Data.define(:domain, :ingress, :dns, :static_hosting) do
+          # @param static_hosting [String]
+          def initialize(domain:, ingress:, dns:, static_hosting: DEFAULT_STATIC_HOSTING)
+            super
+          end
+
           # @param new_domain [String]
           # @return [Network]
           def with_domain(new_domain)
-            self.class.new(domain: new_domain, ingress:, dns:)
+            with(domain: new_domain)
           end
         end
         # TLS provisioner selector derived from the bound tls module.
