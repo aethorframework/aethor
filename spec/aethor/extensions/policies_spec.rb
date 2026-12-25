@@ -5,6 +5,10 @@ RSpec.describe Aethor::Extensions::Policies do
     expect(described_class::DEFAULTS.fetch(:installation_binding)).to be(true)
   end
 
+  it "defaults host_ports to true" do
+    expect(described_class::DEFAULTS.fetch(:host_ports)).to be(true)
+  end
+
   it "resolves to the default without overrides" do
     expect(described_class.resolve(:installation_binding, [{}])).to be(true)
   end

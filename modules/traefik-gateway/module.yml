@@ -1,0 +1,22 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Module
+
+metadata:
+  name: traefik-gateway
+  version: "3.6.2"
+  description: Answers the API at one host and sends each path to the service that declares it.
+
+capabilities:
+  provides:
+    - gateway
+
+dependencies:
+  capabilities:
+    - ingress
+
+assets:
+  compose: compose/traefik-gateway.compose.yml
+
+health:
+  type: http
+  test: /ping

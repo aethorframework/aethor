@@ -23,6 +23,7 @@ module Aethor
           messaging
           storage
           ingress
+          gateway
           tls
           mail
           discovery

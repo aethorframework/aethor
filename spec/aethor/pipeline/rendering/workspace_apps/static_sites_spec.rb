@@ -16,9 +16,13 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
       modules: %w[redis traefik],
       network_domain: "sample.localhost",
       credentials: nil,
+      static_hosting:,
     )
     Struct.new(:view).new(view)
   end
+
+  # The static hosting adapter the view names; a group overrides it.
+  def static_hosting = "nginx"
 
   def static_site(**attributes)
     Aethor::Extensions::StaticSite.new(**{ name: "docs", subdomain: "docs", directory: site_dir }.merge(attributes))
@@ -37,6 +41,10 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
     merged.dig(:services, :aethor_site_docs)
   end
 
+  before do
+    Aethor::Extensions.register("sites") { |extension| extension.static_sites(provider) }
+  end
+
   around do |example|
     CommunitySpecHelpers::ExtensionsReset.new.call do
       FileUtils.cp_r(Aethor::Pipeline::Pack::Initializer.example_root, Aethor::Pipeline::Pack::Paths.pack_dir(root))
@@ -47,10 +55,6 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
   ensure
     FileUtils.remove_entry(root)
     FileUtils.remove_entry(site_dir)
-  end
-
-  before do
-    Aethor::Extensions.register("sites") { |extension| extension.static_sites(provider) }
   end
 
   describe ".apply" do
@@ -149,6 +153,57 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
           expect { rendered }.to raise_error(Aethor::Pipeline::Rendering::RenderError, /belongs to #{owner}/)
         end
       end
+    end
+  end
+
+  describe ".apply, with another static hosting adapter" do
+    def static_hosting = "caddy"
+
+    def caddy
+      Class.new do
+        class << self
+          def static_hosting_id = "caddy"
+
+          def image = "caddy:alpine"
+
+          def document_root = "/srv"
+
+          def port = 8080
+        end
+      end
+    end
+
+    before do
+      adapter = caddy
+      Aethor::Extensions.register("caddy") { |extension| extension.adapters(:static_hosting, adapter) }
+      rendered
+    end
+
+    it "takes the adapter's image" do
+      expect(site[:image]).to eq("caddy:alpine")
+    end
+
+    it "mounts the site at the adapter's document root" do
+      expect(site[:volumes]).to eq(["#{site_dir}:/srv:ro"])
+    end
+
+    it "routes the site to the adapter's port" do
+      expect(site[Aethor::Pipeline::Networking::IngressWiring::ROUTE_KEY])
+        .to eq(host: "docs.sample.localhost", port: 8080)
+    end
+  end
+
+  describe ".apply, with a static hosting adapter that does not exist" do
+    def static_hosting = "nope"
+
+    it "refuses the render, naming it" do
+      expect { rendered }.to raise_error(Aethor::Pipeline::Rendering::RenderError, /network.static_hosting nope/)
+    end
+  end
+
+  describe ".hosting" do
+    it "finds nginx by its id" do
+      expect(described_class.hosting("nginx")).to eq(Aethor::Adapters::Capabilities::StaticHosting::Nginx)
     end
   end
 

@@ -146,7 +146,7 @@ module Aethor
 
               Reach.new(
                 href: nil,
-                fields: PortalConnection.fields(host:, port: entry.host_port, credentials: site.credentials)
+                fields: PortalConnection.fields(host:, port: entry.published_port, credentials: site.credentials)
               )
             end
           end

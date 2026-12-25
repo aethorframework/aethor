@@ -17,6 +17,7 @@ compose/postgres.compose.yml
 compose/prometheus.compose.yml
 compose/rabbitmq.compose.yml
 compose/redis.compose.yml
+compose/traefik-gateway.compose.yml
 compose/traefik.compose.yml
 config/host_os/arch.yml
 config/host_os/debian.yml
@@ -124,6 +125,7 @@ config/locales/pipeline/doctor/checks/compose_artifact/en.yml
 config/locales/pipeline/doctor/checks/detached_containers/en.yml
 config/locales/pipeline/doctor/checks/discovery/en.yml
 config/locales/pipeline/doctor/checks/former_name_leftovers/en.yml
+config/locales/pipeline/doctor/checks/gateway/en.yml
 config/locales/pipeline/doctor/checks/graph/en.yml
 config/locales/pipeline/doctor/checks/images/en.yml
 config/locales/pipeline/doctor/checks/lock/en.yml
@@ -195,6 +197,8 @@ lib/aethor/adapters/capabilities/discovery/README.md
 lib/aethor/adapters/capabilities/discovery/consul.rb
 lib/aethor/adapters/capabilities/discovery/consul/README.md
 lib/aethor/adapters/capabilities/discovery/consul/consul_catalog.rb
+lib/aethor/adapters/capabilities/gateway/README.md
+lib/aethor/adapters/capabilities/gateway/traefik.rb
 lib/aethor/adapters/capabilities/ingress/README.md
 lib/aethor/adapters/capabilities/ingress/traefik.rb
 lib/aethor/adapters/capabilities/mail/README.md
@@ -204,6 +208,8 @@ lib/aethor/adapters/capabilities/messaging/rabbitmq.rb
 lib/aethor/adapters/capabilities/metrics/README.md
 lib/aethor/adapters/capabilities/metrics/prometheus.rb
 lib/aethor/adapters/capabilities/service.rb
+lib/aethor/adapters/capabilities/static_hosting/README.md
+lib/aethor/adapters/capabilities/static_hosting/nginx.rb
 lib/aethor/adapters/capabilities/storage/README.md
 lib/aethor/adapters/capabilities/storage/minio.rb
 lib/aethor/adapters/capabilities/tls/README.md
@@ -479,6 +485,7 @@ lib/aethor/pipeline/doctor/checks/compose_artifact.rb
 lib/aethor/pipeline/doctor/checks/detached_containers.rb
 lib/aethor/pipeline/doctor/checks/discovery.rb
 lib/aethor/pipeline/doctor/checks/former_name_leftovers.rb
+lib/aethor/pipeline/doctor/checks/gateway.rb
 lib/aethor/pipeline/doctor/checks/graph.rb
 lib/aethor/pipeline/doctor/checks/images.rb
 lib/aethor/pipeline/doctor/checks/lock.rb
@@ -506,6 +513,9 @@ lib/aethor/pipeline/doctor/repair.rb
 lib/aethor/pipeline/doctor/report.rb
 lib/aethor/pipeline/doctor/schema.rb
 lib/aethor/pipeline/doctor/section.rb
+lib/aethor/pipeline/gateway/README.md
+lib/aethor/pipeline/gateway/table.rb
+lib/aethor/pipeline/gateway/wiring.rb
 lib/aethor/pipeline/graph/README.md
 lib/aethor/pipeline/graph/assembly.rb
 lib/aethor/pipeline/graph/builder.rb
@@ -646,6 +656,7 @@ lib/aethor/pipeline/rendering/compose_merger.rb
 lib/aethor/pipeline/rendering/credentials.rb
 lib/aethor/pipeline/rendering/engine.rb
 lib/aethor/pipeline/rendering/errors.rb
+lib/aethor/pipeline/rendering/host_ports.rb
 lib/aethor/pipeline/rendering/registry.rb
 lib/aethor/pipeline/rendering/render_request.rb
 lib/aethor/pipeline/rendering/renderer.rb
@@ -680,6 +691,7 @@ lib/aethor/pipeline/rendering/workspace_apps/templates/icons/postgres.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/icons/prometheus.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/icons/rabbitmq.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/icons/redis.svg
+lib/aethor/pipeline/rendering/workspace_apps/templates/icons/traefik-gateway.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/icons/traefik.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/index.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_app_card.html.erb
@@ -887,5 +899,6 @@ modules/postgres/module.yml
 modules/prometheus/module.yml
 modules/rabbitmq/module.yml
 modules/redis/module.yml
+modules/traefik-gateway/module.yml
 modules/traefik/module.yml
 vendor/interactor/flow.rb

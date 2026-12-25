@@ -98,7 +98,6 @@ unmirrored:
   - lib/aethor/pipeline/graph/model.rb
   - lib/aethor/pipeline/graph/node_contributors.rb
   - lib/aethor/pipeline/graph/schema.rb
-  - lib/aethor/pipeline/graph/service_endpoints.rb
   - lib/aethor/pipeline/graph/validator.rb
   - lib/aethor/pipeline/lock/comparator.rb
   - lib/aethor/pipeline/lock/contract.rb
@@ -166,7 +165,6 @@ unmirrored:
   - lib/aethor/pipeline/pack/workspace/namespace.rb
   - lib/aethor/pipeline/pack/workspace/parser.rb
   - lib/aethor/pipeline/pack/workspace/schema.rb
-  - lib/aethor/pipeline/pack/workspace/semantics.rb
   - lib/aethor/pipeline/pack/workspace/service_schema.rb
   - lib/aethor/pipeline/pack/workspace/validator.rb
   - lib/aethor/pipeline/reconcile/checkpoint.rb

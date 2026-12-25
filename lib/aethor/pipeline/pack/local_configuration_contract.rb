@@ -27,6 +27,7 @@ module Aethor
             required(:domain).filled(:string)
             required(:ingress).filled(:string)
             required(:dns).filled(:string)
+            optional(:static_hosting).filled(:string)
           end
           optional(:policy).hash do
             required(:lifecycle).filled(:string)

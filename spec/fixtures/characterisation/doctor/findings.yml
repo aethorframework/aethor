@@ -59,3 +59,6 @@ workspace_manifest:
 discovery:
 - ok
 - Discovery is disabled for this profile
+gateway:
+- ok
+- No API gateway in this profile

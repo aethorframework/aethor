@@ -28,6 +28,7 @@ require_relative "checks/workspace_clones"
 require_relative "checks/workspace_standardize"
 require_relative "checks/workspace_manifest"
 require_relative "checks/discovery"
+require_relative "checks/gateway"
 require_relative "checks/workstation"
 require_relative "checks/unsupported_configurations"
 require_relative "checks/base"
@@ -65,6 +66,7 @@ module Aethor
           Checks::WorkspaceStandardize,
           Checks::WorkspaceManifest,
           Checks::Discovery,
+          Checks::Gateway,
         ].freeze
 
         # Runs one check, converting raised errors into error findings.

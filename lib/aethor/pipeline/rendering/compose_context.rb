@@ -19,7 +19,13 @@ module Aethor
           :modules,
           :network_domain,
           :credentials,
-        )
+          :static_hosting,
+        ) do
+          # @param static_hosting [String] the static hosting adapter
+          def initialize(static_hosting: "nginx", **fields)
+            super
+          end
+        end
 
         attr_reader :view, :compose_modules, :output_path
 
@@ -52,13 +58,15 @@ module Aethor
           graph = module_binding.graph
           metadata = graph.metadata
           credentials = graph.node("credentials:platform")&.payload
+          network = graph.node("network:platform")&.payload
           ComposeContext::ComposeView.new(
             workspace_name: metadata.workspace_name,
             platform_name: metadata.platform_name,
             profile_name: metadata.profile_name,
             modules: ComposeModuleNames.list(module_binding),
-            network_domain: graph.node("network:platform")&.payload&.domain,
+            network_domain: network&.domain,
             credentials: credentials,
+            **{ static_hosting: network&.static_hosting }.compact,
           )
         end
       end

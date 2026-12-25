@@ -18,7 +18,12 @@ module Aethor
         # Container runtime metadata.
         RuntimePayload = Data.define(:implementation)
         # Networking strategy metadata.
-        NetworkPayload = Data.define(:domain, :ingress, :dns)
+        NetworkPayload = Data.define(:domain, :ingress, :dns, :static_hosting) do
+          # @param static_hosting [String] the static hosting adapter
+          def initialize(domain:, ingress:, dns:, static_hosting: "nginx")
+            super
+          end
+        end
         # Per-module resource limits.
         ResourcePayload = Data.define(:module_name, :memory, :cpu)
         # Secret material metadata.

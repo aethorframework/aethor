@@ -2,9 +2,14 @@
 
 module Aethor
   module Extensions
-    # Named policies an extension may override, with their defaults.
+    # Named policies an extension may override, with their defaults:
+    #
+    # - +installation_binding+: one workspace per installation (see Workspace::Binding::InstallationBinding).
+    # - +host_ports+: the stack publishes ports on the host (the ingress on 80 and 443, the database on its host port),
+    #   and the portal shows them. An extension that runs the stacks behind its own entry turns it off: then no service
+    #   publishes a port.
     module Policies
-      DEFAULTS = { installation_binding: true }.freeze
+      DEFAULTS = { installation_binding: true, host_ports: true }.freeze
 
       class << self
         # @param name [Symbol]

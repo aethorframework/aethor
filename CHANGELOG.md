@@ -1,5 +1,33 @@
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
+### Added
+
+- The `gateway` capability: a workspace's API gateway at `api.<domain>`, behind the ingress. A profile of
+  `.aethor/local.yml` declares it (`gateway: { module: traefik-gateway }`); a workspace without it renders as before.
+  Its routes come from the services' OpenAPI documents: each path template and its methods go to the service that
+  declares them, at the port of its `aethor.yml`, every API version included, and any other path is a 404. Two
+  services declaring the same path and method stop the render and are both named. The render writes the table
+  (`gateway/table.json`) and the gateway's configuration (`gateway/routes.yml`) beside the Compose file. The built-in
+  adapter is Traefik (module `traefik-gateway`, apart from the ingress's); the kind is open to extensions
+  (`gateway_id`, `subdomain`, `route_config`). The apps portal lists it in the edge lane, and `aethor doctor`
+  counts its paths, or names the two services of a path they both declare before `aethor up` meets it.
+- The `static_hosting` adapter kind: the web server of the static sites extensions offer (`extension.static_sites`).
+  `network.static_hosting` of `.aethor/local.yml` chooses it; `nginx` (the `nginx:alpine` image of before) when it
+  says nothing, so a workspace renders as before. The kind is open to extensions (`static_hosting_id`, `image`,
+  `document_root`, `port`); an unknown one stops the render with its name.
+
+- The `host_ports` policy (on by default): an extension that runs the stacks behind its own entry turns it off, and
+  then no service of the stack publishes a port on the host (neither the ingress on 80 and 443 nor the database on
+  its host port) and the apps portal leaves the database's port out. A workspace without such an extension renders
+  as before.
+
+### Changed
+
+- `aethor` is reserved as a workspace name (`metadata.name`): its domain would be aethor's own. A workspace that has
+  it is reported by `aethor doctor` and refused by the commands that load it, with the reason.
+
 ## [0.5.4] - 2026-12-24
 
 ### Changed

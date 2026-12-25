@@ -31,7 +31,7 @@ module Aethor
           assembly.add_node(
             Node.id_for(:network, "platform"),
             :network,
-            Graph::NetworkPayload.new(domain: network.domain, ingress: network.ingress, dns: network.dns),
+            Graph::NetworkPayload.new(**network.to_h.slice(:domain, :ingress, :dns, :static_hosting)),
           )
         end
 

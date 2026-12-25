@@ -5,6 +5,7 @@ require_relative "../../graph/service_endpoints"
 require_relative "../../modules/registry"
 require_relative "../../networking/endpoint"
 require_relative "../../networking/schema"
+require_relative "../../../extensions"
 
 module Aethor
   module Pipeline
@@ -17,6 +18,11 @@ module Aethor
             # @return [Boolean]
             def https_link?
               kind == :https_link
+            end
+
+            # @return [Integer, nil] its host port, while the stack publishes ports (the +:host_ports+ policy)
+            def published_port
+              host_port if Extensions.policy(:host_ports)
             end
           end
 

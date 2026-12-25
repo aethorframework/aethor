@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        gateway:
+          "off": No API gateway in this profile
+          ok:
+            one: The API gateway at api routes %{count} path
+            other: The API gateway at api routes %{count} paths
+          collision_resolution: Keep each path and method in one service's OpenAPI document, then run aethor doctor again

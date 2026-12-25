@@ -44,6 +44,17 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalCapabilities do
     end
   end
 
+  context "when the stack publishes no host port" do
+    before do
+      defaults = Aethor::Extensions::Policies::DEFAULTS
+      allow(Aethor::Extensions).to receive(:policy) { |name| name != :host_ports && defaults.fetch(name) }
+    end
+
+    it "leaves the port out of the Postgres connection settings" do
+      expect(card("postgres").fields.map(&:label)).not_to include("Port")
+    end
+  end
+
   it "takes the description of each card from its adapter's manifest" do
     expect(cards.map { |entry| [entry.module_name, entry.description] })
       .to all(satisfy { |name, text| text == registry.find(name).metadata.description })
