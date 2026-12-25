@@ -38,4 +38,13 @@ RSpec.describe Aethor::Extensions::Aggregates do
       expect(holder.public_send(list)).to eq([:"#{list}_one", :"#{list}_two"])
     end
   end
+
+  describe "#ingress_networks" do
+    let(:first) { Data.define(:ingress_network_names).new(%w[aethor-edge shared]) }
+    let(:second) { Data.define(:ingress_network_names).new(%w[shared other]) }
+
+    it "names each network once, in order" do
+      expect(holder.ingress_networks).to eq(%w[aethor-edge shared other])
+    end
+  end
 end

@@ -4,6 +4,7 @@ require "erb"
 require "json"
 require "yaml"
 
+require_relative "../../../extensions"
 require_relative "../../gateway/wiring"
 require_relative "../../networking/engine"
 require_relative "../../observability/engine"
@@ -72,7 +73,11 @@ module Aethor
           # @return [Hash]
           def wire_ingress(merged, graph, context)
             namespace = context.view.workspace_name
-            host = Networking::IngressHost.new(namespace:, docker_socket: DockerSocket.resolve)
+            host = Networking::IngressHost.new(
+              namespace:,
+              docker_socket: DockerSocket.resolve,
+              networks: Aethor::Extensions.ingress_networks,
+            )
             fitted = Networking::Engine.fit_ingress(compose: merged, graph:, host:)
             Networking::Engine.wire_ingress(compose: fitted, graph:, registry: module_binding.registry)
           end

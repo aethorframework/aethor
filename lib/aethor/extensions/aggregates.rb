@@ -35,6 +35,11 @@ module Aethor
         @extensions.flat_map(&:static_site_providers)
       end
 
+      # @return [Array<String>] the Docker networks the workspace's ingress joins, each once
+      def ingress_networks
+        @extensions.flat_map(&:ingress_network_names).uniq
+      end
+
       # @return [Array<ConfigurationKind>]
       def configuration_kinds
         @extensions.flat_map(&:configuration_kinds)

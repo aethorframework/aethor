@@ -95,6 +95,11 @@ module Aethor
         registry.static_site_providers
       end
 
+      # @return [Array<String>] networks registered with +extension.ingress_networks+
+      def ingress_networks
+        registry.ingress_networks
+      end
+
       # @return [Array<ConfigurationKind>]
       def configuration_kinds
         registry.configuration_kinds

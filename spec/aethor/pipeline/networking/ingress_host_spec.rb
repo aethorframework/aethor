@@ -43,6 +43,23 @@ RSpec.describe Aethor::Pipeline::Networking::IngressHost do
     expect(host.fit(compose, quiet)).to eq(compose)
   end
 
+  context "with networks to join" do
+    subject(:host) { described_class.new(namespace: "acme", networks: ["aethor-edge"]) }
+
+    it "joins them under the ingress's alias" do
+      expect(host.fit(compose, network).dig(:services, :traefik, :networks, "aethor-edge"))
+        .to eq("aliases" => ["acme-ingress"])
+    end
+  end
+
+  context "with networks but no namespace" do
+    subject(:host) { described_class.new(networks: ["aethor-edge"]) }
+
+    it "joins none" do
+      expect(host.fit(compose, network)).not_to have_key(:networks)
+    end
+  end
+
   context "with an ingress that has no hooks" do
     before do
       allow(Aethor::Pipeline::Networking::IngressAdapters).to receive(:fetch).and_return(Class.new)

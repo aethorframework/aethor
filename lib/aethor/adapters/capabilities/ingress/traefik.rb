@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "../service"
+require_relative "edge"
+require_relative "traefik_edge"
 
 module Aethor
   module Adapters
@@ -8,6 +10,8 @@ module Aethor
       module Ingress
         # Traefik through its Docker provider: routers on the +websecure+ entrypoint with TLS.
         class Traefik < Service
+          # The image of +compose/traefik.compose.yml+, which the edge runs too.
+          IMAGE = "traefik:v3"
           ENTRYPOINT = "websecure"
           DASHBOARD_ROUTER = "dashboard"
           DASHBOARD_SERVICE = "api@internal"
@@ -53,6 +57,22 @@ module Aethor
             def join_network(service, network)
               command = service[:command] || service["command"]
               rewrite_command(service, command.map { |arg| network_flag(arg, network) }) if command.is_a?(Array)
+            end
+
+            # The Compose service of the edge in front of the workspaces ({TraefikEdge}).
+            #
+            # @param mounts [Edge::Mounts]
+            # @return [Hash]
+            def edge_service(mounts)
+              TraefikEdge.service(mounts, image: IMAGE)
+            end
+
+            # The dynamic configuration of the edge: what it passes through and what it terminates.
+            #
+            # @param routes [Edge::Routes]
+            # @return [Hash]
+            def edge_config(routes)
+              TraefikEdge.config(routes, certificate_config)
             end
 
             # @return [Hash] the dynamic configuration that makes the ingress serve the certificate
