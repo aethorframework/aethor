@@ -50,65 +50,59 @@ RSpec.describe Aethor::Adapters::Capabilities::Ingress::Traefik do
     end
   end
 
-  describe ".use_docker_socket" do
-    let(:service) { { volumes: %w[/var/run/docker.sock:/var/run/docker.sock:ro ./certs:/certs:ro] } }
+  describe ".render" do
+    let(:services) { described_class.render(compose, plan)[:services] }
 
-    it "points the socket mount at the socket of the Docker context" do
-      described_class.use_docker_socket(service, "/home/me/.docker/run/docker.sock")
-      expect(service[:volumes]).to eq(%w[/home/me/.docker/run/docker.sock:/var/run/docker.sock:ro ./certs:/certs:ro])
+    let(:compose) do
+      {
+        services: {
+          traefik: {
+            command: %w[--providers.docker.network=platform],
+            volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"],
+          },
+          cart: {},
+          postgres: {},
+        },
+      }
     end
 
-    it "reads volumes under a string key as well" do
-      string_keyed = { "volumes" => ["/var/run/docker.sock:/var/run/docker.sock:ro"] }
-      described_class.use_docker_socket(string_keyed, "/run/user/1000/docker.sock")
-      expect(string_keyed["volumes"]).to eq(["/run/user/1000/docker.sock:/var/run/docker.sock:ro"])
+    let(:plan) do
+      networking = Aethor::Pipeline::Networking
+      networking::IngressPlan.for(
+        "traefik",
+        namespace: "acme",
+        socket: "/run/docker.sock",
+        routes: [networking::IngressPlan::Route.new(service_key: :cart, host: "cart.acme.test", port: 3000)],
+        dashboard_host: "traefik.acme.test",
+        tcp_routes: [networking::IngressTcp::Route.new(name: "postgres", port: 5432)],
+      )
     end
 
-    it "leaves a service with no volumes alone" do
-      bare = {}
-      described_class.use_docker_socket(bare, "/run/docker.sock")
-      expect(bare).to eq({})
-    end
-  end
-
-  describe ".join_network" do
-    let(:service) { { image: "traefik:v3", "command" => %w[--providers.docker=true --providers.docker.network=old] } }
-
-    before do
-      described_class.join_network(service, "acme")
+    it "routes each service's host to its port" do
+      expect(services.dig(:cart, :labels)).to include("traefik.http.routers.cart.rule" => "Host(`cart.acme.test`)")
     end
 
-    it "points the Docker provider at the network" do
-      expect(service[:command]).to include("--providers.docker.network=acme")
+    it "serves the dashboard on the ingress" do
+      expect(services.dig(:traefik, :labels))
+        .to include("traefik.http.routers.dashboard.rule" => "Host(`traefik.acme.test`)")
     end
 
-    it "keeps the provider to the containers of the workspace's Compose project" do
-      expect(service[:command]).to include("--providers.docker.constraints=Label(`com.docker.compose.project`,`acme`)")
+    it "watches the workspace's network" do
+      expect(services.dig(:traefik, :command)).to include("--providers.docker.network=acme")
     end
 
-    it "keeps one constraint when fitted again" do
-      described_class.join_network(service, "acme")
-      expect(service[:command].grep(/constraints/).size).to eq(1)
+    it "mounts the runtime's socket" do
+      expect(services.dig(:traefik, :volumes)).to eq(["/run/docker.sock:/var/run/docker.sock:ro"])
     end
 
-    it "keeps one command key" do
-      expect(service).not_to have_key("command")
+    it "routes the TCP modules on their port" do
+      expect(services.dig(:traefik, :command)).to include("--entrypoints.postgres.address=:5432")
     end
 
-    it "leaves a service with no command alone" do
-      bare = { image: "traefik:v3" }
-      described_class.join_network(bare, "acme")
-      expect(bare).to eq(image: "traefik:v3")
-    end
-  end
-
-  describe ".tcp_route" do
-    let(:ingress) { { "command" => [] } }
-    let(:target) { {} }
-
-    it "routes the port of the ingress to the target" do
-      described_class.tcp_route(ingress, target, Data.define(:name, :port).new(name: "postgres", port: 5432))
-      expect(ingress[:command]).to eq(["--entrypoints.postgres.address=:5432"])
+    it "leaves a route to a service the document lacks" do
+      route = Aethor::Pipeline::Networking::IngressPlan::Route.new(service_key: :pay, host: "x", port: 1)
+      plan = Aethor::Pipeline::Networking::IngressPlan.for("traefik", routes: [route])
+      expect(described_class.render(compose, plan)[:services].keys).to eq(%i[traefik cart postgres])
     end
   end
 

@@ -69,9 +69,9 @@ RSpec.describe Aethor::Host::AdapterTools do
   end
 
   describe ".file_for" do
-    it "is host.yml in the directory named after the adapter's file" do
+    it "is tools.yml in the directory named after the adapter's file" do
       expect(described_class.file_for(Aethor::Adapters::Runtime::Docker))
-        .to end_with("lib/aethor/adapters/runtime/docker/host.yml")
+        .to end_with("lib/aethor/adapters/runtime/docker/tools.yml")
     end
 
     it "is nil for a class without a name" do
@@ -80,12 +80,12 @@ RSpec.describe Aethor::Host::AdapterTools do
   end
 
   describe ".declared" do
-    it "is nil for an adapter without host.yml" do
+    it "is nil for an adapter without tools.yml" do
       expect(described_class.declared(Aethor::Adapters::Registry.service("traefik"))).to be_nil
     end
 
-    it "lists only tools per OS in every host.yml of the adapters" do
-      files = Dir[File.expand_path("../../../lib/aethor/adapters/**/host.yml", __dir__)]
+    it "lists only tools per OS in every tools.yml of the adapters" do
+      files = Dir[File.expand_path("../../../lib/aethor/adapters/**/tools.yml", __dir__)]
       keys = files.flat_map { |path| YAML.safe_load_file(path).then { |raw| raw.keys + raw.fetch("tools").keys } }
       expect(keys.uniq - %w[all macos linux]).to eq(["tools"])
     end

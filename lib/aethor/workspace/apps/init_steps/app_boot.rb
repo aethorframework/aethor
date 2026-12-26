@@ -16,7 +16,7 @@ module Aethor
       module InitSteps
         # Prepares the Rails app: compose exec when dockerized, else host setup/db:prepare.
         #
-        # Platform-stack apps (+Dockerfile.dev+) use +docker-entrypoint.dev+ to run +db:prepare+
+        # Platform-stack apps (a development image) use their start script to run +db:prepare+
         # before the Rails server. After SoftStart during +aethor init+, in-container +db:prepare+
         # is skipped here to avoid racing the entrypoint. +aethor sync+ still execs when needed.
         class AppBoot < InitStep

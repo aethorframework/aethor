@@ -61,7 +61,7 @@ module Aethor
               host_missing + runtime_missing
             end
 
-            # @return [String] the tool, and the adapter that needs it when one does (`docker (runtime docker)`)
+            # @return [String] the tool, and the adapter that needs it when one does (`<tool> (runtime <id>)`)
             def tool_label(tool)
               name = tool.name
               needed_by = tool.required_by

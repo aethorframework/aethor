@@ -1,20 +1,18 @@
 # frozen_string_literal: true
 
-require "fileutils"
-require "tmpdir"
 require "aethor/config/package_manager"
 
 %w[apt homebrew pacman].each { |stem| require "aethor/adapters/host/package_managers/#{stem}" }
 
 RSpec.describe Aethor::Config::PackageManager do
-  let(:package_manager_path) { File.join(Dir.mktmpdir("aethor-install-state"), "package_manager") }
+  let(:host_file) { Aethor::Config::HostFile.default }
 
-  before do
-    File.write(package_manager_path, "homebrew\n")
+  def choose(name)
+    host_file.write!("package_manager", name)
   end
 
-  after do
-    FileUtils.remove_entry(File.dirname(package_manager_path))
+  before do
+    choose("homebrew")
   end
 
   shared_context "with the Homebrew adapter" do
@@ -44,39 +42,73 @@ RSpec.describe Aethor::Config::PackageManager do
     end
   end
 
+  describe ".choices" do
+    it "offers the adapters that serve the OS" do
+      expect(described_class.choices(os_key: :linux)).to eq(%w[apt homebrew pacman])
+    end
+
+    it "offers none on an OS no adapter serves" do
+      expect(described_class.choices(os_key: :unknown)).to eq([])
+    end
+  end
+
+  describe ".suggestion" do
+    let(:apt) { Aethor::Adapters::Host::PackageManagers::Apt }
+    let(:pacman) { Aethor::Adapters::Host::PackageManagers::Pacman }
+    let(:homebrew) { Aethor::Adapters::Host::PackageManagers::Homebrew }
+
+    before do
+      allow(apt).to receive_messages(native?: false, available?: true)
+      allow(pacman).to receive_messages(native?: true, available?: true)
+      allow(homebrew).to receive_messages(native?: false, available?: true)
+    end
+
+    it "suggests the native one that is available" do
+      expect(described_class.suggestion(os_key: :linux)).to eq("pacman")
+    end
+
+    it "suggests homebrew when the native one is not available" do
+      allow(pacman).to receive(:available?).and_return(false)
+      expect(described_class.suggestion(os_key: :linux)).to eq("homebrew")
+    end
+
+    it "suggests nothing on an OS no adapter serves" do
+      expect(described_class.suggestion(os_key: :unknown)).to be_nil
+    end
+  end
+
   describe ".adapter" do
     it "loads the Homebrew adapter" do
-      expect(described_class.adapter(package_manager_path)).to eq(Aethor::Adapters::Host::PackageManagers::Homebrew)
+      expect(described_class.adapter).to eq(Aethor::Adapters::Host::PackageManagers::Homebrew)
     end
 
     it "loads the Apt adapter" do
-      File.write(package_manager_path, "apt\n")
-      expect(described_class.adapter(package_manager_path)).to eq(Aethor::Adapters::Host::PackageManagers::Apt)
+      choose("apt")
+      expect(described_class.adapter).to eq(Aethor::Adapters::Host::PackageManagers::Apt)
     end
 
     it "loads the Pacman adapter" do
-      File.write(package_manager_path, "pacman\n")
-      expect(described_class.adapter(package_manager_path)).to eq(Aethor::Adapters::Host::PackageManagers::Pacman)
+      choose("pacman")
+      expect(described_class.adapter).to eq(Aethor::Adapters::Host::PackageManagers::Pacman)
     end
 
     context "when the adapter file is missing" do
       before do
-        File.write(package_manager_path, "unknown_pm\n")
+        choose("unknown_pm")
       end
 
       it "raises KeyError" do
-        expect { described_class.adapter(package_manager_path) }
-          .to raise_error(KeyError, /Package manager adapter not found/)
+        expect { described_class.adapter }.to raise_error(KeyError, /Package manager adapter not found/)
       end
     end
   end
 
   describe "adapter contract" do
     shared_examples "a package manager adapter" do |stem, klass, os_keys, batch:|
-      subject(:adapter) { described_class.adapter(package_manager_path) }
+      subject(:adapter) { described_class.adapter }
 
       before do
-        File.write(package_manager_path, "#{stem}\n")
+        choose("#{stem}")
       end
 
       it "resolves #{stem} to its class" do

@@ -4,7 +4,7 @@ require "thor"
 require "tty-prompt"
 require_relative "concerns/interaction"
 require_relative "concerns/resolves_consent_band"
-require_relative "concerns/resolves_docker_socket"
+require_relative "concerns/resolves_runtime_socket"
 require_relative "concerns/resolves_engine_start"
 require_relative "concerns/resolves_install_ca"
 require_relative "concerns/resolves_package_manager"
@@ -25,7 +25,7 @@ module Aethor
 
       include Concerns::Interaction
       include Concerns::ResolvesConsentBand
-      include Concerns::ResolvesDockerSocket
+      include Concerns::ResolvesRuntimeSocket
       include Concerns::ResolvesEngineStart
       include Concerns::ResolvesInstallCa
       include Concerns::ResolvesPackageManager
@@ -68,9 +68,9 @@ module Aethor
         resolve_grouped_consent
       end
 
-      # @return [Boolean] +false+ when the stack start must wait for Docker socket access
-      def docker_socket_ready?
-        resolve_docker_socket!
+      # @return [Boolean] +false+ when the stack start must wait for access to the runtime's socket
+      def socket_ready?
+        resolve_runtime_socket!
       end
 
       # @param repos [Array<#repo_alias, #missing_labels>] repositories the workspace cannot dockerize yet

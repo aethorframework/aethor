@@ -5,9 +5,8 @@ require "aethor/workspace/apps/service_manifest"
 RSpec.describe Aethor::Workspace::Apps::ServiceManifest::Settings do
   describe ".defaults" do
     it "are the values the stack rendered every service with before the manifest" do
-      expect(described_class.defaults).to have_attributes(
-        dockerfile: "Dockerfile.dev", workdir: "/rails", port: 3000, health: "/up", database: "postgresql",
-      )
+      expect(described_class.defaults)
+        .to have_attributes(build_file: nil, workdir: "/rails", port: 3000, health: "/up", database: nil)
     end
 
     it "declare no requirement and no API" do
@@ -18,7 +17,11 @@ RSpec.describe Aethor::Workspace::Apps::ServiceManifest::Settings do
   describe ".from" do
     let(:declared) do
       {
-        "build" => { "dockerfile" => "Dockerfile.local", "workdir" => "/app" },
+        "build" => {
+          "file" => "Containerfile.local",
+          "target" => "development",
+          "workdir" => "/app",
+        },
         "http" => { "port" => 4000, "health" => "/healthz" },
         "database" => { "engine" => "none" },
         "requires" => ["rabbitmq"],
@@ -27,7 +30,23 @@ RSpec.describe Aethor::Workspace::Apps::ServiceManifest::Settings do
 
     it "takes the build and the HTTP values the spec declares" do
       expect(described_class.from(declared))
-        .to have_attributes(dockerfile: "Dockerfile.local", workdir: "/app", port: 4000, health: "/healthz")
+        .to have_attributes(build_file: "Containerfile.local", workdir: "/app", port: 4000, health: "/healthz")
+    end
+
+    it "takes the stage to build" do
+      expect(described_class.from(declared).target).to eq("development")
+    end
+
+    context "with the build key of an earlier release" do
+      subject(:settings) { described_class.from("build" => { "dockerfile" => "Dockerfile.local" }) }
+
+      it "takes the image it names" do
+        expect(settings.build_file).to eq("Dockerfile.local")
+      end
+
+      it "says it is the key of an earlier release" do
+        expect(settings.legacy_build_key).to be(true)
+      end
     end
 
     it "takes the database and the requirements the spec declares" do

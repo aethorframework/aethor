@@ -161,19 +161,28 @@ RSpec.describe Aethor::Adapters::Runtime::Docker::DockerEngine do
     end
   end
 
-  describe "Result" do
-    let(:result) { described_class::Result.new(status: :skipped, probe: probe) }
-
-    it { expect(result.resolution_steps).to eq(["Start it."]) }
-    it { expect(result.announce_resolution_steps).to eq(["Start it."]) }
-
-    it "withholds the steps when the socket is not readable" do
-      denied = described_class::Result.new(status: :permission_denied, probe: probe)
-      expect(denied.announce_resolution_steps).to eq([])
+  describe ".start_question" do
+    it "asks nothing while no start is needed" do
+      allow(described_class).to receive(:consent_needed?).and_return(false)
+      expect(described_class.start_question).to be_nil
     end
 
-    it "has no steps without a probe" do
-      expect(described_class::Result.new(status: :not_applicable, probe: nil).resolution_steps).to eq([])
+    it "asks to start the engine when it can" do
+      allow(described_class).to receive(:consent_needed?).and_return(true)
+      expect(described_class.start_question).to eq(described_class.prompt_message)
+    end
+  end
+
+  describe ".unattended_start?" do
+    it "starts without a person only where the OS allows it" do
+      allow(described_class).to receive_messages(consent_needed?: true, non_interactive_start?: false)
+      expect(described_class).not_to be_unattended_start
+    end
+  end
+
+  describe ".socket_guidance" do
+    it "is the Docker group guidance" do
+      expect(described_class.socket_guidance).to eq(Aethor::Adapters::Runtime::Docker::SocketGuidance)
     end
   end
 end

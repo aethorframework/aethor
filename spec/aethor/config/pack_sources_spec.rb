@@ -5,9 +5,11 @@ require "aethor/config/pack_sources"
 
 RSpec.describe Aethor::Config::PackSources do
   let(:dir) { Dir.mktmpdir("pack-sources") }
-  let(:path) { File.join(dir, "local.yml") }
+  let(:path) { File.join(dir, ".aethor", "local.yml") }
 
+  # The local.yml of an earlier release, in a pack whose workspace.yml declares no capabilities.
   def local(host)
+    FileUtils.mkdir_p(File.dirname(path))
     File.write(path, { "host" => host }.to_yaml)
     path
   end
@@ -47,10 +49,8 @@ RSpec.describe Aethor::Config::PackSources do
   describe "services.skip" do
     include_context "with a seeded pack"
 
-    let(:local_path) { File.join(pack_dir, "local.yml") }
-
     def skip(*names)
-      File.write(local_path, "#{File.read(local_path)}services:\n  skip: [#{names.join(", ")}]\n")
+      Aethor::Pipeline::Pack::MachineSkip.add(root, names)
     end
 
     around do |example|
@@ -78,7 +78,7 @@ RSpec.describe Aethor::Config::PackSources do
     end
   end
 
-  describe "the packaged default" do
+  describe "the packaged defaults" do
     it "lists no extra tool: the adapters declare the ones they need" do
       default = Aethor::Pipeline::Pack::Paths.local_configuration_path(dir)
       expect(described_class.host_tools(default, os_key: :macos)).to be_empty

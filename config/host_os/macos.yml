@@ -1,5 +1,0 @@
-# macOS family — toolchain key and package-manager defaults.
-os_key: macos
-default_package_manager: homebrew
-package_managers:
-  - homebrew

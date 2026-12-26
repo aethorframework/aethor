@@ -1,0 +1,14 @@
+Usage:  aethor migrate
+
+Move local.yml to host.yml, workspace.yml and profiles/, then remove it; rename
+the key of an earlier release in each service's aethor.yml.
+
+Examples:
+  aethor migrate --dry-run
+  aethor migrate
+
+Options:
+      --dry-run         Say what would change and change nothing
+  -v, --verbose         Show detailed command output
+  -w, --workspace PATH  Use another product root
+

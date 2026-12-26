@@ -25,14 +25,11 @@ end
 RSpec.shared_examples "an ingress adapter" do
   it_behaves_like "a capability adapter", :ingress
 
-  it "labels a route with strings" do
-    labels = described_class.route_labels(name: "billing", host: "billing.test", port: 3000)
-    expect(labels)
-      .to be_a(Hash)
-      .and(satisfy { |hash| hash.all? { |key, value| key.is_a?(String) && value.is_a?(String) } })
-  end
-
-  it "labels its dashboard with a hash" do
-    expect(described_class.dashboard_labels(host: "ingress.test")).to be_a(Hash)
+  it "renders an ingress plan into the Compose document" do
+    compose = { services: { billing: {} } }
+    networking = Aethor::Pipeline::Networking
+    route = networking::IngressPlan::Route.new(service_key: :billing, host: "billing.test", port: 3000)
+    plan = networking::IngressPlan.for("ingress", routes: [route])
+    expect(described_class.render(compose, plan)).to be(compose)
   end
 end

@@ -1,20 +1,23 @@
 # frozen_string_literal: true
 
 require_relative "../adapters/registry"
+require_relative "host_file"
 
 module Aethor
   module Config
-    # Resolves the VCS adapter (git only today) and delegates clone/pull operations.
+    # Resolves the VCS adapter the host chose (+vcs+ of the host's file, +git+ when it does not say) and delegates
+    # clone/pull operations.
     #
     # Public methods on this facade (other than {.name} / {.adapter}) define the
     # adapter contract, which {Adapters::Registry} checks.
     module Vcs
       DEFAULT_ADAPTER = "git"
+      KEY = "vcs"
 
       class << self
         # @return [String] configured VCS name (e.g. "git")
         def name
-          DEFAULT_ADAPTER
+          HostFile.default.value(KEY) || DEFAULT_ADAPTER
         end
 
         # @return [Class] the VCS adapter

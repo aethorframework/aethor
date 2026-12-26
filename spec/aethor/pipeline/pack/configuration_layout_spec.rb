@@ -33,6 +33,11 @@ RSpec.describe Aethor::Pipeline::Pack::ConfigurationLayout do
     expect(layout.unsupported_names).to be_empty
   end
 
+  it "does not report the variants" do
+    write_configuration("profiles/minimal.yml")
+    expect(layout.unsupported_names).to be_empty
+  end
+
   it "leaves the retired entries to the loader" do
     write_configuration("workstation.yml")
     write_configuration("configurations/local.yml")

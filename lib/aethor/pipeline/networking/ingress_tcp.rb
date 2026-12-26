@@ -4,6 +4,7 @@ require_relative "../../adapters/hooks"
 require_relative "../../adapters/registry"
 require_relative "ingress_adapters"
 require_relative "ingress_host"
+require_relative "ingress_plan"
 
 module Aethor
   module Pipeline
@@ -11,8 +12,8 @@ module Aethor
       # TCP routes inside the workspace's ingress for the capabilities an extension names (+extension.ingress_tcp+):
       # each module of those capabilities gets an entrypoint on its own port in the ingress, routing every connection
       # to it. Nothing is published on the host; the routes are for an entry in front of the stacks, which reaches the
-      # ingress on a network it joins (+extension.ingress_networks+). The ingress adapter does the editing through its
-      # optional hook +tcp_route+; an adapter without it is left as it is.
+      # ingress on a network it joins (+extension.ingress_networks+). The ingress adapter renders them from an ingress
+      # plan ({IngressPlan}); an adapter that does not render is left as it is.
       IngressTcp = Data.define(:kinds) do
         # @param kinds [Array<Symbol>] capability kinds, such as +:database+
         def initialize(kinds: [])
@@ -23,12 +24,10 @@ module Aethor
         # @param graph [Graph::Graph]
         # @return [Hash] +compose+
         def apply(compose, graph)
-          ingress, adapter = self.class.ingress(compose, graph)
-          return compose unless ingress
+          network = graph.node("network:platform")&.payload
+          return compose unless IngressHost.ingress_service(compose, network)
 
-          targets(compose[:services].transform_keys(&:to_s), graph).each do |target, route|
-            Aethor::Adapters::Hooks.call(adapter, :tcp_route, ingress, target, route)
-          end
+          render(compose, network.ingress, graph)
           compose
         end
 
@@ -42,6 +41,15 @@ module Aethor
           end
         end
 
+        # @param compose [Hash]
+        # @param ingress [String]
+        # @param graph [Graph::Graph]
+        # @return [void]
+        def render(compose, ingress, graph)
+          plan = IngressPlan.for(ingress, tcp_routes: routes(graph))
+          Aethor::Adapters::Hooks.call(IngressAdapters.fetch(ingress), :render, compose, plan)
+        end
+
         class << self
           # The port a module listens on inside the stack: its adapter's, else the graph's (an HTTP service's).
           #
@@ -50,26 +58,6 @@ module Aethor
           # @return [Integer, nil]
           def port(graph, name)
             Aethor::Adapters::Registry.service(name)&.port || graph.node("service:#{name}")&.payload&.port
-          end
-
-          # @param compose [Hash]
-          # @param graph [Graph::Graph]
-          # @return [Array(Hash, Class), nil] the Compose service of the ingress and its adapter, when there is one
-          def ingress(compose, graph)
-            network = graph.node("network:platform")&.payload
-            service = IngressHost.ingress_service(compose, network)
-            [service, IngressAdapters.fetch(network.ingress)] if service
-          end
-        end
-
-        private
-
-        # Each route with the Compose service it reaches, when the document has that service.
-        # @param services [Hash{String => Object}]
-        def targets(services, graph)
-          routes(graph).filter_map do |route|
-            target = services[route.name]
-            [target, route] if target.is_a?(Hash)
           end
         end
       end

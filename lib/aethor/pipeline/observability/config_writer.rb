@@ -5,6 +5,7 @@ require "fileutils"
 
 require_relative "scrape_config"
 require_relative "schema"
+require_relative "selection"
 require_relative "target_discovery"
 
 module Aethor
@@ -50,38 +51,34 @@ module Aethor
         end
 
         def write_metrics_config
-          return false unless metrics_enabled?
+          return false unless running?(:metrics)
 
-          MetricsConfig.write(graph:)
+          MetricsConfig.write(graph:, selection:)
         end
 
         def write_dashboards_datasource
-          return false unless dashboards_enabled?
+          return false unless running?(:dashboards)
 
-          file = Schema.dashboards_datasource_file
+          file = Schema.dashboards_datasource_file(selection)
           file.dirname.mkpath
-          file.write(self.class.dump_yaml(Schema.dashboards_datasource))
+          file.write(self.class.dump_yaml(Schema.dashboards_datasource(selection)))
           true
         end
 
         def write_tracing_config
-          return false unless tracing_enabled?
+          return false unless running?(:tracing)
 
           Schema.config_dir.mkpath
-          Schema.tracing_config_file.write(self.class.dump_yaml(Schema::ModuleNames.adapter(:tracing).config))
+          Schema.tracing_config_file(selection).write(self.class.dump_yaml(selection.tracing.config))
           true
         end
 
-        def metrics_enabled?
-          graph.node(Graph::Node.id_for(:module, Schema::METRICS_MODULE))
+        def selection
+          @selection ||= Selection.of(graph)
         end
 
-        def dashboards_enabled?
-          graph.node(Graph::Node.id_for(:module, Schema::DASHBOARDS_MODULE))
-        end
-
-        def tracing_enabled?
-          graph.node(Graph::Node.id_for(:module, Schema::TRACING_MODULE))
+        def running?(kind)
+          selection.running?(graph, kind)
         end
 
         # Writes the scrape configuration of the metrics backend when targets exist.
@@ -89,21 +86,22 @@ module Aethor
           module_function
 
           # @param graph [Graph::Graph]
+          # @param selection [Selection]
           # @return [Boolean]
-          def write(graph:)
+          def write(graph:, selection:)
             targets = TargetDiscovery.targets(graph:)
             return false if targets.empty?
 
-            persist!(ConfigWriter.dump_yaml(ScrapeConfig.build(targets)))
+            persist!(ConfigWriter.dump_yaml(ScrapeConfig.build(targets, metrics: selection.metrics)), selection)
             true
           end
 
           # @param content [String]
+          # @param selection [Selection]
           # @return [void]
-          def persist!(content)
+          def persist!(content, selection)
             Schema.config_dir.mkpath
-            path = Schema.metrics_config_file
-            # Docker bind-mounts create a directory when the host path is missing.
+            path = Schema.metrics_config_file(selection)
             FileUtils.rm_rf(path) if path.directory?
             path.write(content)
           end

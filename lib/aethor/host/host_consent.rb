@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../adapters/runtime/docker/docker_engine"
+require_relative "../pipeline/runtime/platform_stack"
 require_relative "runtime_trust_guidance"
 require_relative "tls_ca_guidance"
 require_relative "../presenters/guidance/runtime_trust"
@@ -16,7 +16,7 @@ module Aethor
 
       # Without a TTY each change keeps the default it had before the grouped prompt.
       NON_INTERACTIVE = {
-        start_engine: -> { Adapters::Runtime::Docker::DockerEngine.non_interactive_start? },
+        start_engine: -> { Pipeline::Runtime::PlatformStack.engine.non_interactive_start? },
         trust_mise: -> { true },
         install_ca: -> { false },
       }.freeze
@@ -44,7 +44,7 @@ module Aethor
         # @return [Array<Symbol>] the changes this host needs, in prompt order
         def pending
           {
-            start_engine: Adapters::Runtime::Docker::DockerEngine.consent_needed?,
+            start_engine: Pipeline::Runtime::PlatformStack.engine.consent_needed?,
             trust_mise: RuntimeTrustGuidance.consent_needed?,
             install_ca: TlsCaGuidance.consent_needed?,
           }.select { |_item, needed| needed }.keys

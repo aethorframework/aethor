@@ -3,19 +3,19 @@
 Turns the routes of aethor into the configuration of one ingress implementation. The value of
 `network.ingress` selects the adapter by its id (`Pipeline::Networking::IngressAdapters`).
 
-Contract (class methods): `ingress_id` (String, the `network.ingress` value it serves),
-`route_labels(name:, host:, port:)` (Hash of Compose labels that route HTTPS requests for `host` to
-`port` of the labelled service) and `dashboard_labels(host:)` (the labels that serve the ingress
-dashboard at `host`; empty when it has none).
+Contract (class methods): `ingress_id` (String, the `network.ingress` value it serves) and
+`render(compose, plan)`, which turns what the ingress serves, in no adapter's terms
+(`Pipeline::Networking::IngressPlan`), into its edits of the Compose document and returns the document. A plan
+names the ingress's Compose service and any of: the workspace's namespace (its Compose project and network), the
+runtime's socket, the HTTPS routes (a service, its host and its port), the host of the ingress's dashboard, and the
+modules routed by TCP on their own port (`extension.ingress_tcp`; never published on the host). Each stage hands
+the adapter the parts it knows (`IngressHost`, `IngressWiring`, `IngressTcp`). Traefik renders labels and its
+command (`traefik_render.rb`); an ingress configured by a file would write that file and mount it.
 
 Optional hooks, asked only when the adapter answers them (`Adapters::Hooks`):
 
-- `join_network(service, network)` and `use_docker_socket(service, socket)` fit the ingress's Compose service to the
-  workspace's network and the active Docker context.
-- `tcp_route(ingress, target, route)` routes every TCP connection on `route.port` of the ingress to the Compose
-  service `target` on that port: an entrypoint named `route.name`, never published on the host
-  (`Pipeline::Networking::IngressTcp`, for `extension.ingress_tcp`).
-- `certificate_config` is the dynamic configuration that serves the workspace's certificate.
+- `certificate_config` is the dynamic configuration that serves the workspace's certificate, which the TLS
+  provisioner writes with the certificate.
 - `edge_service(mounts)` and `edge_config(routes)` run the adapter as the edge: one entry on the host's ports 80 and
   443, outside every workspace, in front of each workspace's ingress (`edge.rb`). `edge_service` takes
   `Edge::Mounts` (the host directory laid out like a workspace's `certs/`, Compose `extra_hosts`, and a host port

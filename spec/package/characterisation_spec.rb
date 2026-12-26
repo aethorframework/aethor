@@ -14,8 +14,8 @@ RSpec.describe Characterisation do
       expect(actual).to eq(described_class.expected("help/index.txt", actual))
     end
 
-    it "has twenty commands" do
-      expect(Aethor::Cli::PublicContract::DISPLAY_ORDER.values.flatten.size).to eq(20)
+    it "has twenty-one commands" do
+      expect(Aethor::Cli::PublicContract::DISPLAY_ORDER.values.flatten.size).to eq(21)
     end
 
     Aethor::Cli::PublicContract::DISPLAY_ORDER.values.flatten.each do |verb|
@@ -130,7 +130,7 @@ RSpec.describe Characterisation do
       allow(Aethor::Pipeline::Resolution::Engine).to receive(:resolve_defaults).and_return(
         instance_double(
           Aethor::Pipeline::Resolution::ResolvedDefinition,
-          modules: [Aethor::Pipeline::Networking::Schema::INGRESS_MODULE],
+          modules: [Aethor::Adapters::Registry.default_adapter(:ingress).module_name],
         ),
       )
       repos = %w[cart pay].map do |name|

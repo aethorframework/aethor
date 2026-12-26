@@ -11,8 +11,6 @@ module Aethor
         module Layout
           API_VERSION = "aethorframework.org/v1alpha1"
           PACK_DIR_NAME = ".aethor"
-          STATE_DIR_NAME = "state"
-          WORKSPACE_FILE = "workspace.yml"
           # Retired pack entries, with the error key that says where their content goes. A pack that still
           # has one fails to load, so what it holds is not silently ignored. +workstation.yml+ is the +host:+
           # section of +local.yml+; +configurations/+ held +local.yml+ and the directories of extension kinds,
@@ -21,6 +19,8 @@ module Aethor
             "workstation.yml" => :retired_workstation,
             "configurations" => :retired_configurations,
           }.freeze
+          STATE_DIR_NAME = "state"
+          WORKSPACE_FILE = "workspace.yml"
         end
 
         # Lock and render locations at the product root.
@@ -50,26 +50,31 @@ module Aethor
 
         # Profile selection names.
         module Profiles
+          ACTIVE_PROFILE_FILE = "profile"
           DEFAULT_PROFILE_NAME = "default"
           FORBIDDEN_DEFAULT_PROFILE_KEY = "default_profile"
-          ACTIVE_PROFILE_FILE = "profile"
+          # The directory of the variants: one +<name>.yml+ of +kind: Profile+ per profile, resolved over the
+          # capabilities of +workspace.yml+.
+          PROFILES_DIR_NAME = "profiles"
+          # The services this machine leaves out, one per line, in the state directory.
+          SKIP_FILE = "skip"
         end
 
         # Apply and pins state file names.
         module StateFiles
-          APPLY_STATE_DIR = "apply"
           APPLY_CHECKPOINT_FILE = "checkpoint.yml"
-          PINS_STATE_DIR = "pins"
-          PINS_FILE = "pins.yml"
+          APPLY_STATE_DIR = "apply"
           PINS_APPLIED_FILE = "applied.yml"
+          PINS_FILE = "pins.yml"
+          PINS_STATE_DIR = "pins"
         end
 
         # Document kinds and binding vocabulary.
         module Kinds
           CONFIGURATION_KIND = "Configuration"
-
-          RESERVED_BINDING_KEYS = %i[module provider version].freeze
           PLACEHOLDER_TOKEN = "TODO"
+          PROFILE_KIND = "Profile"
+          RESERVED_BINDING_KEYS = %i[module provider version].freeze
         end
 
         # Service lifecycle values.
@@ -81,20 +86,18 @@ module Aethor
 
         # Destroy expectations.
         module Destroy
-          DESTROY_EXPECTED = "expected"
           DESTROY_EXCEPTIONAL = "exceptional"
+          DESTROY_EXPECTED = "expected"
           DESTROY_EXPECTATIONS = [DESTROY_EXPECTED, DESTROY_EXCEPTIONAL].freeze
         end
 
         # Capability vocabulary derived from the capability registry.
         module Capabilities
+          OBSERVABILITY_FACETS = ::Aethor::Pipeline::CapabilityRegistry::OBSERVABILITY_FACETS
+          RUNTIMES = ::Aethor::Pipeline::CapabilityRegistry::RUNTIMES
           SIMPLE_CAPABILITIES = (
             ::Aethor::Pipeline::CapabilityRegistry::SIMPLE_CAPABILITIES + %i[identity]
           ).freeze
-
-          OBSERVABILITY_FACETS = ::Aethor::Pipeline::CapabilityRegistry::OBSERVABILITY_FACETS
-
-          RUNTIMES = ::Aethor::Pipeline::CapabilityRegistry::RUNTIMES
         end
 
         include Layout

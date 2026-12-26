@@ -4,6 +4,7 @@ require "open3"
 
 require_relative "../../../support/process_runner"
 require_relative "../../../support/command_check"
+require_relative "../../../support/host_os"
 
 module Aethor
   module Adapters
@@ -18,6 +19,9 @@ module Aethor
           class << self
             # @return [Array<Symbol>]
             def os_keys = HOST_OS_KEYS
+
+            # @return [Boolean] whether it is the host's own package manager: on macOS, where the system ships none
+            def native? = Aethor::Support::HostOs.os_key == :macos
 
             # @return [Boolean]
             def supports_batch_install? = false

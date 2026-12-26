@@ -3,6 +3,7 @@
 require_relative "../../../workspace/apps/detector"
 require_relative "../../../workspace/apps/ruby_version"
 require_relative "../../../workspace/apps/service_manifest"
+require_relative "../../../workspace/apps/service_manifest/app_files"
 require_relative "../../networking/ingress_wiring"
 require_relative "schema"
 
@@ -142,16 +143,19 @@ module Aethor
 
           # @param path [String]
           # @return [String, nil] why the service cannot be rendered from its `aethor.yml` and its
-          #   development Dockerfile, or nil
+          #   development image, or nil
           def manifest_problem(path)
             manifest = Aethor::Workspace::Apps::ServiceManifest.read(path)
             file = Aethor::Workspace::Apps::ServiceManifest::FILE
             return "invalid #{file}: #{manifest.errors.first}" unless manifest.valid?
 
-            dockerfile = manifest.settings.dockerfile
-            unless File.file?(File.join(path, dockerfile))
-              "missing #{dockerfile} (#{Schema::REMEDIATION_CONTRACT})"
-            end
+            missing_build_file(path, manifest.settings)
+          end
+
+          # @return [String, nil] the development image the checkout lacks, or nil
+          def missing_build_file(path, settings)
+            build_file = Aethor::Workspace::Apps::ServiceManifest::AppFiles.new(path:, settings:).build_file
+            "missing #{build_file} (#{Schema::REMEDIATION_CONTRACT})" unless File.file?(File.join(path, build_file))
           end
 
           # @param repo [#name]
@@ -207,9 +211,10 @@ module Aethor
           def build_section(path, settings)
             {
               context: path,
-              dockerfile: settings.dockerfile,
+              dockerfile: Aethor::Workspace::Apps::ServiceManifest::AppFiles.new(path:, settings:).build_file,
+              target: settings.target,
               args: { RUBY_VERSION: ruby_version(path) },
-            }
+            }.compact
           end
 
           # @param request [Request]
@@ -270,10 +275,10 @@ module Aethor
           # @return [Hash] the services that must be healthy first: the database, unless the service has
           #   none, and discovery
           def depends_on(request)
-            deps = request.settings.database? ? { Schema::DATABASE_SERVICE.to_sym => HEALTHY } : {}
+            deps = request.settings.database? ? { Schema::Database.service_name.to_sym => HEALTHY } : {}
             return deps unless request.discovery_enabled
 
-            deps.merge(Schema::DISCOVERY_SERVICE.to_sym => HEALTHY)
+            deps.merge(Schema::Discovery.service_name.to_sym => HEALTHY)
           end
 
           # @param request [Request]
@@ -316,7 +321,7 @@ module Aethor
                 workspace_name: view.workspace_name,
                 network_domain: view.network_domain || "localhost",
                 credentials: view.credentials,
-                discovery_enabled: view.modules.include?(Schema::DISCOVERY_SERVICE),
+                discovery_enabled: view.modules.include?(Schema::Discovery.service_name),
               ),
             )
             return if result.services.empty?

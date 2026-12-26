@@ -31,8 +31,7 @@ module Aethor
         # @param module_name [String]
         # @return [Integer, nil]
         def port(module_name)
-          Networking::Schema::DEFAULT_PORTS[module_name] ||
-            Observability::Schema::DEFAULT_PORTS[module_name]
+          Networking::Schema::DEFAULT_PORTS[module_name] || Observability::Schema.default_ports[module_name]
         end
 
         # @param definition [Resolution::ResolvedDefinition]

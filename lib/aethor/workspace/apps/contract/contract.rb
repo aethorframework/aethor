@@ -3,6 +3,7 @@
 require_relative "../../repositories/repository_catalog"
 require_relative "../detector"
 require_relative "../service_manifest"
+require_relative "../service_manifest/app_files"
 require_relative "../../../pipeline/rendering/workspace_apps/schema"
 
 module Aethor
@@ -16,14 +17,9 @@ module Aethor
 
           REQUIREMENTS = [
             Requirement.new(
-              id: :dockerfile_dev,
-              relative_path: Pipeline::Rendering::WorkspaceApps::Schema::DOCKERFILE_DEV,
-              label: "Dockerfile.dev",
-            ),
-            Requirement.new(
-              id: :docker_entrypoint_dev,
-              relative_path: "bin/docker-entrypoint.dev",
-              label: "bin/docker-entrypoint.dev",
+              id: :build_file,
+              relative_path: Pipeline::Rendering::WorkspaceApps::Schema::BUILD_FILE,
+              label: Pipeline::Rendering::WorkspaceApps::Schema::BUILD_FILE,
             ),
             Requirement.new(
               id: :ruby_version,
@@ -46,7 +42,8 @@ module Aethor
           )
 
           # Per-repo audit outcome with missing requirements and advisories.
-          RepoResult = Data.define(:repo_alias, :path, :ready, :missing, :advisories) do
+          # +legacy+ lists the names of an earlier release it still uses ({ServiceManifest::AppFiles#legacy}).
+          RepoResult = Data.define(:repo_alias, :path, :ready, :missing, :advisories, :legacy) do
             # @return [Boolean]
             def ready?
               ready
@@ -84,6 +81,11 @@ module Aethor
             def all_ready?
               incomplete_repos.empty?
             end
+
+            # @return [Array<RepoResult>] those that still use the names of an earlier release
+            def repos_with_legacy
+              repos.reject { |repo| repo.legacy.empty? }
+            end
           end
 
           class << self
@@ -111,26 +113,36 @@ module Aethor
             # @param path [String]
             # @return [RepoResult]
             def audit_repo(alias_name, path)
-              missing = requirements_for(path).reject { |req| File.file?(File.join(path, req.relative_path)) }
-              advisories = detect_advisories(path)
+              files = ServiceManifest::AppFiles.read(path)
+              missing = requirements_for(files).reject { |req| File.file?(File.join(path, req.relative_path)) }
               RepoResult.new(
                 repo_alias: alias_name,
                 path: path,
                 ready: missing.empty?,
                 missing: missing,
-                advisories: advisories,
+                advisories: detect_advisories(path) + ambiguity_advisories(files),
+                legacy: files.legacy,
               )
             end
 
-            # The requirements of a service: the development Dockerfile is the one its `aethor.yml` names.
+            # The requirements of a service: the development image is the one of its checkout
+            # ({ServiceManifest::AppFiles}).
             #
-            # @param path [String]
+            # @param files [ServiceManifest::AppFiles]
             # @return [Array<Requirement>]
-            def requirements_for(path)
-              dockerfile = ServiceManifest.read(path).settings.dockerfile
-              REQUIREMENTS.map do |req|
-                req.id == :dockerfile_dev ? req.with(relative_path: dockerfile, label: dockerfile) : req
-              end
+            def requirements_for(files)
+              name = files.build_file
+              REQUIREMENTS.map { |req| req.id == :build_file ? req.with(relative_path: name, label: name) : req }
+            end
+
+            # @param files [ServiceManifest::AppFiles]
+            # @return [Array<Advisory>] the development images aethor chose between, when there are several
+            def ambiguity_advisories(files)
+              found = files.ambiguous
+              return [] if found.empty?
+
+              label = "#{found.join(', ')}: builds #{found.first}; name one in spec.build.file of aethor.yml"
+              [Advisory.new(id: :several_build_files, label:)]
             end
 
             # @param path [String]

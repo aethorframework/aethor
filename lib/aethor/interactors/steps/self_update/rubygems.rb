@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../../adapters/registry"
+require_relative "../../../config/runtime_manager"
 require_relative "../../base"
 require_relative "gem_update"
 require_relative "package_versions"
@@ -55,7 +55,7 @@ module Aethor
             return if status == :updated
 
             if (key = FAILURE_KEYS[status])
-              runtime_manager = Aethor::Adapters::Registry.default_adapter(:runtime_managers).command
+              runtime_manager = Aethor::Config::RuntimeManager.host_adapter.command
               context.fail!(error: translate(key, runtime_manager:))
             else
               fail_reported(translate(:update_failed))

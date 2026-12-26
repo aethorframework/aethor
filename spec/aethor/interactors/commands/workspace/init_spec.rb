@@ -26,6 +26,11 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Init do
     expect(Aethor::Support::Locale::Active).to have_received(:ensure_for_init!)
   end
 
+  it "writes the host's file when the host has none" do
+    result
+    expect(Aethor::Config::HostFile.default).to exist
+  end
+
   it "does not start the engine" do
     expect(result.start_engine).to be(false)
   end

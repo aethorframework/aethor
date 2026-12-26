@@ -18,6 +18,18 @@ RSpec.describe Aethor::Adapters::Host::PackageManagers::Homebrew do
     end
   end
 
+  describe ".native?" do
+    it "is native on macOS" do
+      allow(Aethor::Support::HostOs).to receive(:os_key).and_return(:macos)
+      expect(described_class).to be_native
+    end
+
+    it "is not native on Linux" do
+      allow(Aethor::Support::HostOs).to receive(:os_key).and_return(:linux)
+      expect(described_class).not_to be_native
+    end
+  end
+
   describe ".available?" do
     it "delegates to the command check" do
       checker = instance_double(Aethor::Support::CommandCheck, passes?: true)

@@ -7,6 +7,8 @@ require_relative "../../steps/init/machine"
 require_relative "../../steps/init/projects"
 require_relative "../../steps/init/services"
 require_relative "../../steps/init/workspace"
+require_relative "../../../config/host_file"
+require_relative "../../../config/install_state"
 require_relative "../../../presenters/init"
 require_relative "../../../support/locale/active"
 require_relative "../../../support/verbosity"
@@ -34,6 +36,11 @@ module Aethor
           ].freeze
 
           before do
+            # The host's file, when the host has none yet, with what the state files of earlier releases held.
+            Config::HostFile.default.ensure!(
+              Config::InstallState::KEY => Config::InstallState.legacy_package_manager,
+              Support::Locale::Active::KEY => Support::Locale::Active.legacy_name,
+            )
             Support::Locale::Active.ensure_for_init!
             context.start_engine = false
             presenter = verbose? || Support::Verbosity.enabled? ? Presenters::Init::Verbose : Presenters::Init

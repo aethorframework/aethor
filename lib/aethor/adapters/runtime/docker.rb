@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "../../pipeline/runtime/adapter"
+require_relative "../../support/process_runner"
+require_relative "docker_hub"
 
 module Aethor
   module Adapters
@@ -52,6 +54,40 @@ module Aethor
           def project_volumes(project)
             ComposeProjects.project_volumes(project)
           end
+
+          # @return [Class] the engine aethor installs and starts ({DockerEngine})
+          def engine
+            DockerEngine
+          end
+
+          # @return [String, nil] the socket of the active Docker context
+          def socket
+            ContextSocket.resolve
+          end
+
+          # Best-effort prune of the BuildKit cache (unused cache only).
+          #
+          # @return [Symbol]
+          def prune_build_cache
+            Support::ProcessRunner.call(cli_name, "builder", "prune", "-f") ? :pruned : :failed
+          end
+
+          # Removes the Buildx history records of the workspace's apps only ({BuildHistoryPruner}).
+          #
+          # @return [Symbol]
+          def prune_build_history
+            BuildHistoryPruner.prune(runtime_name: cli_name)
+          end
+
+          # @return [Array<String>] the Compose specification's names and Docker's older ones
+          def compose_files
+            [*Pipeline::Runtime::HostHooks::COMPOSE_FILES, "docker-compose.yml", "docker-compose.yaml"]
+          end
+
+          # @return [Pipeline::Runtime::ImageRegistry]
+          def image_registry
+            DockerHub::REGISTRY
+          end
         end
 
         private
@@ -68,3 +104,6 @@ end
 require_relative "docker/engine"
 require_relative "docker/compose"
 require_relative "docker/compose_projects"
+require_relative "docker/context_socket"
+require_relative "docker/docker_engine"
+require_relative "docker/build_history_pruner"

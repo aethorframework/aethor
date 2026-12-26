@@ -7,7 +7,7 @@ require_relative "compose_project_name"
 module Aethor
   module Pipeline
     module Runtime
-      # Builds shared +docker compose -p/-f+ argv prefix for a compose artifact.
+      # Builds shared +compose -p/-f+ argv prefix for a compose artifact.
       module ComposeFileArgs
         module_function
 

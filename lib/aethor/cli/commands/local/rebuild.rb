@@ -10,7 +10,7 @@ module Aethor
   module Cli
     module Commands
       class Local
-        # Force a full Docker image rebuild for one app service (`aethor rebuild`).
+        # Force a full image rebuild for one app service (`aethor rebuild`).
         class Rebuild < Command
           desc "rebuild [APP]", I18n.t("cli.commands.local.rebuild.desc")
           long_desc long_help("cli.commands.local.rebuild")

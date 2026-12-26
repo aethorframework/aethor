@@ -5,14 +5,14 @@ require_relative "../../support/kit"
 module Aethor
   module Cli
     module Concerns
-      # Docker-style detail help for Thor command classes.
+      # Detail help for Thor command classes.
       #
       # Included on {Command}'s singleton class (class methods), not instances:
       # help rendering is a class-level Thor concern, parallel to how
       # {Interaction} / {Execution} expand command *instances*. Output is
       # written by {HelpRenderer}.
       module Presentation
-        # Inline option defaults on the description line (Docker-style).
+        # Inline option defaults on the description line.
         #
         # @param shell [Thor::Shell]
         # @param options [Array<Thor::Option>]

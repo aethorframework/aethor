@@ -1,0 +1,12 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        local_configuration:
+          ok: The pack holds no local.yml
+          ok_skipped: Local configuration check skipped (no product pack)
+          legacy: 'The pack still has local.yml, which this release reads for the last time'
+          migrate: >-
+            aethor migrate moves it: the runtime, the runtime manager, the ingress, the DNS, the TLS and the
+            static hosting to host.yml; network.domain, policy and the default profile to workspace.yml; each other
+            profile to profiles/<name>.yml; services.skip to .aethor/state/skip

@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
+require_relative "../../adapters/hooks"
 require_relative "ingress_adapters"
+require_relative "ingress_plan"
 require_relative "schema"
 
 module Aethor
   module Pipeline
     module Networking
-      # Turns aethor's routes into ingress configuration with the ingress adapter.
+      # Turns aethor's routes into ingress configuration: a plan of the routes and the dashboard
+      # ({IngressPlan}) the ingress adapter renders.
       #
       # A route is an HTTPS host for a Compose service. It comes from a discovered module
       # ({Endpoint}), or from a service that declared one with {.route} (workspace apps, the apps
@@ -16,13 +19,7 @@ module Aethor
         ROUTE_KEY = :"x-aethor-route"
 
         # One HTTPS host routed to a port of a Compose service.
-        Route = Data.define(:service_key, :host, :port) do
-          # @param adapter [Class] ingress adapter
-          # @return [Hash{String => String}]
-          def labels(adapter)
-            adapter.route_labels(name: service_key.to_s, host:, port:)
-          end
-        end
+        Route = IngressPlan::Route
 
         class << self
           # @param host [String]
@@ -39,13 +36,6 @@ module Aethor
           def apply(compose, endpoints:, network:)
             new(compose, endpoints:, network:).apply
           end
-
-          # @param existing [Hash, nil] labels the service already has (keys may be symbols)
-          # @param added [Hash{String => String}]
-          # @return [Hash{String => String}]
-          def merged_labels(existing, added)
-            Hash(existing).transform_keys(&:to_s).merge(added)
-          end
         end
 
         # @param compose [Hash]
@@ -61,8 +51,9 @@ module Aethor
         def apply
           return compose unless services.is_a?(Hash) && network&.ingress
 
-          routes.each { |route| add_labels(route.service_key, route.labels(adapter)) }
-          add_dashboard
+          ingress = network.ingress
+          plan = IngressPlan.for(ingress, routes:, dashboard_host: "#{ingress}.#{network.domain}")
+          Aethor::Adapters::Hooks.call(adapter, :render, compose, plan)
           compose
         end
 
@@ -87,18 +78,6 @@ module Aethor
           declared + endpoints.map do |endpoint|
             Route.new(service_key: endpoint.service_key_for(services), host: endpoint.host, port: endpoint.port)
           end
-        end
-
-        def add_dashboard
-          ingress = network.ingress
-          add_labels(ingress.to_sym, adapter.dashboard_labels(host: "#{ingress}.#{network.domain}"))
-        end
-
-        def add_labels(key, labels)
-          service = services[key]
-          return unless service.is_a?(Hash) && !labels.empty?
-
-          services[key] = service.merge(labels: self.class.merged_labels(service[:labels], labels))
         end
 
         # @param hash [Hash]

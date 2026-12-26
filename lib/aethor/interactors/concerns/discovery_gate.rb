@@ -14,7 +14,7 @@ module Aethor
         def enabled?
           definition = Pipeline::Resolution::Engine.resolve_defaults
           definition.capability_enabled?(:discovery) &&
-            definition.modules.include?(Pipeline::Rendering::WorkspaceApps::Schema::DISCOVERY_SERVICE)
+            definition.modules.include?(Pipeline::Rendering::WorkspaceApps::Schema::Discovery.service_name)
         end
       end
     end

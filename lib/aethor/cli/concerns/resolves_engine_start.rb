@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../adapters/runtime/docker/docker_engine"
+require_relative "../../pipeline/runtime/platform_stack"
 
 module Aethor
   module Cli
@@ -13,10 +13,11 @@ module Aethor
 
         # @return [Boolean]
         def resolve_start_engine
-          return false unless Aethor::Adapters::Runtime::Docker::DockerEngine.consent_needed?
-          return Aethor::Adapters::Runtime::Docker::DockerEngine.non_interactive_start? unless prompt.input.tty?
+          engine = Aethor::Pipeline::Runtime::PlatformStack.engine
+          return engine.unattended_start? unless prompt.input.tty?
 
-          prompt_yes?(Aethor::Adapters::Runtime::Docker::DockerEngine.prompt_message)
+          question = engine.start_question
+          question ? prompt_yes?(question) : false
         end
       end
     end

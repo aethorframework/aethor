@@ -4,7 +4,7 @@ require_relative "../../base"
 require_relative "concerns/lifecycle"
 require_relative "../../concerns/tls_ca_install"
 require_relative "../../concerns/staged_stack_start"
-require_relative "../../concerns/docker_engine_ensure"
+require_relative "../../concerns/engine_ensure"
 require_relative "../../concerns/apps_portal_link"
 require_relative "../../concerns/renamed_stack_retire"
 require_relative "../../../pipeline/runtime/platform_stack"
@@ -18,7 +18,7 @@ module Aethor
           include Interactors::Steps::Stack::Concerns::Lifecycle
           include Interactors::Concerns::TlsCaInstall
           include Interactors::Concerns::StagedStackStart
-          include Interactors::Concerns::DockerEngineEnsure
+          include Interactors::Concerns::EngineEnsure
           include Interactors::Concerns::AppsPortalLink
           include Interactors::Concerns::RenamedStackRetire
 
@@ -26,7 +26,7 @@ module Aethor
           SCOPE = "interactors.steps.stack.start"
 
           def call
-            ensure_docker_engine!
+            ensure_engine!
             warn_untrusted_ca_if_needed
             return fail_unavailable unless Pipeline::Runtime::PlatformStack.available?
 

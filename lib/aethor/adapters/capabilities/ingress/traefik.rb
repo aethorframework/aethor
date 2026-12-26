@@ -3,6 +3,7 @@
 require_relative "../service"
 require_relative "edge"
 require_relative "traefik_edge"
+require_relative "traefik_render"
 require_relative "traefik_service"
 
 module Aethor
@@ -37,33 +38,13 @@ module Aethor
             # @return [Boolean]
             def routed? = true
 
-            # Points the Docker socket mount of the ingress service at +socket+.
+            # Traefik's edits of the Compose document for what the ingress serves ({TraefikRender}).
             #
-            # @param service [Hash] the Compose service of the ingress
-            # @param socket [String] the socket of the active Docker context
-            # @return [void]
-            def use_docker_socket(service, socket)
-              TraefikService.use_docker_socket(service, socket)
-            end
-
-            # Makes the Docker provider watch the Compose network named +network+, and only the containers of the
-            # Compose project of that name ({TraefikService}).
-            #
-            # @param service [Hash] the Compose service of the ingress
-            # @param network [String] the workspace namespace: its Compose network and project
-            # @return [void]
-            def join_network(service, network)
-              TraefikService.join_network(service, network)
-            end
-
-            # Routes every TCP connection on the route's port of the ingress to +target+ ({TraefikService}).
-            #
-            # @param ingress [Hash] the Compose service of the ingress
-            # @param target [Hash] the Compose service routed to
-            # @param route [#name, #port]
-            # @return [void]
-            def tcp_route(ingress, target, route)
-              TraefikService.tcp_route(ingress, target, route)
+            # @param compose [Hash]
+            # @param plan [Pipeline::Networking::IngressPlan]
+            # @return [Hash] +compose+
+            def render(compose, plan)
+              TraefikRender.call(compose, plan, labels: self)
             end
 
             # The Compose service of the edge in front of the workspaces ({TraefikEdge}).

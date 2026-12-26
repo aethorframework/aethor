@@ -15,7 +15,7 @@ RSpec.describe Aethor::Pipeline::Runtime::ImageAvailability do
     allow(runner)
       .to receive(:capture).with("docker", "image", "inspect", image)
       .and_return(CaptureResults.build(false))
-    allow(probe).to receive(:call).with(image).and_return(answer)
+    allow(probe).to receive(:call).with(image, registry: nil).and_return(answer)
     allow(runner)
       .to receive(:capture)
       .with("docker", "manifest", "inspect", image, timeout: described_class::REGISTRY_TIMEOUT)

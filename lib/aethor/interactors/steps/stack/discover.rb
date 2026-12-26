@@ -5,6 +5,7 @@ require_relative "../../concerns/discovery_gate"
 require_relative "../../../adapters/registry"
 require_relative "../../../pipeline/runtime/platform_stack"
 require_relative "../../../pipeline/rendering/workspace_apps/schema"
+require_relative "../../../pipeline/bound_adapters"
 
 module Aethor
   module Interactors
@@ -19,7 +20,6 @@ module Aethor
           SCOPE = "interactors.steps.stack.discover"
           SHARED_SCOPE = "interactors.concerns.compose_artifact"
           TABLE_HEADER = %w[SERVICE ID ADDRESS PORT STATUS].freeze
-          DISCOVERY = Aethor::Adapters::Registry.default_adapter(:discovery)
 
           # Table row for one catalog entry.
           module CatalogRow
@@ -43,7 +43,7 @@ module Aethor
             return announce_disabled unless Interactors::Concerns::DiscoveryGate.enabled?
 
             outcome = Pipeline::Runtime::PlatformStack.status(
-              service: Pipeline::Rendering::WorkspaceApps::Schema::DISCOVERY_SERVICE,
+              service: Pipeline::Rendering::WorkspaceApps::Schema::Discovery.service_name,
             )
             return handle_gate(outcome) unless outcome.is_a?(Array)
 
@@ -64,7 +64,7 @@ module Aethor
             fail_unreachable
           end
 
-          def discovery = DISCOVERY
+          def discovery = @discovery ||= Pipeline::BoundAdapters.for(:discovery)
 
           # Every string names the discovery tool, its module and its address.
           def translate(key, **)

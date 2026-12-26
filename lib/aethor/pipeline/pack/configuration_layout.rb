@@ -3,6 +3,7 @@
 require "pathname"
 
 require_relative "../../extensions"
+require_relative "local_source"
 require_relative "paths"
 require_relative "schema"
 
@@ -51,12 +52,13 @@ module Aethor
         end
 
         # The files and directories of +.aethor/+ that are not unsupported configurations: the workspace,
-        # +local.yml+, the state, the files extensions own, the directories of installed kinds and the retired
-        # entries (the loader names those itself).
+        # +local.yml+, the variants, the state, the files extensions own, the directories of installed kinds and the
+        # retired entries (the loader names those itself).
         def known_paths
           names = [
             Schema::WORKSPACE_FILE,
             Schema::LOCAL_FILE,
+            Schema::PROFILES_DIR_NAME,
             Schema::STATE_DIR_NAME,
             *Extensions.pack_file_names,
             *Schema::RETIRED_ENTRIES.keys,
@@ -71,7 +73,7 @@ module Aethor
 
         def missing_local_errors
           path = Paths.local_configuration_path(product_root)
-          return [] if File.file?(path)
+          return [] if File.file?(path) || LocalSource.from_contract?(product_root)
 
           ["missing configuration file: #{path}"]
         end

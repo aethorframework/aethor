@@ -10,7 +10,7 @@ module Aethor
     # networks its ingress joins, targets of +aethor status+ and +aethor rebuild+, and how a capability with no host
     # port is reached. Included by {Extension}, whose +@lists+ ({Contributions}) holds what they record.
     module StackDeclarations
-      # What Docker accepts as the name of a network.
+      # What a container runtime accepts as the name of a network.
       NETWORK_NAME = /\A[a-zA-Z0-9][a-zA-Z0-9_.-]*\z/
 
       # Declares how a capability that publishes no host port is reached from the host, for an extension that turns
@@ -52,12 +52,12 @@ module Aethor
         ingress_tcp_list.concat(kinds)
       end
 
-      # Declares Docker networks, made outside the workspace, that the workspace's ingress joins, so that an
+      # Declares container networks, made outside the workspace, that the workspace's ingress joins, so that an
       # entry the extension runs in front of the stacks reaches it there (see {Pipeline::Networking::IngressNetworks}).
       #
       # @param names [Array<String>]
       # @return [void]
-      # @raise [Error] when a name is not a Docker network name
+      # @raise [Error] when a name is not a container network name
       def ingress_networks(*names)
         invalid = names.reject { |name| name.is_a?(String) && name.match?(NETWORK_NAME) }
         raise Error, "invalid ingress network names: #{invalid.join(", ")}" unless invalid.empty?

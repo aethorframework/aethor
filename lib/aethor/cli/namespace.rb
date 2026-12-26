@@ -38,7 +38,7 @@ module Aethor
           command_name
         end
 
-        # Short summary shown in root +aethor help+ (Docker-style catalog).
+        # Short summary shown in root +aethor help+ (a catalog of sections).
         #
         # @return [String]
         # @raise [NotImplementedError] when a subclass omits an override

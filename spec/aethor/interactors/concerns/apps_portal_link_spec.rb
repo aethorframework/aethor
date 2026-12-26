@@ -4,7 +4,7 @@ require "aethor/interactors/concerns/apps_portal_link"
 
 RSpec.describe Aethor::Interactors::Concerns::AppsPortalLink do
   let(:apps) { Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal }
-  let(:modules) { [Aethor::Pipeline::Networking::Schema::INGRESS_MODULE] }
+  let(:modules) { [Aethor::Adapters::Registry.default_adapter(:ingress).module_name] }
   let(:resolved) { instance_double(Aethor::Pipeline::Resolution::ResolvedDefinition, modules:) }
 
   let(:command) do

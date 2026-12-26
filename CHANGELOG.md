@@ -1,5 +1,100 @@
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
+### Added
+
+- `aethor migrate` (`--dry-run`) moves the configuration of an earlier release to the files that replace it: the
+  host's choices of `.aethor/local.yml` to `host.yml` (those it does not make yet), `network.domain`, `policy` and
+  the default profile to `workspace.yml` (the sections it lacks, written line by line so its comments stay), each
+  other profile to `profiles/<name>.yml` (a variant of the default), `services.skip` to `.aethor/state/skip`, then
+  removes `local.yml`; it names the tools of `host.tools`, which are no longer installed. In each service's
+  `aethor.yml` it renames `spec.build.dockerfile` to `spec.build.file`. [Migrating to 0.10](docs/migrating-to-0.10.md) has the
+  table of what goes where.
+- `aethor doctor` notes a pack that still has `local.yml` (`local_configuration`) and the services that still use
+  the names of an earlier release (`workspace_apps`), each with `aethor migrate` as the fix.
+- `Support::YamlWriter`, public to extensions: sets a value at a key path of a block-style YAML document line by
+  line (a scalar in place, keeping its comment; the missing keys at the end of the deepest mapping), renames a
+  key, writes the file atomically, and refuses a path it cannot place (a flow collection, an anchor, a list) with
+  the key named.
+- `Pipeline::Pack::Variants.difference`, the inverse of `resolve`.
+
+- The host's file, `$XDG_CONFIG_HOME/aethor/host.yml` (`kind: Host`): the choices made once for a machine, outside
+  every product's repository. It holds the package manager, the locale, the VCS, the runtime manager and the
+  hook manager the host chose; `aethor init` writes it when it is missing, with what the state files of earlier
+  releases held (`<state dir>/package_manager` and `<state dir>/locale` are still read while the file does not
+  say). `aethor doctor` checks it (`host_file`): missing, unreadable, a key aethor does not read, or a choice no
+  adapter serves. `aethor implode` removes it with the other per-user directories.
+- The package manager adapters answer `native?` (the host's own package manager: `apt` on Debian, Ubuntu and
+  those like them, `pacman` on Arch and those like it, `homebrew` on macOS). The choices on a host are the
+  adapters that serve its OS, and the suggestion the first native one that is available, else `homebrew`.
+- `workspace.yml` holds the workspace's contract: `network.domain`, `policy` and `capabilities.<kind>` with its
+  `contract` (`engine`, the major `version`, `extensions`) and what the default profile runs (`module`, `version`,
+  `resources`). A version outside the contract's major is refused, naming both. When `workspace.yml` declares
+  `capabilities`, the local configuration is built from it and from the host's file (runtime, runtime manager,
+  ingress, DNS, TLS, static hosting), and the pack needs no `local.yml`; the other profiles of one still there are
+  kept. Without `capabilities`, `local.yml` is read as before.
+- Variants: `.aethor/profiles/<name>.yml` (`kind: Profile`) is a profile resolved over the capabilities of
+  `workspace.yml`. It inherits what it does not name, resolves a map it names key by key, and `false` turns a
+  capability, a facet or a service off; it may set `network.domain` and `policy`, which apply, with its services
+  turned off skipped, on the machine that selects it. `aethor profile` lists and selects them; a variant wins over
+  a `local.yml` profile of the same name. The contract is checked on what each variant resolves to, and a variant
+  that turns off a capability a service it keeps relies on (`spec.database` or `spec.requires` of its
+  `aethor.yml`) is refused, naming both, by `aethor profile NAME` and while it is the active one.
+  `Pipeline::Pack::Variants.resolve` and `Pipeline::Pack::VariantCheck.capability_errors` let an extension's
+  configuration kind resolve and check its own files the same way.
+- Runtime adapters answer hooks for what aethor asks of the engine and the host (`Pipeline::Runtime::HostHooks`):
+  `engine`, `socket`, `prune_build_cache`, `prune_build_history`, `compose_files`, `image_registry` and
+  `display_name`, with defaults for a runtime aethor neither installs nor starts. A host tool may declare a
+  `probe` (a command line) that tells it is present.
+
+### Changed
+
+- The example pack is `workspace.yml` with its contract and `profiles/minimal.yml`; `examples/host.yml` holds the
+  host's defaults (the runtime, the runtime manager, the ingress and its version, the DNS, the TLS) for what
+  `host.yml` does not say. A `workspace.yml` without `capabilities` takes the example's, so a pack needs no
+  `local.yml`. `.aethor/local.yml` is read for this release only, and only when the pack has its own; it no
+  longer falls back to a packaged copy. `aethor init --eject` writes `profiles/minimal.yml`.
+- The services this machine leaves out are in `.aethor/state/skip`, one name per line (`services.skip` of a
+  `local.yml` is still read).
+- A service's development image is the file `spec.build.file` of its `aethor.yml` names, else the first of
+  `Dockerfile.dev`, `Containerfile.dev`, `dev.dockerfile` and `dev.containerfile` its checkout has; `aethor doctor`
+  says which it builds when there are several. `spec.build.target` builds one stage of a multi-stage image (a single
+  `Dockerfile` for development and production). The start script is no longer part of the contract: the image
+  starts what it names (`bin/docker-entrypoint.dev` is no longer required). The schema of `aethor.yml` accepts
+  `spec.build.file` and `spec.build.target`, and keeps `spec.build.dockerfile` as deprecated (still read for this
+  release).
+- Docker is a vendor like the others: nothing outside its runtime adapter names it. The consent to join the
+  `docker` group comes from the engine's socket guidance (`Cli::Concerns::ResolvesRuntimeSocket`; the copy moved
+  to the Docker adapter's locale), and `Cli::Consent#socket_ready?` replaces `docker_socket_ready?`.
+
+- Everything that talks to the container engine goes through the workspace's runtime adapter: ensuring and
+  starting the engine, the consent to start it, the `docker` group guidance, the socket the ingress mounts, the
+  build cache and history prunes, the Compose file names of a service's checkout and the registry of image names
+  without one. With `runtime: podman`, none of them runs `docker`. The engine's messages name the runtime.
+- The database, discovery and ingress code asks the adapter the workspace selected (`Pipeline::BoundAdapters`: the
+  one that stands for the module the resolved graph binds), not the kind's default adapter fixed when aethor loads;
+  any ingress adapter's module counts as the ingress. A service's `spec.database.engine` defaults to the
+  workspace's database, and `aethor doctor` reports one the workspace's contract does not name. The apps portal
+  is served by the workspace's static hosting adapter, whose default is the kind's.
+- The observability stage (metrics, dashboards, tracing and its backend) wires the adapters the profile runs
+  (`Pipeline::Observability::Selection`), not the default adapter of each kind: the scrape edges and file, the
+  dashboards' datasource, the collector's configuration, the mounts and the trace environment. The constants
+  `METRICS_MODULE`, `DASHBOARDS_MODULE`, `TRACING_MODULE`, `TRACING_BACKEND_MODULE`, `TRACING_ENV`,
+  `TRACING_EXCLUDED_MODULES`, `DEFAULT_PORTS` and `SCRAPE_TARGETS` of `Observability::Schema` are gone
+  (`Schema.default_ports` and `Schema.scrape_targets` cover every adapter of each kind).
+- The ingress contract is neutral: an adapter answers `render(compose, plan)`, where the plan
+  (`Pipeline::Networking::IngressPlan`) says what the ingress serves (the namespace, the runtime's socket, the HTTPS
+  routes, the dashboard's host, the TCP routes) and the adapter makes its own edits. It replaces `route_labels`,
+  `dashboard_labels`, `join_network`, `use_docker_socket` and `tcp_route`; Traefik renders the same labels and
+  command as before. `IngressHost` takes `socket:` (was `docker_socket:`).
+- The adapters' host tools are declared in `tools.yml` (was `host.yml`), next to the adapter's file.
+
+### Removed
+
+- `config/host_os/`: which package managers serve a host, and which one to suggest, is the adapters' answer.
+  `Support::HostOs` keeps `os_key` and gains `release_ids` (the distribution's `ID` and `ID_LIKE`).
+
 ## [0.9.0] - 2026-12-26
 
 ### Added

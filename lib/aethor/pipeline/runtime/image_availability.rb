@@ -38,10 +38,11 @@ module Aethor
         # @param cli [String] runtime CLI name
         # @param runner [#capture]
         # @param probe [#call] registry probe returning a {ManifestProbe::Answer}
-        def initialize(cli, runner: Support::ProcessRunner, probe: ManifestProbe)
+        # @param registry [ImageRegistry, nil] the runtime's registry of unqualified names
+        def initialize(cli, runner: Support::ProcessRunner, probe: ManifestProbe, registry: nil)
           @cli = cli
           @runner = runner
-          @probe = probe
+          @ask = ->(image) { probe.call(image, registry:) }
           @answers = {}
         end
 
@@ -56,7 +57,7 @@ module Aethor
         def status(image)
           return :local if local?(image)
 
-          answer = @probe.call(image)
+          answer = @ask.call(image)
           return inspect_with_cli(image) if answer.status == :credentials_required
 
           remember(image, answer)

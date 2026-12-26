@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../../adapters/runtime/docker/docker_engine"
+require_relative "../../../pipeline/runtime/platform_stack"
 require_relative "../../../pipeline/doctor/repair"
 require_relative "../../../pipeline/product_root"
 require_relative "../workstation/fix"
@@ -64,12 +64,12 @@ module Aethor
           end
 
           # Without a terminal, the OS cannot ask for the password that trusts the CA, and on macOS
-          # starting the engine opens Docker Desktop, so neither is offered.
+          # starting the engine opens a desktop application, so neither is offered.
           def applicable(repairs)
             return repairs if consent.interactive?
 
             skipped = [:trust_ca]
-            skipped << :start_engine unless Adapters::Runtime::Docker::DockerEngine.non_interactive_start?
+            skipped << :start_engine unless Pipeline::Runtime::PlatformStack.engine.non_interactive_start?
             repairs - skipped
           end
 

@@ -21,6 +21,9 @@ module Aethor
             # @return [String]
             def display_name = "PostgreSQL"
 
+            # @return [String] the engine a workspace's contract and a service's +aethor.yml+ name
+            def contract_engine = "postgresql"
+
             # @return [Integer]
             def port = PORT
 

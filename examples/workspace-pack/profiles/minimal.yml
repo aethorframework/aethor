@@ -1,0 +1,12 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Profile
+
+metadata:
+  name: minimal
+
+# The database alone, without the default profile's memory limit; `aethor profile minimal` selects it.
+capabilities:
+  database:
+    resources: false
+  cache: false
+  observability: false

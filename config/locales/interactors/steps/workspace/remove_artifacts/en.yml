@@ -11,3 +11,4 @@ en:
           labels:
             state: "state %{path}"
             data: "data %{path}"
+            config: "configuration %{path}"

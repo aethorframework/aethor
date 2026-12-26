@@ -10,7 +10,7 @@ module Aethor
   module Cli
     module Commands
       class Root
-        # Root +aethor help+ command: Docker-style catalog, or Thor detail for one path.
+        # Root +aethor help+ command: a catalog of sections, or Thor detail for one path.
         #
         # Registered for discovery ({PublicContract}) while +Aethor::CLI#help+
         # remains the dispatch entry (Thor’s built-in help hook). Routing lives here;
@@ -124,7 +124,7 @@ module Aethor
             end
           end
 
-          # Renders the Docker-style root +aethor help+ catalog from {PublicContract}.
+          # Renders the root +aethor help+ catalog from {PublicContract}.
           #
           # Layout: the usage and the global options (beside the logo, or as the first and last parts), one
           # section per group (Workspace → Runtime →

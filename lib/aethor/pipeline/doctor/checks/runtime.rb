@@ -2,7 +2,7 @@
 
 require_relative "../../graph/builder"
 require_relative "../../../adapters/registry"
-require_relative "../../../adapters/runtime/docker/docker_engine"
+require_relative "../../runtime/platform_stack"
 require_relative "../../runtime/registry"
 require_relative "../schema"
 require_relative "base"
@@ -75,7 +75,7 @@ module Aethor
             end
 
             def startable?
-              ::Aethor::Adapters::Runtime::Docker::DockerEngine.consent_needed?
+              ::Aethor::Pipeline::Runtime::PlatformStack.engine.consent_needed?
             end
           end
         end

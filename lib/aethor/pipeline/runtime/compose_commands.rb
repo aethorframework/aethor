@@ -2,6 +2,7 @@
 
 require "pathname"
 
+require_relative "../../adapters/hooks"
 require_relative "../../support/process_runner"
 require_relative "../../support/verbosity"
 require_relative "errors"
@@ -92,7 +93,8 @@ module Aethor
         attr_reader :adapter, :runtime_id
 
         def start(request)
-          plan = ComposeStartPlan.new(compose_command, request.artifact_path).call(request.services)
+          registry = Aethor::Adapters::Hooks.call(adapter.class, :image_registry)
+          plan = ComposeStartPlan.new(compose_command, request.artifact_path, registry:).call(request.services)
           StartReport.record(plan.skipped)
           return ExecuteResult.new(success: false, action: :up, runtime_id:) if plan.empty?
 

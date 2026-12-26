@@ -29,6 +29,23 @@ RSpec.describe Aethor::Workspace::Apps::ServiceManifest::Audit do
   end
 
   describe ".problems_for" do
+    context "with a database engine the workspace's contract does not name" do
+      before do
+        allow(Aethor::Pipeline::Pack::LocalSource).to receive(:contract_engine).and_return("mysql")
+      end
+
+      it "reports the engine" do
+        manifest(spec: "  database:\n    engine: postgresql\n")
+        expect(described_class.problems_for(path, repo_alias: "orders").map(&:detail))
+          .to eq(["postgresql (the workspace's contract is mysql)"])
+      end
+
+      it "accepts a service without a database" do
+        manifest(spec: "  database:\n    engine: none\n")
+        expect(kinds).to be_empty
+      end
+    end
+
     it "finds none without an aethor.yml" do
       expect(kinds).to be_empty
     end

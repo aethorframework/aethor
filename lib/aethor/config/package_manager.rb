@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../adapters/registry"
+require_relative "../support/host_os"
 require_relative "install_state"
 
 module Aethor
@@ -13,10 +14,9 @@ module Aethor
       DEFAULT_ADAPTER = InstallState::DEFAULT_PACKAGE_MANAGER
 
       class << self
-        # @param state_path [String]
         # @return [String] configured package manager id
-        def name(state_path = InstallState.package_manager_path)
-          InstallState.package_manager(path: state_path)
+        def name
+          InstallState.package_manager
         end
 
         # @return [Array<String>] ids of the package managers in {Adapters::Registry}
@@ -32,10 +32,28 @@ module Aethor
           known_names.select { |stem| load_adapter_stem(stem).os_keys.include?(os_key) }
         end
 
-        # @param state_path [String]
+        # The package managers a person may choose on this host: the adapters that serve its OS.
+        #
+        # @param os_key [Symbol]
+        # @return [Array<String>]
+        def choices(os_key: Support::HostOs.os_key)
+          names_for(os_key:)
+        end
+
+        # The package manager to suggest: the first native one of the choices that is available, else the default
+        # adapter when it is a choice, else the first choice.
+        #
+        # @param os_key [Symbol]
+        # @return [String, nil] nil when no adapter serves the OS
+        def suggestion(os_key: Support::HostOs.os_key)
+          names = choices(os_key:)
+          native = names.find { |stem| native_and_available?(load_adapter_stem(stem)) }
+          native || (names.include?(DEFAULT_ADAPTER) ? DEFAULT_ADAPTER : names.first)
+        end
+
         # @return [Class] the package manager adapter
-        def adapter(state_path = InstallState.package_manager_path)
-          load_adapter_class(state_path)
+        def adapter
+          load_adapter_stem(name)
         end
 
         # @return [Boolean]
@@ -109,8 +127,8 @@ module Aethor
 
         private
 
-        def load_adapter_class(state_path)
-          load_adapter_stem(name(state_path))
+        def native_and_available?(adapter)
+          adapter.native? && adapter.available?
         end
 
         def load_adapter_stem(manager_name)

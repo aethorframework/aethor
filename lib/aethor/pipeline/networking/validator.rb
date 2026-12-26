@@ -2,6 +2,7 @@
 
 require_relative "../../adapters/registry"
 require_relative "schema"
+require_relative "../bound_adapters"
 
 module Aethor
   module Pipeline
@@ -119,7 +120,8 @@ module Aethor
         end
 
         def secures_ingress?
-          TlsIngressEdge.secures_ingress?(graph.edges, platform_network_ingress_module || Schema::INGRESS_MODULE)
+          ingress = platform_network_ingress_module || BoundAdapters.for(:ingress, graph:).module_name
+          TlsIngressEdge.secures_ingress?(graph.edges, ingress)
         end
 
         # Ingress routers always serve HTTPS, so ingress needs certificates.

@@ -128,7 +128,7 @@ module Aethor
           end
         end
 
-        # Docker-style detail help: usage on one line, unlabeled description, then options
+        # Detail help: usage on one line, unlabeled description, then options
         # with inline defaults.
         #
         # @param shell [Thor::Shell]

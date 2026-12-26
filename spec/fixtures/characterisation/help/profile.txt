@@ -1,7 +1,8 @@
 Usage:  aethor profile [NAME]
 
-List the profiles of local.yml and mark the active one. With NAME, activate it
-and write aethor.lock again; aethor init applies it.
+List the profiles and mark the active one. With NAME, activate it (refused when
+it turns off what a service relies on) and write aethor.lock again; aethor init
+applies it.
 
 Examples:
   aethor profile

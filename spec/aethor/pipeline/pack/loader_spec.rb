@@ -19,22 +19,20 @@ RSpec.describe Aethor::Pipeline::Pack::Loader do
     expect(bundle.unsupported_configurations).to eq(["review"])
   end
 
-  context "with only workspace.yml in the pack" do
-    let(:full) { described_class.load(root) }
+  context "with the local.yml of an earlier release" do
+    let(:example) { Aethor::Pipeline::Pack::LocalSource.raw(root) }
 
-    let(:workspace_only) do
-      full
-      FileUtils.rm(File.join(pack_dir, "local.yml"))
-      described_class.load(root)
+    before do
+      example
+      make_legacy_pack
     end
 
-    it "loads the same configurations as the full sample pack" do
-      expect(workspace_only.configurations.transform_values(&:inspect).to_s.gsub(/0x\h+/, ""))
-        .to eq(full.configurations.transform_values(&:inspect).to_s.gsub(/0x\h+/, ""))
+    it "reads the same local configuration as the example pack" do
+      expect(Aethor::Pipeline::Pack::LocalSource.raw(root)).to eq(example)
     end
 
     it "reports no unsupported configuration" do
-      expect(workspace_only.unsupported_configurations).to be_empty
+      expect(bundle.unsupported_configurations).to be_empty
     end
   end
 
@@ -83,6 +81,44 @@ RSpec.describe Aethor::Pipeline::Pack::Loader do
     it "raises the contract's messages for an invalid file" do
       write_configuration("extra/two.yml", "other: 1\n")
       expect { bundle }.to raise_error(Aethor::Pipeline::Pack::ValidationError, /name is required/)
+    end
+  end
+
+  context "with the minimal profile of an earlier release's local.yml as a variant" do
+    include_context "with a contract pack"
+
+    let(:today) { render_compose }
+
+    def render_compose
+      Aethor::Pipeline::ProductRoot.allow_temp_root do
+        Aethor::Pipeline::ProductRoot.with_explicit(root) do
+          Aethor::Pipeline::Rendering::Engine.render_defaults(tls: :skip).content
+        end
+      end
+    end
+
+    before do
+      make_legacy_pack
+      select_profile("minimal")
+      today
+      restore_example_pack
+    end
+
+    it "renders the same Compose file" do
+      expect(render_compose).to eq(today)
+    end
+
+    context "when the selected variant turns off what a service relies on" do
+      before do
+        write_service_manifest("app", {})
+        write_variant("lean", capabilities: { "database" => false })
+        select_profile("lean")
+      end
+
+      it "refuses the pack" do
+        expect { bundle }
+          .to raise_error(Aethor::Pipeline::Pack::ValidationError, /lean\.yml: turns off capabilities\.database/)
+      end
     end
   end
 end

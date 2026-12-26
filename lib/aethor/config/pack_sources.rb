@@ -11,6 +11,7 @@ require_relative "../pipeline/pack/skipped_services"
 require_relative "../support/host_os"
 require_relative "entries/tool"
 require_relative "entries/repository"
+require_relative "../pipeline/pack/local_source"
 
 module Aethor
   module Config
@@ -103,7 +104,12 @@ module Aethor
           )
         end
 
+        # The local configuration the path stands for: built from the workspace's contract and the host's file
+        # when +workspace.yml+ declares one ({Pipeline::Pack::LocalSource}), else the file itself.
         def raw(config_path)
+          root = File.dirname(config_path, 2)
+          return Pipeline::Pack::LocalSource.raw(root) if Pipeline::Pack::LocalSource.from_contract?(root)
+
           YAML.safe_load_file(config_path, symbolize_names: true) || {}
         end
       end

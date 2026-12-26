@@ -126,7 +126,8 @@ RSpec.describe Aethor::Cli::Consent do
     before do
       allow(Aethor::Config::InstallState).to receive(:package_manager_configured?).and_return(false)
       allow(Aethor::Config::InstallState).to receive(:write_package_manager!)
-      allow(Aethor::Support::HostOs).to receive_messages(os_key: "darwin", suggested_package_manager: "brew")
+      allow(Aethor::Support::HostOs).to receive(:os_key).and_return(:macos)
+      allow(Aethor::Config::PackageManager).to receive_messages(choices: %w[homebrew], suggestion: "homebrew")
     end
 
     it "takes the suggested package manager without saying so" do
@@ -136,7 +137,7 @@ RSpec.describe Aethor::Cli::Consent do
 
     it "names the host OS and the package manager with -v" do
       Aethor::Support::Verbosity.with(true) { consent.package_manager_ready? }
-      expect(shell).to have_received(:say).with("Detected host OS: darwin")
+      expect(shell).to have_received(:say).with("Detected host OS: macos")
     end
   end
 end

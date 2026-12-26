@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "schema"
+require_relative "selection"
 
 module Aethor
   module Pipeline
@@ -15,10 +15,11 @@ module Aethor
 
           # @param graph [Graph::Graph]
           # @param node [Graph::Node]
+          # @param selection [Selection] the observability modules, which are not traced
           # @return [String, nil]
-          def missing_error(graph, node)
+          def missing_error(graph, node, selection)
             module_name = node.payload.module_name
-            return if Schema::TRACING_EXCLUDED_MODULES.include?(module_name)
+            return if selection.module_names.include?(module_name)
             return if graph.outgoing_edges(node.id, kind: :collects).any?
 
             I18n.t("#{Validator::SCOPE}.not_wired_for_traces", module_name:)
@@ -53,23 +54,23 @@ module Aethor
 
         # @return [Array<String>]
         def metrics_pipeline_errors
-          return [] unless graph.node(metrics_id)
+          return [] unless graph.node(id(:metrics))
 
           errors = []
-          errors << I18n.t("#{SCOPE}.metrics_must_scrape", metrics: Schema::METRICS_MODULE) unless scrapes_edges?
+          errors << I18n.t("#{SCOPE}.metrics_must_scrape", metrics: name(:metrics)) unless scrapes_edges?
           errors
         end
 
         # @return [Array<String>]
         def dashboard_pipeline_errors
-          return [] unless graph.node(dashboards_id)
+          return [] unless graph.node(id(:dashboards))
 
           errors = []
           unless visualizes_metrics?
             errors << I18n.t(
               "#{SCOPE}.dashboards_must_visualize",
-              dashboards: Schema::DASHBOARDS_MODULE,
-              metrics: Schema::METRICS_MODULE,
+              dashboards: name(:dashboards),
+              metrics: name(:metrics),
             )
           end
           errors
@@ -77,14 +78,14 @@ module Aethor
 
         # @return [Array<String>]
         def tracing_pipeline_errors
-          return [] unless graph.node(tracing_id)
+          return [] unless graph.node(id(:tracing))
 
           errors = []
           unless exports_to_backend?
             errors << I18n.t(
               "#{SCOPE}.tracing_must_export",
-              tracing: Schema::TRACING_MODULE,
-              backend: Schema::TRACING_BACKEND_MODULE,
+              tracing: name(:tracing),
+              backend: name(:tracing_backend),
             )
           end
           errors.concat(missing_trace_collection_errors)
@@ -93,48 +94,45 @@ module Aethor
 
         # @return [Boolean]
         def scrapes_edges?
-          graph.outgoing_edges(metrics_id, kind: :scrapes).any?
+          graph.outgoing_edges(id(:metrics), kind: :scrapes).any?
         end
 
         # @return [Boolean]
         def visualizes_metrics?
-          graph.outgoing_edges(dashboards_id, kind: :visualizes).any? do |edge|
-            edge.to_id == metrics_id
+          graph.outgoing_edges(id(:dashboards), kind: :visualizes).any? do |edge|
+            edge.to_id == id(:metrics)
           end
         end
 
         # @return [Boolean]
         def exports_to_backend?
-          graph.outgoing_edges(tracing_id, kind: :exports).any? do |edge|
-            edge.to_id == tracing_backend_id
+          graph.outgoing_edges(id(:tracing), kind: :exports).any? do |edge|
+            edge.to_id == id(:tracing_backend)
           end
         end
 
         # @return [Array<String>]
         def missing_trace_collection_errors
-          return [] unless graph.node(tracing_id)
+          return [] unless graph.node(id(:tracing))
 
-          graph.nodes_by_kind(:service).filter_map { |node| TraceCollection.missing_error(graph, node) }
+          graph.nodes_by_kind(:service).filter_map { |node| TraceCollection.missing_error(graph, node, selection) }
         end
 
-        # @return [String]
-        def metrics_id
-          @metrics_id ||= Graph::Node.id_for(:module, Schema::METRICS_MODULE)
+        # @return [Selection]
+        def selection
+          @selection ||= Selection.of(graph)
         end
 
-        # @return [String]
-        def dashboards_id
-          @dashboards_id ||= Graph::Node.id_for(:module, Schema::DASHBOARDS_MODULE)
+        # @param kind [Symbol]
+        # @return [String] the module of the kind's selected adapter
+        def name(kind)
+          selection.module_name(kind)
         end
 
-        # @return [String]
-        def tracing_id
-          @tracing_id ||= Graph::Node.id_for(:module, Schema::TRACING_MODULE)
-        end
-
-        # @return [String]
-        def tracing_backend_id
-          @tracing_backend_id ||= Graph::Node.id_for(:module, Schema::TRACING_BACKEND_MODULE)
+        # @param kind [Symbol]
+        # @return [String] the graph id of the kind's selected module
+        def id(kind)
+          Graph::Node.id_for(:module, name(kind))
         end
       end
     end

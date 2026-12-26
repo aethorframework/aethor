@@ -15,7 +15,7 @@ module Aethor
   module Interactors
     module Commands
       module Local
-        # Forces a full Docker image rebuild (build + up --force-recreate) for one
+        # Forces a full image rebuild (build + up --force-recreate) for one
         # workspace app service regardless of Gemfile state. Requires a service alias
         # via context; a missing alias, unavailable runtime, stopped stack, or unknown
         # compose service all hard-fail.

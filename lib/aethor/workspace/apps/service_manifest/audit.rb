@@ -4,6 +4,8 @@ require_relative "../../repositories/repository_catalog"
 require_relative "../detector"
 require_relative "../service_manifest"
 require_relative "api_check"
+require_relative "../../../pipeline/pack/local_source"
+require_relative "../../../pipeline/product_root"
 
 module Aethor
   module Workspace
@@ -80,7 +82,17 @@ module Aethor
 
             def checked(path, settings, modules)
               unknown = modules ? settings.requires - modules : []
-              ApiCheck.new(path, settings).problems + unknown.map { |name| Problem.new(:unknown_requirement, name) }
+              ApiCheck.new(path, settings).problems +
+                unknown.map { |name| Problem.new(:unknown_requirement, name) } +
+                engine_problems(settings.database)
+            end
+
+            # The database engine a service names when it is not the one of the workspace's contract.
+            def engine_problems(engine)
+              expected = Pipeline::Pack::LocalSource.contract_engine(:database, Pipeline::ProductRoot.current)
+              return [] if [expected, engine].any?(&:nil?) || [expected, "none"].include?(engine)
+
+              [Problem.new(:database_engine, "#{engine} (the workspace's contract is #{expected})")]
             end
           end
         end

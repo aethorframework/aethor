@@ -28,7 +28,13 @@ RSpec.describe Aethor::Pipeline::Pack::Paths do
     end
   end
 
-  describe "files the pack may leave to the packaged defaults" do
+  describe ".profiles_dir" do
+    it "places the variants under profiles/" do
+      expect(described_class.profiles_dir(root)).to eq("/product/.aethor/profiles")
+    end
+  end
+
+  describe "the packaged defaults" do
     let(:product) { Dir.mktmpdir("aethor-paths") }
     let(:pack) { described_class.pack_dir(product) }
 
@@ -36,15 +42,12 @@ RSpec.describe Aethor::Pipeline::Pack::Paths do
       FileUtils.remove_entry(product)
     end
 
-    it "takes local.yml from the packaged default when the pack has none" do
-      expect(described_class.local_configuration_path(product))
-        .to eq(File.join(described_class.example_root, "local.yml"))
+    it "places local.yml in the pack" do
+      expect(described_class.local_configuration_path(product)).to eq(File.join(pack, "local.yml"))
     end
 
-    it "takes the pack's own local.yml when it has one" do
-      FileUtils.mkdir_p(pack)
-      File.write(File.join(pack, "local.yml"), "kind: Configuration\n")
-      expect(described_class.local_configuration_path(product)).to eq(File.join(pack, "local.yml"))
+    it "finds the packaged defaults of the host's choices" do
+      expect(YAML.safe_load_file(described_class.example_host_path)["kind"]).to eq("Host")
     end
 
     it "finds the packaged sample pack" do

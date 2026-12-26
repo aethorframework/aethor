@@ -3,7 +3,7 @@
 require_relative "../pack/errors"
 require_relative "../pack/paths"
 require_relative "../pack/skipped_services"
-require_relative "../../workspace/apps/service_manifest"
+require_relative "../../workspace/apps/service_manifest/app_files"
 require_relative "../pack/workspace/errors"
 require_relative "../pack/workspace/parser"
 
@@ -27,8 +27,7 @@ module Aethor
         # @return [Boolean]
         def dockerized?(product_root, alias_name)
           candidate_roots(product_root, alias_name).any? do |root|
-            dockerfile = Workspace::Apps::ServiceManifest.read(root).settings.dockerfile
-            File.file?(File.join(root, dockerfile))
+            File.file?(File.join(root, Workspace::Apps::ServiceManifest::AppFiles.read(root).build_file))
           end
         end
 

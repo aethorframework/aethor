@@ -2,7 +2,7 @@
 
 require "yaml"
 
-require_relative "paths"
+require_relative "local_source"
 
 module Aethor
   module Pipeline
@@ -18,8 +18,8 @@ module Aethor
         # @return [Array<String>] the names in +services.skip+; none when +local.yml+ is unreadable (the
         #   configuration parser reports that)
         def names(product_root)
-          raw = YAML.safe_load_file(Paths.local_configuration_path(product_root))
-          list = raw.is_a?(Hash) ? raw.dig("services", "skip") : nil
+          raw = LocalSource.raw(product_root)
+          list = raw.is_a?(Hash) ? raw.dig(:services, :skip) : nil
           Array(list).map(&:to_s)
         rescue Psych::Exception, SystemCallError
           []

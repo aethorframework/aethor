@@ -1,0 +1,13 @@
+apiVersion: aethorframework.org/v1alpha1
+kind: Host
+
+# What aethor takes for a choice $XDG_CONFIG_HOME/aethor/host.yml does not make: the container runtime, the
+# runtime manager, the ingress (and its version), the DNS and the local TLS of this machine. The static hosting
+# of the sites extensions offer is the kind's default (nginx) unless host.yml names one.
+runtime: docker
+runtime_manager: mise
+ingress:
+  adapter: traefik
+  version: "3.7"
+dns: docker
+tls: mkcert

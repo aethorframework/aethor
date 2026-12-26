@@ -17,7 +17,7 @@ Community is **local-only** and covers one workspace per installation.
 
   Without it, `aethor add NAME` stops with a message before it touches anything. Every other command works without it.
 
-`aethor init` installs the host tools the workspace needs: those of its container runtime (Docker or Podman), of its TLS module (`mkcert`) and of its runtime manager (`mise`), which `aethor` knows, plus any extra ones listed under `host.tools` in `local.yml`.
+`aethor init` installs the host tools the workspace needs: those of its container runtime (Docker or Podman), of its TLS module (`mkcert`) and of its runtime manager (`mise`), which the adapters `host.yml` chooses declare.
 
 ## Install
 
@@ -44,22 +44,25 @@ aethor add billing                           # a new Rails API service, created 
 aethor remove billing                        # out of the workspace; the clone stays unless --delete
 ```
 
-To leave a service out on this machine only, list it in `.aethor/local.yml` (`services:` then `skip: [billing]`): it is not cloned, rendered, initialized or checked here, and `doctor` and `init` name it.
+To leave a service out on this machine only, list it in `.aethor/state/skip`, one name per line (the state directory is not shared): it is not cloned, rendered, initialized or checked here, and `doctor` and `init` name it.
 
 ## What the pack describes
 
-The first `aethor init` writes `.aethor/workspace.yml`, the only file a pack needs. The other one has a default packaged with `aethor`, used until the pack has its own copy; `aethor init --eject` writes it into `.aethor/` to edit it, and never overwrites a file:
+The first `aethor init` writes `.aethor/workspace.yml`, the only file a pack needs; `aethor init --eject` writes the example variant `profiles/minimal.yml` to start from, and never overwrites a file. The machine's own choices live outside the pack, in `$XDG_CONFIG_HOME/aethor/host.yml`:
 
 | File | Purpose |
 |---|---|
-| `workspace.yml` | The name of the workspace (`metadata.name`, which also names its containers and network) and the services (name, repository, branch) that make it up. After a rename, `aethor up` stops the stack of the former name, whose volumes stay |
-| `local.yml` (optional) | How the workspace runs on this machine: the host tools per operating system and the runtime manager (`host:`), the container runtime, the network, and the profiles (which modules are active and how they are bound) |
+| `workspace.yml` | The name of the workspace (`metadata.name`, which also names its containers and network), the services (name, repository, branch) that make it up, its `network.domain` and `policy`, and its `capabilities`: each one's contract (`engine`, the major `version`) and what the default profile runs (`module`, `version`, `resources`). After a rename, `aethor up` stops the stack of the former name, whose volumes stay |
+| `profiles/<name>.yml` (optional) | A variant of the default profile (`kind: Profile`): it names only what differs. A map it names is resolved key by key, `false` turns a capability or a service off, and it may set `network.domain` and `policy`. The contract is checked on what it resolves to, and `aethor profile NAME` refuses a variant that turns off a capability a service it keeps relies on |
+| `host.yml` (outside the pack) | What this machine chose: the container runtime, the runtime manager, the ingress (and its version), the DNS, the local TLS, the static hosting, the package manager and the locale. What it does not say comes from the defaults packaged with `aethor` |
+
+A pack of an earlier release still has `.aethor/local.yml`, read for this release only; `aethor doctor` says so, and `aethor migrate` (`--dry-run` to see the plan) moves it: the host's choices to `host.yml`, the domain, the policy and the default profile to `workspace.yml`, each other profile to `profiles/<name>.yml` and `services.skip` to `.aethor/state/skip`. See [`docs/migrating-to-0.10.md`](docs/migrating-to-0.10.md).
 
 Infrastructure comes from modules. This gem ships PostgreSQL, Redis, RabbitMQ, MinIO, Mailpit, Consul, Traefik, mkcert (local TLS), Prometheus, Grafana, Jaeger and an OpenTelemetry collector. `aethor plan` shows what would change, and `aethor up` starts the stack and applies it. Run `aethor init` again after editing the pack.
 
-A service is a Rails API application with a `Dockerfile.dev`. [`aethorify`](https://rubygems.org/gems/aethorify) creates and converts apps that follow these conventions, but `aethor` does not require it.
+A service is a Rails API application with a development image: the file its `aethor.yml` names (`spec.build.file`, with the stage to build in `spec.build.target` for a multi-stage image), else the first of `Dockerfile.dev`, `Containerfile.dev`, `dev.dockerfile` and `dev.containerfile` it has (`aethor doctor` says which it builds when there are several). What the image starts is its own concern. [`aethorify`](https://rubygems.org/gems/aethorify) creates and converts apps that follow these conventions, but `aethor` does not require it.
 
-A service can describe itself in an `aethor.yml` at its root (`aethorify` writes one). It is optional: without it a service gets the defaults. With it, `aethor` takes the service's development Dockerfile, mount point, port, health route and database engine from the file (`spec.build`, `spec.http`, `spec.database`), and its name and description (`metadata.displayName`, `metadata.description`) for the apps portal and `AETHOR_SERVICE_DISPLAY_NAME`/`AETHOR_SERVICE_DESCRIPTION`; a `displayName` or `description` of the service in `workspace.yml` overrides them. `aethor doctor` checks the file against the [schema](https://schema.aethorframework.org/service/v1.json), its `metadata.name` against the key of the service in `workspace.yml`, its API versions against the OpenAPI documents of the service, and its `spec.requires` against the modules of the workspace. A file the schema rejects stops that service from being rendered, with the reason.
+A service can describe itself in an `aethor.yml` at its root (`aethorify` writes one). It is optional: without it a service gets the defaults. With it, `aethor` takes the service's development image (`spec.build.file`), mount point, port, health route and database engine from the file (`spec.build`, `spec.http`, `spec.database`), and its name and description (`metadata.displayName`, `metadata.description`) for the apps portal and `AETHOR_SERVICE_DISPLAY_NAME`/`AETHOR_SERVICE_DESCRIPTION`; a `displayName` or `description` of the service in `workspace.yml` overrides them. `aethor doctor` checks the file against the [schema](https://schema.aethorframework.org/service/v1.json), its `metadata.name` against the key of the service in `workspace.yml`, its API versions against the OpenAPI documents of the service, and its `spec.requires` against the modules of the workspace. A file the schema rejects stops that service from being rendered, with the reason.
 
 ## Commands
 
@@ -67,7 +70,7 @@ Every command is typed right after `aethor` (`aethor up`, `aethor test`), and ea
 
 | Section | Commands |
 |---|---|
-| Workspace | `init`, `add`, `remove`, `sync` |
+| Workspace | `init`, `add`, `remove`, `sync`, `migrate` |
 | Runtime | `up`, `down`, `restart`, `status`, `logs`, `rebuild`, `profile`, `plan` |
 | Applications | `shell`, `exec`, `test`, `debug` |
 | General | `doctor`, `help`, `self-update`, `implode` |

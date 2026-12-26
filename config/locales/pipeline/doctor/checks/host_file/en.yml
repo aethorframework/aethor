@@ -1,0 +1,12 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        host_file:
+          ok: The host's file holds this machine's choices
+          note: host.yml
+          missing: This machine has no host file yet
+          init: 'aethor init writes it (%{file} in the configuration directory of aethor)'
+          fix: 'Fix or remove %{path}; aethor init writes it again'
+          unserved: 'The host file names something aethor does not have: %{choices}'
+          unknown: 'The host file has keys aethor does not read: %{keys}'

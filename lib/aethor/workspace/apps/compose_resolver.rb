@@ -2,19 +2,15 @@
 
 require_relative "init_steps/init_step"
 require_relative "../repositories/repository_installer"
+require_relative "service_manifest/app_files"
+require_relative "../../pipeline/runtime/platform_stack"
 
 module Aethor
   module Workspace
     module Apps
-      # Locates a compose file for a repository (project-local or aethor stack).
+      # Locates a compose file for a repository (project-local or aethor stack): the first of the Compose file
+      # names the runtime reads ({Pipeline::Runtime::HostHooks#compose_files}).
       class ComposeResolver
-        PROJECT_FILES = %w[
-          compose.yml
-          compose.yaml
-          docker-compose.yml
-          docker-compose.yaml
-        ].freeze
-
         # Compose file path and target service name for container operations.
         Result = Struct.new(:file, :service, keyword_init: true)
 
@@ -37,7 +33,11 @@ module Aethor
           # @param path [String]
           # @return [String, nil]
           def project_local_file(path)
-            PROJECT_FILES.map { |name| File.join(path, name) }.find { |candidate| File.file?(candidate) }
+            Pipeline::Runtime::PlatformStack
+              .runtime_adapter
+              .compose_files
+              .map { |name| File.join(path, name) }
+              .find { |candidate| File.file?(candidate) }
           end
 
           # Project-local compose files for purge, excluding the platform stack file.
@@ -58,7 +58,7 @@ module Aethor
             File.expand_path(compose_file) == File.expand_path(Workspace::Repositories::RepositoryInstaller.compose_file)
           end
 
-          # After SoftStart, platform-stack apps are already built and +docker-entrypoint.dev+
+          # After SoftStart, platform-stack apps are already built and their start script ({ServiceManifest::AppFiles#entrypoint})
           # runs +db:prepare+ on server boot — skip redundant per-repo compose steps during init.
           #
           # @param context [Aethor::Workspace::Apps::Context]
@@ -91,7 +91,7 @@ module Aethor
         end
 
         def stack_result
-          return unless dockerfile_dev?
+          return unless build_file?
 
           compose_file = Workspace::Repositories::RepositoryInstaller.compose_file
           return unless File.file?(compose_file)
@@ -99,9 +99,10 @@ module Aethor
           Result.new(file: compose_file, service: context.repo.name)
         end
 
-        # Platform-generated app services require Dockerfile.dev (local Aethor contract).
-        def dockerfile_dev?
-          File.file?(File.join(context.path, "Dockerfile.dev"))
+        # Platform-generated app services require the development image (local Aethor contract).
+        def build_file?
+          path = context.path
+          File.file?(File.join(path, ServiceManifest::AppFiles.read(path).build_file))
         end
       end
     end

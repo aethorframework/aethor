@@ -66,9 +66,15 @@ RSpec.describe Aethor::Pipeline::Networking::IngressWiring do
         class << self
           def ingress_id = "fake"
 
-          def route_labels(name:, host:, port:) = { "fake.#{name}" => "#{host}:#{port}" }
-
-          def dashboard_labels(**) = {}
+          # An ingress configured another way: it writes the plan's routes where it reads them.
+          def render(compose, plan)
+            plan.routes.each do |route|
+              service_key = route.service_key
+              service = compose[:services][service_key]
+              service[:labels] = { "fake.#{service_key}" => "#{route.host}:#{route.port}" } if service
+            end
+            compose
+          end
         end
       end
     end

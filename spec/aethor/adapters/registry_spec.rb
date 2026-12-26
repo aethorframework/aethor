@@ -7,9 +7,10 @@ RSpec.describe Aethor::Adapters::Registry do
     Class.new(Aethor::Adapters::Capabilities::Service) do
       class << self
         def module_name = "fake"
+
         def ingress_id = "fake"
-        def route_labels(**) = {}
-        def dashboard_labels(**) = {}
+
+        def render(compose, _plan) = compose
       end
     end
   end
@@ -92,9 +93,8 @@ RSpec.describe Aethor::Adapters::Registry do
     end
 
     it "names only the methods the adapter lacks" do
-      partial = Class.new(fake_ingress) { singleton_class.send(:undef_method, :route_labels) }
-      expect { registry.check_contract(:ingress, partial) }
-        .to raise_error(described_class::Error, /missing route_labels\z/)
+      partial = Class.new(fake_ingress) { singleton_class.send(:undef_method, :render) }
+      expect { registry.check_contract(:ingress, partial) }.to raise_error(described_class::Error, /missing render\z/)
     end
   end
 

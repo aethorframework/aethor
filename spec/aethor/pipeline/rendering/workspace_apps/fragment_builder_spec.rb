@@ -108,9 +108,20 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::FragmentBuilder do
       expect(test).to include("http://localhost:4000/healthz")
     end
 
-    it "builds the declared Dockerfile" do
-      expect(service("build: { dockerfile: Dockerfile.local }").dig(:build, :dockerfile))
-        .to eq("Dockerfile.local")
+    it "builds the declared image" do
+      expect(service("build: { file: Dockerfile.local }").dig(:build, :dockerfile)).to eq("Dockerfile.local")
+    end
+
+    it "builds the image of an earlier release's key" do
+      expect(service("build: { dockerfile: Dockerfile.local }").dig(:build, :dockerfile)).to eq("Dockerfile.local")
+    end
+
+    it "builds the declared stage" do
+      expect(service("build: { target: development }").dig(:build, :target)).to eq("development")
+    end
+
+    it "builds the last stage by default" do
+      expect(service("build: { workdir: /app }")[:build]).not_to have_key(:target)
     end
 
     it "mounts the checkout at the declared workdir" do
@@ -119,7 +130,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::FragmentBuilder do
 
     it "waits for the database by default" do
       expect(service("{}")[:depends_on].keys)
-        .to eq([Aethor::Pipeline::Rendering::WorkspaceApps::Schema::DATABASE_SERVICE.to_sym])
+        .to eq([Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Database.service_name.to_sym])
     end
 
     it "does not wait for a database the service does not have" do
@@ -182,16 +193,16 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::FragmentBuilder do
       Class.new { define_method(:entries) { |product_root:| product_root && sites } }.new
     end
 
+    before do
+      Aethor::Extensions.register("sites") { |extension| extension.static_sites(provider) }
+    end
+
     around do |example|
       CommunitySpecHelpers::EnvScope.new.with("AETHOR_ALLOW_TEMP_PRODUCT_ROOT" => "1") do
         Aethor::Pipeline::ProductRoot.with_explicit(root) { example.run }
       end
     ensure
       FileUtils.remove_entry(site_dir)
-    end
-
-    before do
-      Aethor::Extensions.register("sites") { |extension| extension.static_sites(provider) }
     end
 
     it "renders the static sites of the extensions even when no workspace app is cloned" do

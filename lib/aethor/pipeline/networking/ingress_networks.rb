@@ -3,7 +3,7 @@
 module Aethor
   module Pipeline
     module Networking
-      # Docker networks made outside the workspace that its ingress joins (+extension.ingress_networks+), so that an
+      # Container networks made outside the workspace that its ingress joins (+extension.ingress_networks+), so that an
       # entry in front of several stacks reaches each ingress there. On each of them the ingress answers at
       # {.alias_for} its namespace, a name no other workspace's ingress takes; the workspace's services stay on the
       # workspace's own network only. Nothing in Compose is vendor specific here, so no adapter hook is involved.

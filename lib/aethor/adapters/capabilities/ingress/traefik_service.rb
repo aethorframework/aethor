@@ -33,6 +33,18 @@ module Aethor
             service[key] = volumes.map { |volume| mount_for(volume, socket) } if volumes.is_a?(Array)
           end
 
+          # Merges +added+ into the labels of +service+, under the key it already uses.
+          #
+          # @param service [Hash] a Compose service
+          # @param added [Hash{String => String}]
+          # @return [void]
+          def add_labels(service, added)
+            return if added.empty?
+
+            key = service.key?("labels") ? "labels" : :labels
+            service[key] = Hash(service[key]).transform_keys(&:to_s).merge(added)
+          end
+
           # Routes every TCP connection on the route's port of the ingress to +target+ on that port: an entrypoint
           # named after the route, and a catch-all TCP router on the target's labels. Nothing is published on the host.
           #
@@ -42,8 +54,7 @@ module Aethor
           # @return [void]
           def tcp_route(ingress, target, route)
             add_entrypoint(ingress, route)
-            key = target.key?("labels") ? "labels" : :labels
-            target[key] = Hash(target[key]).transform_keys(&:to_s).merge(tcp_labels(route))
+            add_labels(target, tcp_labels(route))
           end
 
           def add_entrypoint(ingress, route)

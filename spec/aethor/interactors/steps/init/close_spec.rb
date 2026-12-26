@@ -5,7 +5,7 @@ require "aethor/interactors/steps/init/close"
 RSpec.describe Aethor::Interactors::Steps::Init::Close do
   let(:report) { instance_double(Aethor::Presenters::Init, started: nil, stopped: nil) }
   let(:portal) { Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal }
-  let(:modules) { [Aethor::Pipeline::Networking::Schema::INGRESS_MODULE] }
+  let(:modules) { [Aethor::Adapters::Registry.default_adapter(:ingress).module_name] }
 
   def close(**context)
     described_class.call(init_report: report, service_names: %w[cart pay], **context)

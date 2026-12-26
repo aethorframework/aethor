@@ -17,7 +17,7 @@ en:
             profile: Use this local profile instead of asking
             'yes': Accept every prompt
             rebind: Bind the installation to this product root
-            eject: Write the default local.yml when the pack has none, then stop
+            eject: Write the example profile (profiles/minimal.yml) when the pack has none, then stop
           consent:
             header: 'aethor init needs to change this host:'
             prompt: Go ahead?

@@ -72,14 +72,12 @@ module Aethor
         end
 
         def package_manager_choices
-          @_package_manager_choices ||= Support::HostOs.package_managers
+          @_package_manager_choices ||= Config::PackageManager.choices
         end
 
         def suggested_package_manager
-          @_suggested_package_manager ||=
-            Support::HostOs.suggested_package_manager ||
-            package_manager_choices.first ||
-            Config::InstallState::DEFAULT_PACKAGE_MANAGER
+          @_suggested_package_manager ||= Config::PackageManager.suggestion ||
+                                          Config::InstallState::DEFAULT_PACKAGE_MANAGER
         end
 
         def announce_package_manager_cancelled

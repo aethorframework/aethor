@@ -8,7 +8,7 @@ RSpec.describe Aethor::Cli::PublicContract do
   end
 
   it "lists the workspace commands" do
-    expect(described_class.paths_for("workspace")).to eq(%w[init add remove sync])
+    expect(described_class.paths_for("workspace")).to eq(%w[init add remove sync migrate])
   end
 
   it "lists the runtime commands" do

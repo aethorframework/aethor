@@ -11,7 +11,7 @@ module Aethor
         # Domain rules that dry-schema cannot express for workspace documents.
         module Semantics
           SCOPE = "pipeline.pack.workspace.semantics"
-          RETIRED_TOP_LEVEL_KEYS = %i[capabilities toolchain].freeze
+          RETIRED_TOP_LEVEL_KEYS = %i[toolchain].freeze
           # Names a workspace cannot take: +aethor+ names what is the host's, not a workspace's
           # (+aethor.localhost+ and the names under it).
           RESERVED_NAMES = %w[aethor].freeze

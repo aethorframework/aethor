@@ -37,7 +37,8 @@ module Aethor
               runtime_id = available_runtime_id
               return Base.ok(id, I18n.t("#{SCOPE}.ok_no_runtime")) unless runtime_id
 
-              finding_for(locked_images, ::Aethor::Pipeline::Runtime::ImageAvailability.new(runtime_id.to_s))
+              registry = ::Aethor::Pipeline::Runtime::Registry.fetch(runtime_id)&.image_registry
+              finding_for(locked_images, ::Aethor::Pipeline::Runtime::ImageAvailability.new(runtime_id.to_s, registry:))
             end
 
             private

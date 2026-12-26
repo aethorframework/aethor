@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "model"
+require_relative "../../adapters/registry"
 
 module Aethor
   module Pipeline
@@ -20,7 +21,7 @@ module Aethor
         # Networking strategy metadata.
         NetworkPayload = Data.define(:domain, :ingress, :dns, :static_hosting) do
           # @param static_hosting [String] the static hosting adapter
-          def initialize(domain:, ingress:, dns:, static_hosting: "nginx")
+          def initialize(domain:, ingress:, dns:, static_hosting: Aethor::Adapters::Registry.ids(:static_hosting).first)
             super
           end
         end

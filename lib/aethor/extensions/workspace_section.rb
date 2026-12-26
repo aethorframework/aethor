@@ -13,7 +13,15 @@ module Aethor
     class WorkspaceSection < Data.define(:name, :contract)
       NAME = /\A[a-z][a-z_]*\z/
       # The keys aethor owns in +workspace.yml+.
-      RESERVED = %w[apiVersion kind metadata services].freeze
+      RESERVED = %w[
+        apiVersion
+        kind
+        metadata
+        services
+        network
+        policy
+        capabilities
+      ].freeze
 
       # @param name [Symbol, String] the key of the section (+[a-z][a-z_]*+)
       # @param contract [#errors]

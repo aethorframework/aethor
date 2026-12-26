@@ -17,7 +17,10 @@ RSpec.describe Aethor::Pipeline::Doctor::Checks::Images do
     allow(File).to receive(:file?).with("/work/aethor.lock").and_return(lock_present)
     allow(Aethor::Pipeline::Lock::Parser).to receive(:load).and_return(LockedImages.lock(statuses.keys))
     allow(described_class).to receive(:available_runtime_id).and_return(runtime_available ? :docker : nil)
-    allow(Aethor::Pipeline::Runtime::ImageAvailability).to receive(:new).with("docker").and_return(availability)
+    allow(Aethor::Pipeline::Runtime::ImageAvailability)
+      .to receive(:new)
+      .with("docker", registry: anything)
+      .and_return(availability)
     allow(availability).to receive(:status) { |image| statuses.fetch(image) }
     allow(availability).to receive(:reason).and_return(reason)
   end

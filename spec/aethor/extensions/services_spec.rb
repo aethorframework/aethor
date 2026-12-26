@@ -48,12 +48,12 @@ RSpec.describe Aethor::Extensions::Services do
       File.write(File.join(cart_path, "swagger", version, "swagger.yaml"), "openapi: 3.0.3\n")
     end
 
-    around do |example|
-      CommunitySpecHelpers::EnvScope.new.with("AETHOR_ALLOW_TEMP_PRODUCT_ROOT" => "1") { example.run }
-    end
-
     before do
       declare_services("pay", "cart", "stock")
+    end
+
+    around do |example|
+      CommunitySpecHelpers::EnvScope.new.with("AETHOR_ALLOW_TEMP_PRODUCT_ROOT" => "1") { example.run }
     end
 
     describe ".for" do
@@ -129,9 +129,8 @@ RSpec.describe Aethor::Extensions::Services do
         expect(cart.errors).not_to be_empty
       end
 
-      it "leaves out the services that services.skip names" do
-        local = File.join(pack_dir, "local.yml")
-        File.write(local, "#{File.read(local)}services:\n  skip: [pay]\n")
+      it "leaves out the services this machine skips" do
+        Aethor::Pipeline::Pack::MachineSkip.add(root, %w[pay])
         expect(services.map(&:name)).to eq(%w[cart stock])
       end
 

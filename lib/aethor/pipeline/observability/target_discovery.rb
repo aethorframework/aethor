@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "scrape_target"
-require_relative "schema"
+require_relative "selection"
 
 module Aethor
   module Pipeline
@@ -36,7 +36,7 @@ module Aethor
 
         # @return [Boolean]
         def metrics_enabled?
-          graph.node(Graph::Node.id_for(:module, Schema::METRICS_MODULE))
+          Selection.of(graph).running?(graph, :metrics)
         end
       end
     end
