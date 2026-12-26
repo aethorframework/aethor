@@ -108,6 +108,22 @@ RSpec.describe Aethor::Extensions do
     end
   end
 
+  describe ".target" do
+    let(:target) { Struct.new(:name, :report).new("docs", nil) }
+
+    before do
+      described_class.register("sample") { |extension| extension.target(target) }
+    end
+
+    it "finds a target by its name" do
+      expect(described_class.target("docs")).to be(target)
+    end
+
+    it "finds none for another name" do
+      expect(described_class.target("edge")).to be_nil
+    end
+  end
+
   describe ".policy" do
     it "defaults installation_binding to true" do
       expect(described_class.policy(:installation_binding)).to be(true)

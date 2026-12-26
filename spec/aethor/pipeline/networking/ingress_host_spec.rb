@@ -21,7 +21,7 @@ RSpec.describe Aethor::Pipeline::Networking::IngressHost do
   end
 
   it "fits the ingress service to the namespace" do
-    expect(host.fit(compose, network)[:services][:traefik][:command]).to eq(["--providers.docker.network=acme"])
+    expect(host.fit(compose, network)[:services][:traefik][:command]).to include("--providers.docker.network=acme")
   end
 
   it "fits the ingress service to the Docker socket" do

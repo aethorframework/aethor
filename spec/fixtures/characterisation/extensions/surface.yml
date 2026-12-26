@@ -20,8 +20,12 @@ registration:
 - packages
 - policies
 - policy
+- stack_listener
+- stack_listeners
 - static_site_providers
 - static_sites
+- target
+- target_list
 - workspace_section
 - workspace_sections
 adapter_kinds:
@@ -43,7 +47,10 @@ module:
 - policy
 - register
 - reset!
+- stack_listeners
 - static_site_providers
+- target
+- targets
 - workspace_sections
 configuration_kind:
 - name

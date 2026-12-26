@@ -79,6 +79,7 @@ services:
     - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
     - "--providers.file.directory=/certs/dynamic"
     - "--providers.file.watch=true"
+    - "--providers.docker.constraints=Label(`com.docker.compose.project`,`sample`)"
     labels:
       traefik.enable: 'true'
       traefik.http.routers.dashboard.rule: Host(`traefik.sample.localhost`)

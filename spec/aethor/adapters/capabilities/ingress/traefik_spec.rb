@@ -79,7 +79,16 @@ RSpec.describe Aethor::Adapters::Capabilities::Ingress::Traefik do
     end
 
     it "points the Docker provider at the network" do
-      expect(service[:command]).to eq(%w[--providers.docker=true --providers.docker.network=acme])
+      expect(service[:command]).to include("--providers.docker.network=acme")
+    end
+
+    it "keeps the provider to the containers of the workspace's Compose project" do
+      expect(service[:command]).to include("--providers.docker.constraints=Label(`com.docker.compose.project`,`acme`)")
+    end
+
+    it "keeps one constraint when fitted again" do
+      described_class.join_network(service, "acme")
+      expect(service[:command].grep(/constraints/).size).to eq(1)
     end
 
     it "keeps one command key" do

@@ -35,6 +35,16 @@ module Aethor
         @extensions.flat_map(&:static_site_providers)
       end
 
+      # @return [Array<#starting, #stopped>] the listeners of the workspace's stack
+      def stack_listeners
+        @extensions.flat_map(&:stack_listeners)
+      end
+
+      # @return [Array<#name, #report>] the targets of +aethor status+ and +aethor rebuild+, in registration order
+      def targets
+        @extensions.flat_map(&:target_list)
+      end
+
       # @return [Array<String>] the Docker networks the workspace's ingress joins, each once
       def ingress_networks
         @extensions.flat_map(&:ingress_network_names).uniq
