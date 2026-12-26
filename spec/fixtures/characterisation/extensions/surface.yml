@@ -9,8 +9,12 @@ registration:
 - doctor_check_classes
 - doctor_checks
 - finish
+- host_access
+- host_access_providers
 - ingress_network_names
 - ingress_networks
+- ingress_tcp
+- ingress_tcp_list
 - locale_globs
 - locales
 - name
@@ -39,7 +43,9 @@ module:
 - configuration_kind
 - configuration_kinds
 - doctor_check_classes
+- host_access_endpoint
 - ingress_networks
+- ingress_tcp_kinds
 - load!
 - locale_globs
 - pack_file_names

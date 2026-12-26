@@ -1,5 +1,27 @@
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-26
+
+### Added
+
+- `extension.host_access(provider)`: how a capability that publishes no host port is reached from the host, for an
+  extension that turns the `host_ports` policy off. The provider answers `endpoint(name)` with the connection fields
+  that reach it (`host`, `port` and `ssl_mode` of an entry in front of the stacks, or the `command` that opens a
+  way), or nil. The apps portal shows them in place of the host and the port, and keeps the database and its
+  credentials, so a client on the host can connect.
+- `extension.ingress_tcp(*kinds)`: capability kinds, such as `:database`, that the workspace's ingress also routes
+  by TCP. Each module of those capabilities gets an entrypoint on its own port in the ingress, routing every
+  connection to it; nothing is published on the host. An entry in front of the stacks that joins the ingress's
+  network (`extension.ingress_networks`) reaches the capability there. The ingress adapter answers the new optional
+  hook `tcp_route`; Traefik does.
+- The edge routes protocols other than HTTPS by host name. `Edge::Mounts#listeners` gives the host port of each
+  protocol, named by the module that speaks it, and `Edge::Routes#by_name` maps each protocol's host names (such as
+  `postgres.cart.localhost`) to addresses. On that protocol's listener the edge terminates TLS by host name and
+  passes the plain protocol on, so the service needs no TLS. The optional hook `edge_protocols` lists the protocols
+  an adapter routes by name, and it raises `ArgumentError` for any other. The Traefik edge routes `postgres`: it answers Postgres' STARTTLS with options that offer the ALPN
+  name `postgresql` (libpq 17 and later drop a server that offers none they know), so a client connects with
+  `sslmode=require`.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

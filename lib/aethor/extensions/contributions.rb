@@ -60,6 +60,16 @@ module Aethor
         @lists[:target_list]
       end
 
+      # @return [Array<Symbol>] the capability kinds the workspace's ingress also routes by TCP
+      def ingress_tcp_list
+        @lists[:ingress_tcp_list]
+      end
+
+      # @return [Array<#endpoint>] how capabilities with no host port are reached from the host
+      def host_access_providers
+        @lists[:host_access_providers]
+      end
+
       # @return [Array<String>] the Docker networks the workspace's ingress joins
       def ingress_network_names
         @lists[:ingress_network_names]

@@ -106,6 +106,12 @@ RSpec.describe Aethor::Extensions do
       described_class.register("five") { |extension| extension.static_sites(provider) }
       expect(described_class.static_site_providers).to eq([provider])
     end
+
+    it "lists the ingress TCP kinds without duplicates" do
+      described_class.register("seven") { |extension| extension.ingress_tcp(:database, :cache) }
+      described_class.register("eight") { |extension| extension.ingress_tcp(:database) }
+      expect(described_class.ingress_tcp_kinds).to eq(%i[database cache])
+    end
   end
 
   describe ".target" do
@@ -121,6 +127,21 @@ RSpec.describe Aethor::Extensions do
 
     it "finds none for another name" do
       expect(described_class.target("edge")).to be_nil
+    end
+  end
+
+  describe ".host_access_endpoint" do
+    let(:silent) { Class.new { def endpoint(_name) = nil }.new }
+    let(:forward) { Class.new { def endpoint(name) = { command: "aethor forward #{name}" } }.new }
+
+    it "is nil with no provider" do
+      expect(described_class.host_access_endpoint("postgres")).to be_nil
+    end
+
+    it "takes the first provider that knows it" do
+      providers = [silent, forward]
+      described_class.register("sample") { |extension| providers.each { |each| extension.host_access(each) } }
+      expect(described_class.host_access_endpoint("postgres")).to eq(command: "aethor forward postgres")
     end
   end
 

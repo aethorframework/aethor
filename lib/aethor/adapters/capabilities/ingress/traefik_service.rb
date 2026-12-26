@@ -33,6 +33,36 @@ module Aethor
             service[key] = volumes.map { |volume| mount_for(volume, socket) } if volumes.is_a?(Array)
           end
 
+          # Routes every TCP connection on the route's port of the ingress to +target+ on that port: an entrypoint
+          # named after the route, and a catch-all TCP router on the target's labels. Nothing is published on the host.
+          #
+          # @param ingress [Hash] the Compose service of the ingress
+          # @param target [Hash] the Compose service routed to
+          # @param route [#name, #port] the target's module, which names the entrypoint and the router, and its port
+          # @return [void]
+          def tcp_route(ingress, target, route)
+            add_entrypoint(ingress, route)
+            key = target.key?("labels") ? "labels" : :labels
+            target[key] = Hash(target[key]).transform_keys(&:to_s).merge(tcp_labels(route))
+          end
+
+          def add_entrypoint(ingress, route)
+            command = Array(ingress[:command] || ingress["command"])
+            entrypoint = "--entrypoints.#{route.name}.address=:#{route.port}"
+            rewrite_command(ingress, command.include?(entrypoint) ? command : [*command, entrypoint])
+          end
+
+          def tcp_labels(route)
+            name = route.name
+            {
+              "traefik.enable" => "true",
+              "traefik.tcp.routers.#{name}.rule" => "HostSNI(`*`)",
+              "traefik.tcp.routers.#{name}.entrypoints" => name,
+              "traefik.tcp.routers.#{name}.service" => name,
+              "traefik.tcp.services.#{name}.loadbalancer.server.port" => route.port.to_s,
+            }
+          end
+
           # Puts +command+ last, as the Compose file has always listed it.
           def rewrite_command(service, command)
             service.delete("command")
@@ -60,7 +90,13 @@ module Aethor
             volume.sub(DOCKER_SOCKET, socket)
           end
 
-          private_class_method :rewrite_command, :fitted_command, :constraint_flag?, :network_flag, :mount_for
+          private_class_method :add_entrypoint,
+            :constraint_flag?,
+            :fitted_command,
+            :mount_for,
+            :network_flag,
+            :rewrite_command,
+            :tcp_labels
         end
       end
     end

@@ -7,6 +7,7 @@ require "yaml"
 require_relative "../../../extensions"
 require_relative "../../gateway/wiring"
 require_relative "../../networking/engine"
+require_relative "../../networking/ingress_tcp"
 require_relative "../../observability/engine"
 require_relative "../../lock/parser"
 require_relative "../../lock/schema"
@@ -79,7 +80,8 @@ module Aethor
               networks: Aethor::Extensions.ingress_networks,
             )
             fitted = Networking::Engine.fit_ingress(compose: merged, graph:, host:)
-            Networking::Engine.wire_ingress(compose: fitted, graph:, registry: module_binding.registry)
+            wired = Networking::Engine.wire_ingress(compose: fitted, graph:, registry: module_binding.registry)
+            Networking::IngressTcp.new(kinds: Aethor::Extensions.ingress_tcp_kinds).apply(wired, graph)
           end
 
           # @param context [ComposeContext]

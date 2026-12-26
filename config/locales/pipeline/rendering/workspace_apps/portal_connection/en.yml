@@ -8,3 +8,5 @@ en:
           database: Maintenance database
           username: Username
           password: Password
+          ssl_mode: SSL mode
+          command: From this host, run
