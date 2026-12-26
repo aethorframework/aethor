@@ -53,6 +53,38 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalCapabilities do
     it "leaves the port out of the Postgres connection settings" do
       expect(card("postgres").fields.map(&:label)).not_to include("Port")
     end
+
+    context "with an extension that names it at an entry in front of the stacks" do
+      before do
+        allow(Aethor::Extensions)
+          .to receive(:host_access_endpoint)
+          .with("postgres")
+          .and_return(host: "postgres.sample.localhost", port: 5432, ssl_mode: "require", unknown: "left out")
+      end
+
+      it "shows its host, port and SSL mode, then the database and the credentials" do
+        expect(card("postgres").fields.map(&:label))
+          .to eq(["Host name/address", "Port", "SSL mode", "Maintenance database", "Username", "Password"])
+      end
+
+      it "shows the SSL mode the client needs" do
+        expect(card("postgres").fields[2].to_h).to eq(label: "SSL mode", value: "require")
+      end
+    end
+
+    context "with an extension that gives a command to reach it" do
+      before do
+        allow(Aethor::Extensions)
+          .to receive(:host_access_endpoint)
+          .with("postgres")
+          .and_return(command: "aethor forward postgres")
+      end
+
+      it "shows the command in place of the host and the port" do
+        expect(card("postgres").fields.first.to_h)
+          .to eq(label: "From this host, run", value: "aethor forward postgres")
+      end
+    end
   end
 
   it "takes the description of each card from its adapter's manifest" do

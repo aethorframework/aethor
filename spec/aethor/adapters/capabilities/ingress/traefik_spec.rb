@@ -102,6 +102,16 @@ RSpec.describe Aethor::Adapters::Capabilities::Ingress::Traefik do
     end
   end
 
+  describe ".tcp_route" do
+    let(:ingress) { { "command" => [] } }
+    let(:target) { {} }
+
+    it "routes the port of the ingress to the target" do
+      described_class.tcp_route(ingress, target, Data.define(:name, :port).new(name: "postgres", port: 5432))
+      expect(ingress[:command]).to eq(["--entrypoints.postgres.address=:5432"])
+    end
+  end
+
   describe ".certificate_config" do
     it "serves the certificate mounted at /certs" do
       expect(described_class.certificate_config)
@@ -123,6 +133,12 @@ RSpec.describe Aethor::Adapters::Capabilities::Ingress::Traefik do
 
     it "runs the ingress image" do
       expect(service["image"]).to eq(described_class::IMAGE)
+    end
+  end
+
+  describe ".edge_protocols" do
+    it "routes postgres by name" do
+      expect(described_class.edge_protocols).to eq(["postgres"])
     end
   end
 

@@ -7,9 +7,17 @@ RSpec.describe Aethor::Adapters::Capabilities::Ingress::Edge do
     it "adds no extra hosts by default" do
       expect(described_class::Mounts.new(certs_dir: "/certs").extra_hosts).to eq([])
     end
+
+    it "has no listeners by default" do
+      expect(described_class::Mounts.new(certs_dir: "/certs").listeners).to eq({})
+    end
   end
 
   describe "::Routes" do
+    it "routes no host by name by default" do
+      expect(described_class::Routes.new.by_name).to eq({})
+    end
+
     describe "#terminates?" do
       it "is false with no terminated hosts" do
         expect(described_class::Routes.new(terminated_address: "host:1")).not_to be_terminates

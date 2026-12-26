@@ -50,12 +50,30 @@ RSpec.describe Aethor::Extensions::Aggregates do
     end
   end
 
+  describe "#host_access_providers" do
+    let(:first) { Data.define(:host_access_providers).new(%i[forward]) }
+    let(:second) { Data.define(:host_access_providers).new(%i[tunnel]) }
+
+    it "joins the providers of every extension in order" do
+      expect(holder.host_access_providers).to eq(%i[forward tunnel])
+    end
+  end
+
   describe "#ingress_networks" do
     let(:first) { Data.define(:ingress_network_names).new(%w[aethor-edge shared]) }
     let(:second) { Data.define(:ingress_network_names).new(%w[shared other]) }
 
     it "names each network once, in order" do
       expect(holder.ingress_networks).to eq(%w[aethor-edge shared other])
+    end
+  end
+
+  describe "#ingress_tcp_kinds" do
+    let(:first) { Data.define(:ingress_tcp_list).new(%i[database cache]) }
+    let(:second) { Data.define(:ingress_tcp_list).new(%i[database queue]) }
+
+    it "names each kind once, in order" do
+      expect(holder.ingress_tcp_kinds).to eq(%i[database cache queue])
     end
   end
 end

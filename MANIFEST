@@ -351,6 +351,7 @@ lib/aethor/extensions/policies.rb
 lib/aethor/extensions/registry.rb
 lib/aethor/extensions/service.rb
 lib/aethor/extensions/services.rb
+lib/aethor/extensions/stack_declarations.rb
 lib/aethor/extensions/stack_events.rb
 lib/aethor/extensions/static_site.rb
 lib/aethor/extensions/target.rb
@@ -581,6 +582,7 @@ lib/aethor/pipeline/networking/errors.rb
 lib/aethor/pipeline/networking/ingress_adapters.rb
 lib/aethor/pipeline/networking/ingress_host.rb
 lib/aethor/pipeline/networking/ingress_networks.rb
+lib/aethor/pipeline/networking/ingress_tcp.rb
 lib/aethor/pipeline/networking/ingress_wiring.rb
 lib/aethor/pipeline/networking/schema.rb
 lib/aethor/pipeline/networking/service_discovery.rb

@@ -30,6 +30,30 @@ RSpec.describe Aethor::Adapters::Capabilities::Ingress::TraefikEdge do
       expect(service).not_to have_key("extra_hosts")
     end
 
+    it "has no entrypoint by name by default" do
+      expect(service["command"].grep(/postgres/)).to eq([])
+    end
+
+    context "with a Postgres listener" do
+      let(:mounts) { edge::Mounts.new(certs_dir: "/data/edge/certs", listeners: { "postgres" => 15_432 }) }
+
+      it "listens for Postgres on its port" do
+        expect(service["command"]).to include("--entrypoints.postgres.address=:5432")
+      end
+
+      it "publishes it on the host's port" do
+        expect(service["ports"]).to eq(%w[80:80 443:443 15432:5432])
+      end
+    end
+
+    context "with a listener for a protocol it does not route" do
+      let(:mounts) { edge::Mounts.new(certs_dir: "/data/edge/certs", listeners: { "mysql" => 3306 }) }
+
+      it "raises" do
+        expect { service }.to raise_error(ArgumentError, "the Traefik edge does not route mysql by name")
+      end
+    end
+
     context "with extra hosts" do
       let(:mounts) do
         edge::Mounts.new(certs_dir: "/data/edge/certs", extra_hosts: ["host.docker.internal:host-gateway"])
@@ -95,6 +119,47 @@ RSpec.describe Aethor::Adapters::Capabilities::Ingress::TraefikEdge do
 
       it "serves the certificate" do
         expect(config.dig("tls", "certificates")).to eq([{ "certFile" => "/certs/tls.pem" }])
+      end
+    end
+
+    context "with Postgres hosts" do
+      let(:router) { routers["postgres-postgres-cart-localhost"] }
+
+      let(:routes) do
+        edge::Routes.new(by_name: { "postgres" => { "postgres.cart.localhost" => "cart-ingress:5432" } })
+      end
+
+      it "routes the host by SNI on the Postgres entrypoint" do
+        expect(router).to include("rule" => "HostSNI(`postgres.cart.localhost`)", "entryPoints" => ["postgres"])
+      end
+
+      it "terminates TLS with Postgres' options" do
+        expect(router["tls"]).to eq("options" => "edge-postgres")
+      end
+
+      it "offers the postgresql ALPN protocol" do
+        expect(config.dig("tls", "options", "edge-postgres")).to eq("alpnProtocols" => ["postgresql"])
+      end
+
+      it "serves the certificate" do
+        expect(config.dig("tls", "certificates")).to eq([{ "certFile" => "/certs/tls.pem" }])
+      end
+
+      it "sends the host to its address" do
+        expect(config.dig("tcp", "services", "postgres-postgres-cart-localhost", "loadBalancer", "servers"))
+          .to eq([{ "address" => "cart-ingress:5432" }])
+      end
+
+      it "offers no HTTP options while it terminates no host" do
+        expect(config.dig("tls", "options")).not_to have_key("edge-terminated")
+      end
+    end
+
+    context "with hosts of a protocol it does not route" do
+      let(:routes) { edge::Routes.new(by_name: { "mysql" => { "mysql.cart.localhost" => "cart-ingress:3306" } }) }
+
+      it "raises" do
+        expect { config }.to raise_error(ArgumentError, "the Traefik edge does not route mysql by name")
       end
     end
   end

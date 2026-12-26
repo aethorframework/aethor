@@ -111,6 +111,21 @@ module Aethor
         targets.find { |target| target.name.to_s == name.to_s }
       end
 
+      # @return [Array<Symbol>] capability kinds registered with +extension.ingress_tcp+
+      def ingress_tcp_kinds
+        registry.ingress_tcp_kinds
+      end
+
+      # @param name [String] a capability's module
+      # @return [Hash{Symbol => Object}, nil] how it is reached from the host, from the first provider that knows
+      def host_access_endpoint(name)
+        registry
+          .host_access_providers
+          .lazy
+          .filter_map { |provider| provider.endpoint(name) }
+          .first
+      end
+
       # @return [Array<String>] networks registered with +extension.ingress_networks+
       def ingress_networks
         registry.ingress_networks

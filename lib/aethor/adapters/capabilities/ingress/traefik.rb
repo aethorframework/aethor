@@ -56,6 +56,16 @@ module Aethor
               TraefikService.join_network(service, network)
             end
 
+            # Routes every TCP connection on the route's port of the ingress to +target+ ({TraefikService}).
+            #
+            # @param ingress [Hash] the Compose service of the ingress
+            # @param target [Hash] the Compose service routed to
+            # @param route [#name, #port]
+            # @return [void]
+            def tcp_route(ingress, target, route)
+              TraefikService.tcp_route(ingress, target, route)
+            end
+
             # The Compose service of the edge in front of the workspaces ({TraefikEdge}).
             #
             # @param mounts [Edge::Mounts]
@@ -70,6 +80,13 @@ module Aethor
             # @return [Hash]
             def edge_config(routes)
               TraefikEdge.config(routes, certificate_config)
+            end
+
+            # The protocols the edge routes by name ({Edge::Routes#by_name}), named by the module that speaks each.
+            #
+            # @return [Array<String>]
+            def edge_protocols
+              TraefikEdge::PROTOCOLS.keys
             end
 
             # @return [Hash] the dynamic configuration that makes the ingress serve the certificate

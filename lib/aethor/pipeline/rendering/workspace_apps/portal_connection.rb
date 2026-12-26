@@ -2,6 +2,7 @@
 
 require "cgi"
 
+require_relative "../../../extensions"
 require_relative "schema"
 
 module Aethor
@@ -15,6 +16,8 @@ module Aethor
 
           # One labelled value, both escaped for HTML.
           Field = Data.define(:label, :value)
+          # What an extension may say reaches a capability from the host, in this order.
+          ENDPOINT_FIELDS = %i[host port ssl_mode command].freeze
 
           module_function
 
@@ -23,15 +26,27 @@ module Aethor
           # @param credentials [#user, #password, nil]
           # @return [Array<Field>] host, port, maintenance database, username and password; a value
           #   that is not known is left out
-          def fields(host:, port:, credentials:)
+          # @param endpoint [Hash{Symbol => Object}] how it is reached ({.endpoint})
+          # @param credentials [#user, #password, nil]
+          # @return [Array<Field>]
+          def fields(endpoint:, credentials:)
             values = {
-              host:,
-              port:,
+              **endpoint,
               database: Schema::DATABASE_MAINTENANCE_DB,
               username: credentials&.user,
               password: credentials&.password,
             }
             values.filter_map { |key, value| field(key, value) }
+          end
+
+          # @param name [String] the capability's module
+          # @param host [String]
+          # @param port [Integer, nil] the host port, nil while the stack publishes none
+          # @return [Hash{Symbol => Object}] the host and its port; with no port, the fields an extension says reach it
+          #   from the host (+extension.host_access+), in their place
+          def endpoint_for(name, host, port)
+            reached = Aethor::Extensions.host_access_endpoint(name) unless port
+            reached ? reached.slice(*ENDPOINT_FIELDS) : { host:, port: }
           end
 
           # @param key [Symbol]

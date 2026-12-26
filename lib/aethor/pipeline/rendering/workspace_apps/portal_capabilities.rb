@@ -144,10 +144,13 @@ module Aethor
               host = "#{name}.#{site.domain}"
               return Reach.new(href: CGI.escapeHTML("https://#{host}"), fields: []) if entry.https_link?
 
-              Reach.new(
-                href: nil,
-                fields: PortalConnection.fields(host:, port: entry.published_port, credentials: site.credentials)
-              )
+              Reach.new(href: nil, fields: connection(name, host, entry))
+            end
+
+            # The connection fields of a capability reached by host and port, or through an extension's command.
+            def connection(name, host, entry)
+              endpoint = PortalConnection.endpoint_for(name, host, entry.published_port)
+              PortalConnection.fields(endpoint:, credentials: site.credentials)
             end
           end
 

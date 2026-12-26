@@ -4,6 +4,7 @@ require_relative "../adapters/hooks"
 require_relative "../adapters/registry"
 require_relative "configuration_kind"
 require_relative "contributions"
+require_relative "stack_declarations"
 require_relative "errors"
 require_relative "pack_files"
 require_relative "target"
@@ -15,11 +16,10 @@ module Aethor
     # What one extension contributes. Built by the block passed to {Extensions.register}.
     class Extension
       include Contributions
+      include StackDeclarations
 
       # The kinds of adapter an extension may add, as {Aethor::Adapters::Registry} names them.
       ADAPTER_KINDS = Aethor::Adapters::Registry.extension_kinds.freeze
-      # What Docker accepts as the name of a network.
-      NETWORK_NAME = /\A[a-zA-Z0-9][a-zA-Z0-9_.-]*\z/
 
       # @return [String]
       attr_reader :name
@@ -104,43 +104,6 @@ module Aethor
         static_site_providers << provider
       end
 
-      # Declares a target of +aethor status+ and +aethor rebuild+ besides the stack's services (see {Target}).
-      #
-      # @param target [#name, #report]
-      # @return [void]
-      # @raise [Error] when the target is not valid
-      def target(target)
-        target_list << Target.validate(target)
-      end
-
-      # Declares Docker networks, made outside the workspace, that the workspace's ingress joins, so that an
-      # entry the extension runs in front of the stacks reaches it there (see {Pipeline::Networking::IngressNetworks}).
-      #
-      # @param names [Array<String>]
-      # @return [void]
-      # @raise [Error] when a name is not a Docker network name
-      def ingress_networks(*names)
-        invalid = names.reject { |name| name.is_a?(String) && name.match?(NETWORK_NAME) }
-        raise Error, "invalid ingress network names: #{invalid.join(", ")}" unless invalid.empty?
-
-        ingress_network_names.concat(names)
-      end
-
-      # Declares a listener of the workspace's stack: aethor calls its +starting(event)+ before an action that
-      # starts containers, its +started(event)+ after that action succeeded, and its +stopped(event)+ after the whole
-      # stack stopped (see {StackEvents}).
-      #
-      # @param listener [#starting, #started, #stopped] answers one of them or more
-      # @return [void]
-      # @raise [Error] when the listener answers none
-      def stack_listener(listener)
-        unless %i[starting started stopped].any? { |name| Aethor::Adapters::Hooks.answers?(listener, name) }
-          raise Error, "stack listener must respond to starting, started or stopped"
-        end
-
-        stack_listeners << listener
-      end
-
       # Declares a configuration kind: a directory of +.aethor/+, next to +workspace.yml+, together with
       # its contract, resolver, reconcile target and inventory (see {ConfigurationKind}).
       #
@@ -188,6 +151,8 @@ module Aethor
           ingress_network_names,
           stack_listeners,
           target_list,
+          host_access_providers,
+          ingress_tcp_list,
           configuration_kinds,
           adapter_registrations,
           @lists,
