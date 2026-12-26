@@ -31,4 +31,31 @@ RSpec.describe Aethor::Cli::Commands::Local::Status do
       expect(status).to have_received(:call).with(hash_including(service: "cart"))
     end
   end
+
+  context "with the name of an extension's target" do
+    let(:target) { Struct.new(:name, :report).new("edge", nil) }
+
+    before do
+      allow(Aethor::Workspace::Apps::AppResolver).to receive(:known?).with("edge").and_return(false)
+      allow(Aethor::Extensions).to receive(:target).with("edge").and_return(target)
+      allow(Aethor::Interactors::Steps::Targets::Detail).to receive(:call).and_return(Interactor::Context.new)
+    end
+
+    it "runs the target's status" do
+      described_class.start(%w[status edge])
+      expect(Aethor::Interactors::Steps::Targets::Detail).to have_received(:call).with(hash_including(target:))
+    end
+  end
+
+  context "with a service named like a target" do
+    before do
+      allow(Aethor::Workspace::Apps::AppResolver).to receive_messages(known?: true, resolve_one: [:ok, "edge"])
+      allow(Aethor::Extensions).to receive(:target)
+    end
+
+    it "runs the service's status" do
+      described_class.start(%w[status edge])
+      expect(status).to have_received(:call).with(hash_including(service: "edge"))
+    end
+  end
 end

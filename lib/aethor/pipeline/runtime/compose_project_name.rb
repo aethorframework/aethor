@@ -59,10 +59,18 @@ module Aethor
           File.expand_path(Array(artifact_path).fetch(0) { Discovery.default_compose_path })
         end
 
+        # A Compose file named outside a product pack is no workspace's stack (an extension's own project, such as
+        # an entry in front of several stacks): without a pack there is no stack to compare it with.
+        #
         # @param artifact_path [String, Pathname, nil]
         # @return [Boolean]
+        # @raise [Pack::ValidationError] when no file is named and there is no product pack
         def platform_compose?(artifact_path)
           expanded_path(artifact_path) == File.expand_path(Discovery.default_compose_path)
+        rescue Pack::ValidationError
+          raise unless artifact_path
+
+          false
         end
       end
     end

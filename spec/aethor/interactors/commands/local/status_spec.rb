@@ -11,8 +11,10 @@ RSpec.describe Aethor::Interactors::Commands::Local::Status do
 
   def discover = Aethor::Interactors::Steps::Stack::Discover
 
+  def summary = Aethor::Interactors::Steps::Targets::Summary
+
   before do
-    [status, inspect_stage, discover].each { |step| allow(step).to receive(:call!) }
+    [status, inspect_stage, discover, summary].each { |step| allow(step).to receive(:call!) }
     allow(Aethor::Interactors::Concerns::DiscoveryGate).to receive(:enabled?).and_return(discovery)
   end
 
@@ -27,6 +29,17 @@ RSpec.describe Aethor::Interactors::Commands::Local::Status do
 
     it "does not print the observed resources" do
       expect(inspect_stage).not_to have_received(:call!)
+    end
+
+    it "prints the summary of the extensions' targets" do
+      expect(summary).to have_received(:call!)
+    end
+  end
+
+  context "with one service" do
+    it "prints no target" do
+      described_class.call(service: "cart")
+      expect(summary).not_to have_received(:call!)
     end
   end
 

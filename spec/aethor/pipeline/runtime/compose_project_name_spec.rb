@@ -60,6 +60,21 @@ RSpec.describe Aethor::Pipeline::Runtime::ComposeProjectName do
     it "is nil for another Compose file" do
       expect(described_class.for(File.join(root, "other.compose.yml"))).to be_nil
     end
+
+    context "without a product pack" do
+      before do
+        allow(Aethor::Pipeline::Runtime::Discovery).to receive(:default_compose_path)
+          .and_raise(Aethor::Pipeline::Pack::ValidationError, ["product pack missing"])
+      end
+
+      it "is nil for a Compose file named outside it" do
+        expect(described_class.for(File.join(root, "edge", "compose.yml"))).to be_nil
+      end
+
+      it "still needs the pack for the platform Compose file" do
+        expect { described_class.for(nil) }.to raise_error(Aethor::Pipeline::Pack::ValidationError)
+      end
+    end
   end
 
   describe ".ensure_current!" do

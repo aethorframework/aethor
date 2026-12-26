@@ -5,8 +5,9 @@ en:
         status:
           desc: Display runtime status
           long_desc: |-
-            Show the state, health, ports and uptime of every service, or of APP. With -v, also the
-            reconcile target, each resource and the %{discovery} catalog.
+            Show the state, health, ports and uptime of every service and what extensions add, or
+            the detail of APP (exit 1 when an added one is not healthy). With -v, also the reconcile
+            target, each resource and the %{discovery} catalog.
           examples:
             - aethor status
             - aethor status cart

@@ -106,6 +106,7 @@ config/locales/interactors/steps/stack/soft_purge/en.yml
 config/locales/interactors/steps/stack/soft_start/en.yml
 config/locales/interactors/steps/stack/start/en.yml
 config/locales/interactors/steps/stack/status/en.yml
+config/locales/interactors/steps/targets/rebuild/en.yml
 config/locales/interactors/steps/workspace/append_repository/en.yml
 config/locales/interactors/steps/workspace/declare_repositories/en.yml
 config/locales/interactors/steps/workspace/drop_repository/en.yml
@@ -324,6 +325,7 @@ lib/aethor/cli/helpers/README.md
 lib/aethor/cli/helpers/argv_normalizer.rb
 lib/aethor/cli/namespace.rb
 lib/aethor/cli/public_contract.rb
+lib/aethor/cli/target_lookup.rb
 lib/aethor/config/README.md
 lib/aethor/config/entries/README.md
 lib/aethor/config/entries/discovery_registration.rb
@@ -348,7 +350,9 @@ lib/aethor/extensions/policies.rb
 lib/aethor/extensions/registry.rb
 lib/aethor/extensions/service.rb
 lib/aethor/extensions/services.rb
+lib/aethor/extensions/stack_events.rb
 lib/aethor/extensions/static_site.rb
+lib/aethor/extensions/target.rb
 lib/aethor/extensions/workspace_section.rb
 lib/aethor/host/README.md
 lib/aethor/host/adapter_tools.rb
@@ -398,6 +402,7 @@ lib/aethor/interactors/concerns/reconcile_support.rb
 lib/aethor/interactors/concerns/renamed_stack_retire.rb
 lib/aethor/interactors/concerns/spinner_heartbeat.rb
 lib/aethor/interactors/concerns/staged_stack_start.rb
+lib/aethor/interactors/concerns/target_reports.rb
 lib/aethor/interactors/concerns/tls_ca_install.rb
 lib/aethor/interactors/steps/README.md
 lib/aethor/interactors/steps/apps/README.md
@@ -456,6 +461,10 @@ lib/aethor/interactors/steps/stack/soft_purge.rb
 lib/aethor/interactors/steps/stack/soft_start.rb
 lib/aethor/interactors/steps/stack/start.rb
 lib/aethor/interactors/steps/stack/status.rb
+lib/aethor/interactors/steps/targets/README.md
+lib/aethor/interactors/steps/targets/detail.rb
+lib/aethor/interactors/steps/targets/rebuild.rb
+lib/aethor/interactors/steps/targets/summary.rb
 lib/aethor/interactors/steps/workspace/README.md
 lib/aethor/interactors/steps/workspace/append_repository.rb
 lib/aethor/interactors/steps/workspace/declare_repositories.rb

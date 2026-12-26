@@ -95,6 +95,22 @@ module Aethor
         registry.static_site_providers
       end
 
+      # @return [Array<#starting, #stopped>] listeners registered with +extension.stack_listener+
+      def stack_listeners
+        registry.stack_listeners
+      end
+
+      # @return [Array<#name, #report>] targets registered with +extension.target+
+      def targets
+        registry.targets
+      end
+
+      # @param name [String, nil]
+      # @return [#name, #report, nil] the target named +name+
+      def target(name)
+        targets.find { |target| target.name.to_s == name.to_s }
+      end
+
       # @return [Array<String>] networks registered with +extension.ingress_networks+
       def ingress_networks
         registry.ingress_networks

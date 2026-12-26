@@ -2,9 +2,11 @@
 
 require_relative "../../../adapters/registry"
 require_relative "../../command"
+require_relative "../../target_lookup"
 require_relative "../../concerns/reconcile_mode"
 require_relative "../../concerns/resolves_apps_application"
 require_relative "../../../interactors/commands/local/status"
+require_relative "../../../interactors/steps/targets/detail"
 
 module Aethor
   module Cli
@@ -21,6 +23,9 @@ module Aethor
             discovery: ::Aethor::Adapters::Registry.default_adapter(:discovery).display_name,
           )
           def status(app = nil)
+            target = TargetLookup.find(app)
+            return run_interactor(Interactors::Steps::Targets::Detail, target:) if target
+
             run_interactor(
               Interactors::Commands::Local::Status,
               service: named_application(app),

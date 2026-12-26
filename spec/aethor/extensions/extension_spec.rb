@@ -67,6 +67,43 @@ RSpec.describe Aethor::Extensions::Extension do
     end
   end
 
+  describe "#target" do
+    let(:target) { Struct.new(:name, :report).new("docs", nil) }
+
+    it "records the target" do
+      extension.target(target)
+      expect(extension.target_list).to eq([target])
+    end
+
+    it "refuses a target that is not valid" do
+      expect { extension.target(Object.new) }.to raise_error(Aethor::Extensions::Error, /name and report/)
+    end
+
+    it "freezes the targets with the extension" do
+      extension.target(target)
+      expect(extension.finish.target_list).to be_frozen
+    end
+  end
+
+  describe "#stack_listener" do
+    let(:listener) { Class.new { def stopped(event) = event }.new }
+
+    it "records the listener" do
+      extension.stack_listener(listener)
+      expect(extension.stack_listeners).to eq([listener])
+    end
+
+    it "refuses a listener that answers neither hook" do
+      expect { extension.stack_listener(Object.new) }
+        .to raise_error(Aethor::Extensions::Error, /must respond to starting or stopped/)
+    end
+
+    it "freezes the listeners with the extension" do
+      extension.stack_listener(listener)
+      expect(extension.finish.stack_listeners).to be_frozen
+    end
+  end
+
   describe "#ingress_networks" do
     it "records the names" do
       extension.ingress_networks("aethor-edge", "shared_net.1")

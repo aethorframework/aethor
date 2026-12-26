@@ -1,10 +1,12 @@
 # frozen_string_literal: true
 
+require_relative "../adapters/hooks"
 require_relative "../adapters/registry"
 require_relative "configuration_kind"
 require_relative "contributions"
 require_relative "errors"
 require_relative "pack_files"
+require_relative "target"
 require_relative "workspace_section"
 require_relative "policies"
 
@@ -102,6 +104,15 @@ module Aethor
         static_site_providers << provider
       end
 
+      # Declares a target of +aethor status+ and +aethor rebuild+ besides the stack's services (see {Target}).
+      #
+      # @param target [#name, #report]
+      # @return [void]
+      # @raise [Error] when the target is not valid
+      def target(target)
+        target_list << Target.validate(target)
+      end
+
       # Declares Docker networks, made outside the workspace, that the workspace's ingress joins, so that an
       # entry the extension runs in front of the stacks reaches it there (see {Pipeline::Networking::IngressNetworks}).
       #
@@ -113,6 +124,20 @@ module Aethor
         raise Error, "invalid ingress network names: #{invalid.join(", ")}" unless invalid.empty?
 
         ingress_network_names.concat(names)
+      end
+
+      # Declares a listener of the workspace's stack: aethor calls its +starting(event)+ before an action that
+      # starts containers and its +stopped(event)+ after the whole stack stopped (see {StackEvents}).
+      #
+      # @param listener [#starting, #stopped] answers one of them, or both
+      # @return [void]
+      # @raise [Error] when the listener answers neither
+      def stack_listener(listener)
+        unless %i[starting stopped].any? { |name| Aethor::Adapters::Hooks.answers?(listener, name) }
+          raise Error, "stack listener must respond to starting or stopped"
+        end
+
+        stack_listeners << listener
       end
 
       # Declares a configuration kind: a directory of +.aethor/+, next to +workspace.yml+, together with
@@ -160,6 +185,8 @@ module Aethor
           workspace_sections,
           static_site_providers,
           ingress_network_names,
+          stack_listeners,
+          target_list,
           configuration_kinds,
           adapter_registrations,
           @lists,

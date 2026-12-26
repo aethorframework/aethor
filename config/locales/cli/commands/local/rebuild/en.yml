@@ -6,7 +6,8 @@ en:
           desc: Rebuild an application image
           long_desc: |-
             Rebuild the image of APP from scratch and recreate its container; the stack must be
-            running. APP defaults to the service of the current directory, or to the only one.
+            running. APP defaults to the service of the current directory, or to the only one, and
+            may name what an extension adds (aethor status lists it).
           examples:
             - aethor rebuild
             - aethor rebuild cart

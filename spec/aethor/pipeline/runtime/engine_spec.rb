@@ -58,6 +58,19 @@ RSpec.describe Aethor::Pipeline::Runtime::Engine do
       end
     end
 
+    context "with stack listeners" do
+      before do
+        artifact.write("services: {}\n")
+        allow(Aethor::Extensions).to receive(:stack_listeners).and_return([:listener])
+        allow(Aethor::Extensions::StackEvents).to receive(:around).and_call_original
+      end
+
+      it "runs the action through them" do
+        described_class.execute_defaults(action: :up, services: %w[web], artifact_path: artifact)
+        expect(Aethor::Extensions::StackEvents).to have_received(:around).with(:up, %w[web], [:listener])
+      end
+    end
+
     context "when the artifact is missing" do
       it "renders and writes it before running" do
         described_class.execute_defaults(action: :down, artifact_path: artifact)

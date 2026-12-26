@@ -2,6 +2,8 @@
 
 require "pathname"
 
+require_relative "../../extensions"
+require_relative "../../extensions/stack_events"
 require_relative "../graph/builder"
 require_relative "../rendering/engine"
 require_relative "discovery"
@@ -22,8 +24,9 @@ module Aethor
           # @return [ExecuteResult]
           def execute_defaults(action:, services: [], **opts)
             options = ExecuteOptions.new(**opts)
-            runtime_id, artifact_ref = with_runtime { options.prepare(action, ComposeArtifact) }
-            Registry.call(runtime_id, options.request(action:, services:, path: artifact_ref.path))
+            Aethor::Extensions::StackEvents.around(action, services, Aethor::Extensions.stack_listeners) do
+              run_defaults(action, services, options)
+            end
           end
 
           # Re-renders the default compose artifact (TLS provision included).
@@ -45,6 +48,15 @@ module Aethor
           end
 
           private
+
+          # @param action [Symbol]
+          # @param services [Array<String>]
+          # @param options [ExecuteOptions]
+          # @return [ExecuteResult]
+          def run_defaults(action, services, options)
+            runtime_id, artifact_ref = with_runtime { options.prepare(action, ComposeArtifact) }
+            Registry.call(runtime_id, options.request(action:, services:, path: artifact_ref.path))
+          end
 
           # @param artifact_path [String, Pathname, nil]
           # @return [Array(Symbol, ArtifactRef)]
