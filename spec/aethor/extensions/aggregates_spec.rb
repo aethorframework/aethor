@@ -22,6 +22,7 @@ RSpec.describe Aethor::Extensions::Aggregates do
       locale_globs
       pack_file_names
       static_site_providers
+      stack_listeners
       configuration_kinds
     ]
   end
@@ -32,10 +33,20 @@ RSpec.describe Aethor::Extensions::Aggregates do
     locale_globs
     pack_file_names
     static_site_providers
+    stack_listeners
     configuration_kinds
   ].each do |list|
     it "joins the #{list} of every extension in order" do
       expect(holder.public_send(list)).to eq([:"#{list}_one", :"#{list}_two"])
+    end
+  end
+
+  describe "#targets" do
+    let(:first) { Data.define(:target_list).new(%i[edge]) }
+    let(:second) { Data.define(:target_list).new(%i[docs]) }
+
+    it "joins the targets of every extension in order" do
+      expect(holder.targets).to eq(%i[edge docs])
     end
   end
 

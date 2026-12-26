@@ -3,6 +3,7 @@
 require_relative "../service"
 require_relative "edge"
 require_relative "traefik_edge"
+require_relative "traefik_service"
 
 module Aethor
   module Adapters
@@ -17,8 +18,6 @@ module Aethor
           DASHBOARD_SERVICE = "api@internal"
           # What the ingress service sees inside its container.
           CONTAINER = {
-            docker_socket: "/var/run/docker.sock",
-            network_flag: "--providers.docker.network=",
             cert_file: "/certs/tls.pem",
             key_file: "/certs/tls-key.pem",
           }.freeze
@@ -44,19 +43,17 @@ module Aethor
             # @param socket [String] the socket of the active Docker context
             # @return [void]
             def use_docker_socket(service, socket)
-              key = service.key?(:volumes) ? :volumes : "volumes"
-              volumes = service[key]
-              service[key] = volumes.map { |volume| mount_for(volume, socket) } if volumes.is_a?(Array)
+              TraefikService.use_docker_socket(service, socket)
             end
 
-            # Makes the Docker provider watch the Compose network named +network+.
+            # Makes the Docker provider watch the Compose network named +network+, and only the containers of the
+            # Compose project of that name ({TraefikService}).
             #
             # @param service [Hash] the Compose service of the ingress
-            # @param network [String]
+            # @param network [String] the workspace namespace: its Compose network and project
             # @return [void]
             def join_network(service, network)
-              command = service[:command] || service["command"]
-              rewrite_command(service, command.map { |arg| network_flag(arg, network) }) if command.is_a?(Array)
+              TraefikService.join_network(service, network)
             end
 
             # The Compose service of the edge in front of the workspaces ({TraefikEdge}).
@@ -105,23 +102,6 @@ module Aethor
             end
 
             private
-
-            # Puts +command+ last, as the Compose file has always listed it.
-            def rewrite_command(service, command)
-              service.delete("command")
-              service.delete(:command)
-              service[:command] = command
-            end
-
-            def mount_for(volume, socket)
-              mounted = CONTAINER[:docker_socket]
-              volume.is_a?(String) && volume.start_with?("#{mounted}:") ? volume.sub(mounted, socket) : volume
-            end
-
-            def network_flag(arg, network)
-              flag = CONTAINER[:network_flag]
-              arg.is_a?(String) && arg.start_with?(flag) ? "#{flag}#{network}" : arg
-            end
 
             def router_labels(router, host)
               {

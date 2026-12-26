@@ -1,0 +1,6 @@
+en:
+  interactors:
+    steps:
+      targets:
+        rebuild:
+          not_rebuildable: "%{name} cannot be rebuilt"

@@ -2,7 +2,7 @@ Usage:  aethor rebuild [APP]
 
 Rebuild the image of APP from scratch and recreate its container; the stack
 must be running. APP defaults to the service of the current directory, or to
-the only one.
+the only one, and may name what an extension adds (aethor status lists it).
 
 Examples:
   aethor rebuild

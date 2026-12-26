@@ -50,6 +50,16 @@ module Aethor
         @lists[:static_site_providers]
       end
 
+      # @return [Array<#starting, #stopped>] the listeners of the workspace's stack
+      def stack_listeners
+        @lists[:stack_listeners]
+      end
+
+      # @return [Array<#name, #report>] the targets of +aethor status+ and +aethor rebuild+
+      def target_list
+        @lists[:target_list]
+      end
+
       # @return [Array<String>] the Docker networks the workspace's ingress joins
       def ingress_network_names
         @lists[:ingress_network_names]

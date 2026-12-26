@@ -1,5 +1,29 @@
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-26
+
+### Added
+
+- `extension.stack_listener(listener)`: aethor calls the listener's `starting(event)` before an action that starts
+  the workspace's containers (`up`, `restart`), its `started(event)` after that action succeeded, and its
+  `stopped(event)` after the whole stack stopped (`stop`, `down`, `purge`), so an extension can prepare what the stack needs outside it, such as a network made elsewhere,
+  and release it after. The event names the action and its services. A listener that cannot do its part raises
+  `NetworkingError`, and the action fails as a render does.
+
+- `extension.target(target)`: a part of the workspace or of the host that an extension adds to `aethor status` and
+  `aethor rebuild` besides the stack's services. `aethor status` prints each target's summary after the services;
+  `aethor status NAME` prints its detail and exits 1 when it is not healthy, so a CI job can run it as a check;
+  `aethor rebuild NAME` rebuilds it when the target can be. A service of `workspace.yml` with the same name wins.
+
+### Fixed
+
+- The Traefik ingress reads the labels of its own workspace's containers only
+  (`--providers.docker.constraints` on the Compose project). Its Docker provider read every container on the host,
+  so two workspaces up at once each saw the other's routers, both named `dashboard` and possibly services of the same
+  name, and Traefik dropped every router defined twice: each workspace answered 404.
+- A runtime request for a Compose file named outside a product pack (an extension's own project) no longer stops
+  on the missing pack while aethor tells it apart from the workspace's stack: without a pack, it is not that stack.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added
