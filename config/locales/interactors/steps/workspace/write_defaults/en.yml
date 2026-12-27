@@ -1,0 +1,6 @@
+en:
+  interactors:
+    steps:
+      workspace:
+        write_defaults:
+          refused: "Left aethor's defaults in place: %{reason}"

@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-27
+
+### Fixed
+
+- What aethor ran from its packaged defaults was not in any file: a `workspace.yml` without `network`, `policy` or
+  `capabilities` (and no `local.yml`) ran the example pack's, and the choices `host.yml` does not make came from
+  `examples/host.yml`. `aethor migrate` and `aethor init` now write them (the sections into `workspace.yml`, line
+  by line; the host's choices into `host.yml`) as they run, so they can be read and changed there, and
+  `aethor doctor` (`local_configuration`) names each one still taken from the defaults.
+
+### Deprecated
+
+- The packaged defaults of a pack's contract: from 0.11, a `workspace.yml` without `capabilities` is refused (run
+  `aethor migrate`), and `capabilities: {}` means none.
+
 ## [0.10.1] - 2026-12-27
 
 ### Fixed

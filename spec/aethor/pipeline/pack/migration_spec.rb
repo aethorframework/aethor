@@ -107,4 +107,26 @@ RSpec.describe Aethor::Pipeline::Pack::Migration do
       expect(described_class.plan(root)).not_to be_needed
     end
   end
+
+  describe "a workspace.yml that leaves its contract to aethor's defaults" do
+    subject(:plan) { described_class.plan(root) }
+
+    before do
+      FileUtils.rm(File.join(pack_dir, "local.yml"))
+      plan.apply!
+    end
+
+    it "writes the example's sections into workspace.yml" do
+      expect(YAML.safe_load_file(File.join(pack_dir, "workspace.yml")).keys)
+        .to include("network", "policy", "capabilities")
+    end
+
+    it "writes the host's defaults into host.yml" do
+      expect(host_file.read.keys).to include("runtime", "ingress", "dns", "tls")
+    end
+
+    it "leaves nothing to aethor's defaults" do
+      expect(described_class.plan(root)).not_to be_needed
+    end
+  end
 end

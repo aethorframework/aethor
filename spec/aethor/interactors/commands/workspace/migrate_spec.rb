@@ -13,10 +13,21 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Migrate do
     end
   end
 
-  context "without local.yml" do
+  context "without local.yml, and a host.yml that says nothing" do
+    it "writes the host's choices aethor took from its defaults" do
+      migrate
+      expect(Aethor::Config::HostFile.default.read).to include("runtime" => "docker", "tls" => "mkcert")
+    end
+  end
+
+  context "when the pack and host.yml say everything" do
+    before do
+      migrate
+    end
+
     it "says there is nothing to migrate" do
       migrate
-      expect(shell.lines).to include(a_string_including("Nothing to migrate"))
+      expect(shell.lines.last).to include("Nothing to migrate")
     end
   end
 

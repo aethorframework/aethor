@@ -3,6 +3,7 @@
 require_relative "phase"
 require_relative "../profile/select"
 require_relative "../workspace/prepare"
+require_relative "../workspace/write_defaults"
 require_relative "../../../pipeline/pack/active_profile"
 require_relative "../../../pipeline/product_root"
 
@@ -10,7 +11,7 @@ module Aethor
   module Interactors
     module Steps
       module Init
-        # The pack (seeded when missing) and the local profile.
+        # The pack (seeded when missing, with what it leaves to aethor's defaults written) and the local profile.
         class Workspace < Phase
           SCOPE = "interactors.steps.init.workspace"
 
@@ -28,7 +29,7 @@ module Aethor
           end
           private_constant :HomePath
 
-          flow Steps::Workspace::Prepare, Steps::Profile::Select
+          flow Steps::Workspace::Prepare, Steps::Workspace::WriteDefaults, Steps::Profile::Select
 
           private
 

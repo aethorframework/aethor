@@ -114,6 +114,7 @@ config/locales/interactors/steps/workspace/prepare/en.yml
 config/locales/interactors/steps/workspace/rebind/en.yml
 config/locales/interactors/steps/workspace/remove_artifacts/en.yml
 config/locales/interactors/steps/workspace/seed/en.yml
+config/locales/interactors/steps/workspace/write_defaults/en.yml
 config/locales/interactors/steps/workstation/bootstrap/gate/en.yml
 config/locales/interactors/steps/workstation/bootstrap/persist/en.yml
 config/locales/interactors/steps/workstation/install_tools/en.yml
@@ -483,6 +484,7 @@ lib/aethor/interactors/steps/workspace/prepare.rb
 lib/aethor/interactors/steps/workspace/rebind.rb
 lib/aethor/interactors/steps/workspace/remove_artifacts.rb
 lib/aethor/interactors/steps/workspace/seed.rb
+lib/aethor/interactors/steps/workspace/write_defaults.rb
 lib/aethor/interactors/steps/workstation/README.md
 lib/aethor/interactors/steps/workstation/bootstrap/README.md
 lib/aethor/interactors/steps/workstation/bootstrap/consent.rb
@@ -638,6 +640,7 @@ lib/aethor/pipeline/pack/machine_skip.rb
 lib/aethor/pipeline/pack/migration.rb
 lib/aethor/pipeline/pack/migration/README.md
 lib/aethor/pipeline/pack/migration/app_rename.rb
+lib/aethor/pipeline/pack/migration/defaults.rb
 lib/aethor/pipeline/pack/migration/legacy_profile.rb
 lib/aethor/pipeline/pack/paths.rb
 lib/aethor/pipeline/pack/platform_document.rb
