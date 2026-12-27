@@ -62,6 +62,7 @@ module Characterisation
     # Step class name under Interactors::Steps => what it says and sets.
     STEPS = {
       "Workspace::Prepare" => ->(context) {},
+      "Workspace::WriteDefaults" => ->(context) {},
       "Profile::Select" => ->(context) { context.shell.say_status(:ok, "Switched to profile default", :green) },
       "Workstation::PackageManager" => ->(context) {},
       "Workstation::InstallTools" => lambda do |context|

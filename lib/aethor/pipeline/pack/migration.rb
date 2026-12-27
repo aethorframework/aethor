@@ -9,6 +9,7 @@ require_relative "../../support/yaml_writer"
 require_relative "local_source"
 require_relative "machine_skip"
 require_relative "migration/app_rename"
+require_relative "migration/defaults"
 require_relative "migration/legacy_profile"
 require_relative "paths"
 require_relative "schema"
@@ -22,7 +23,8 @@ module Aethor
       # +workspace.yml+ (the sections it lacks, written line by line so its comments stay), each other profile
       # becomes a variant in +profiles/+, +services.skip+ goes to +.aethor/state/skip+, and +local.yml+ is
       # removed. The tools of +host.tools+ are no longer installed; the plan names them. In each service's checkout,
-      # the names of an earlier release are renamed ({AppRename}).
+      # the names of an earlier release are renamed ({AppRename}). What aethor runs from its packaged defaults
+      # because neither the pack nor +host.yml+ says it is written too ({Defaults}), so the files say what runs.
       module Migration
         # One change of the plan, as the command shows it: +action+ (+:create+, +:update+, +:remove+), the file
         # and what changes in it.
@@ -35,12 +37,15 @@ module Aethor
 
         # What the migration of one pack writes.
         Plan = Data.define(:product_root, :host, :workspace, :profiles, :skip, :notes, :apps) do
-          # @return [Boolean] whether there is a +local.yml+ to migrate or a service to rename
-          def needed? = local? || !apps.empty?
+          # @return [Boolean] whether there is a +local.yml+ to migrate, a default to write or a service to rename
+          def needed? = local? || defaults? || !apps.empty?
+
+          # @return [Boolean] whether the pack or the host leaves something to aethor's packaged defaults
+          def defaults? = !local? && (!host.empty? || !workspace.empty?)
 
           # @return [Array<Step>]
           def steps
-            local_steps + apps.flat_map(&:steps)
+            (local? ? local_steps : [*host_step, *workspace_step]) + apps.flat_map(&:steps)
           end
 
           # Writes every change, removes +local.yml+ and renames what the services still name as before.
@@ -48,8 +53,16 @@ module Aethor
           # @return [void]
           # @raise [Support::YamlWriter::Refused] when a file has no place for a key
           def apply!
-            apply_local! if local?
+            local? ? apply_local! : write_defaults!
             apps.each(&:apply!)
+          end
+
+          # Writes what aethor runs from its packaged defaults, in +workspace.yml+ and +host.yml+.
+          #
+          # @return [void]
+          def write_defaults!
+            write_workspace unless workspace.empty?
+            write_host
           end
 
           private
@@ -236,15 +249,22 @@ module Aethor
             host: Config::HostFile.default.read,
           )
           existing = Variants.read(product_root).map(&:name)
+          defaults = Defaults.new(product_root:)
           Plan.new(
             apps: renames(product_root),
             product_root:,
-            host: source.host_choices,
-            workspace: source.workspace_sections,
+            host: host_choices(source),
+            workspace: source.workspace_sections.merge(defaults.workspace_sections),
             profiles: source.variants(existing),
             skip: source.skip,
-            notes: source.notes,
+            notes: source.notes + defaults.notes,
           )
+        end
+
+        # @return [Hash] the host's choices of +local.yml+, then the packaged ones neither it nor +host.yml+ makes
+        def host_choices(source)
+          choices = source.host_choices
+          choices.merge(Defaults.host(choices))
         end
       end
     end

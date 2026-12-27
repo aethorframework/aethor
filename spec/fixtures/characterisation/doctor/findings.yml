@@ -27,8 +27,9 @@ unsupported_configurations:
 - ok
 - No unsupported configurations declared
 local_configuration:
-- ok
-- The pack holds no local.yml
+- warning
+- 'aethor takes these from its defaults, not from your files: host.yml runtime, host.yml
+  runtime_manager, host.yml ingress, host.yml dns, host.yml tls'
 host_file:
 - warning
 - This machine has no host file yet

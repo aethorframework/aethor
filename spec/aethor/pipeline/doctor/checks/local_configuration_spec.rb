@@ -7,8 +7,23 @@ RSpec.describe Aethor::Pipeline::Doctor::Checks::LocalConfiguration do
 
   let(:finding) { Aethor::Pipeline::ProductRoot.with_explicit(root) { described_class.call } }
 
-  it "is ok for a pack without local.yml" do
-    expect(finding.status).to eq(Aethor::Pipeline::Doctor::Schema::STATUS_OK)
+  context "with a host.yml that says nothing" do
+    it "names what aethor takes from its defaults" do
+      expect(finding).to have_attributes(
+        status: Aethor::Pipeline::Doctor::Schema::STATUS_WARNING,
+        message: a_string_including("host.yml runtime"),
+      )
+    end
+  end
+
+  context "when the pack and host.yml say everything" do
+    before do
+      Aethor::Pipeline::Pack::Migration.plan(root).write_defaults!
+    end
+
+    it "is ok" do
+      expect(finding.status).to eq(Aethor::Pipeline::Doctor::Schema::STATUS_OK)
+    end
   end
 
   context "with the local.yml of an earlier release" do

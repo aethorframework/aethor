@@ -75,8 +75,10 @@ it does not change the capability versions or `aethor.lock`.
 
 ### `aethor migrate`
 
-Moves the configuration of an earlier release to the files that replace it, and says each change.
-`--dry-run` only says them.
+Moves the configuration of an earlier release to the files that replace it, and writes what aethor
+would otherwise take from its packaged defaults (the `network`, `policy` and `capabilities` a
+`workspace.yml` lacks, the host's choices `host.yml` does not make), so the files say what runs. It
+says each change; `--dry-run` only says them. `aethor init` writes those defaults too.
 
 - `.aethor/local.yml`: the host's choices (`runtime`, `host.runtime_manager`, `network.ingress` with
   the default profile's ingress version, `network.dns`, the default profile's TLS,
