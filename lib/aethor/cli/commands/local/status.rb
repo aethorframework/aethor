@@ -7,6 +7,7 @@ require_relative "../../concerns/reconcile_mode"
 require_relative "../../concerns/resolves_apps_application"
 require_relative "../../../interactors/commands/local/status"
 require_relative "../../../interactors/steps/targets/detail"
+require_relative "../../../pipeline/bound_adapters"
 
 module Aethor
   module Cli
@@ -20,7 +21,7 @@ module Aethor
           desc "status [APP]", I18n.t("cli.commands.local.status.desc")
           long_desc long_help(
             "cli.commands.local.status",
-            discovery: ::Aethor::Adapters::Registry.default_adapter(:discovery).display_name,
+            discovery: ::Aethor::Pipeline::BoundAdapters.for(:discovery).display_name,
           )
           def status(app = nil)
             target = TargetLookup.find(app)

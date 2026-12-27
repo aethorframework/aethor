@@ -17,14 +17,14 @@ RSpec.describe Aethor::Pipeline::Pack::Initializer do
       FileUtils.cp(File.join(described_class.example_root, "workspace.yml"), pack)
     end
 
-    it "writes the local configuration a pack lacks" do
-      expect(described_class.eject(root)).to eq(%w[local.yml])
+    it "writes the example profile a pack lacks" do
+      expect(described_class.eject(root)).to eq(%w[profiles/minimal.yml])
     end
 
-    it "writes them as the packaged defaults are" do
+    it "writes it as the packaged example is" do
       described_class.eject(root)
-      expect(File.read(File.join(pack, "local.yml")))
-        .to eq(File.read(File.join(described_class.example_root, "local.yml")))
+      expect(File.read(File.join(pack, "profiles", "minimal.yml")))
+        .to eq(File.read(File.join(described_class.example_root, "profiles", "minimal.yml")))
     end
 
     it "writes nothing the second time" do
@@ -33,9 +33,10 @@ RSpec.describe Aethor::Pipeline::Pack::Initializer do
     end
 
     it "never overwrites a file of the pack" do
-      File.write(File.join(pack, "local.yml"), "mine\n")
+      FileUtils.mkdir_p(File.join(pack, "profiles"))
+      File.write(File.join(pack, "profiles", "minimal.yml"), "mine\n")
       described_class.eject(root)
-      expect(File.read(File.join(pack, "local.yml"))).to eq("mine\n")
+      expect(File.read(File.join(pack, "profiles", "minimal.yml"))).to eq("mine\n")
     end
   end
 end

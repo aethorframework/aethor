@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "schema"
+require_relative "selection"
 
 module Aethor
   module Pipeline
@@ -88,39 +89,35 @@ module Aethor
         end
 
         def metrics_mount
-          return unless metrics_enabled?
+          return unless enabled?(:metrics)
 
-          adapter = Schema::ModuleNames.adapter(:metrics)
-          VolumeMerge::Mount.for(adapter, Schema.metrics_config_file, adapter.container_config)
+          adapter = selection.metrics
+          VolumeMerge::Mount.for(adapter, Schema.metrics_config_file(selection), adapter.container_config)
         end
 
         def dashboards_mount
-          return unless dashboards_enabled?
+          return unless enabled?(:dashboards)
 
-          adapter = Schema::ModuleNames.adapter(:dashboards)
-          VolumeMerge::Mount.for(adapter, Schema.dashboards_provisioning_dir, adapter.container_provisioning)
+          adapter = selection.dashboards
+          VolumeMerge::Mount.for(
+            adapter, Schema.dashboards_provisioning_dir(selection),
+            adapter.container_provisioning,
+          )
         end
 
         def tracing_mount
-          return unless tracing_enabled?
+          return unless enabled?(:tracing)
 
-          adapter = Schema::ModuleNames.adapter(:tracing)
-          VolumeMerge::Mount.for(adapter, Schema.tracing_config_file, adapter.container_config)
+          adapter = selection.tracing
+          VolumeMerge::Mount.for(adapter, Schema.tracing_config_file(selection), adapter.container_config)
         end
 
-        # @return [Boolean]
-        def metrics_enabled?
-          graph.node(Graph::Node.id_for(:module, Schema::METRICS_MODULE))
+        def selection
+          @selection ||= Selection.of(graph)
         end
 
-        # @return [Boolean]
-        def dashboards_enabled?
-          graph.node(Graph::Node.id_for(:module, Schema::DASHBOARDS_MODULE))
-        end
-
-        # @return [Boolean]
-        def tracing_enabled?
-          graph.node(Graph::Node.id_for(:module, Schema::TRACING_MODULE))
+        def enabled?(kind)
+          selection.running?(graph, kind)
         end
 
         # @param hash [Hash]

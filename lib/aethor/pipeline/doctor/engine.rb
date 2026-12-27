@@ -14,6 +14,8 @@ require_relative "checks/resolution"
 require_relative "checks/graph"
 require_relative "checks/modules"
 require_relative "checks/networking"
+require_relative "checks/host_file"
+require_relative "checks/local_configuration"
 require_relative "checks/tls_ca"
 require_relative "checks/observability"
 require_relative "checks/lock"
@@ -52,6 +54,8 @@ module Aethor
           Checks::Networking,
           Checks::Observability,
           Checks::UnsupportedConfigurations,
+          Checks::LocalConfiguration,
+          Checks::HostFile,
           Checks::Workstation,
           Checks::TlsCa,
           Checks::Lock,

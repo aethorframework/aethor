@@ -35,7 +35,6 @@ module Aethor
             DEPENDS_ON = "depends_on"
             ROUTES = "HTTPS"
             REQUIRES = "requires"
-            INGRESS = Networking::Schema::INGRESS_MODULE
           end
 
           # A box of the graph, the id of the card it stands for. +kind+ is +:app+ or +:capability+;
@@ -246,11 +245,15 @@ module Aethor
 
             # @return [Array<Edge>] the ingress to every app it routes
             def traffic
-              return [] unless adapters.names.include?(Labels::INGRESS)
+              ingress = adapters.names.find { |name| Networking::Schema.ingress_module?(name) }
+              return [] unless ingress
 
-              source.apps.select { |app| wiring_of(app).routed? }.map do |app|
-                Edge.new(source: Labels::INGRESS, target: Node.app_id(app), label: Labels::ROUTES, kind: :traffic)
-              end
+              routed_apps.map { |app| Edge.new(source: ingress, target: app, label: Labels::ROUTES, kind: :traffic) }
+            end
+
+            # @return [Array<String>] the node ids of the apps the ingress routes
+            def routed_apps
+              source.apps.select { |app| wiring_of(app).routed? }.map { |app| Node.app_id(app) }
             end
 
             # @return [Array<Edge>] each app to the adapters its service is wired to

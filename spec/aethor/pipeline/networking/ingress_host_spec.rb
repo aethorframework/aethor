@@ -3,7 +3,7 @@
 require "aethor/pipeline/networking/ingress_host"
 
 RSpec.describe Aethor::Pipeline::Networking::IngressHost do
-  subject(:host) { described_class.new(namespace: "acme", docker_socket: "/run/docker.sock") }
+  subject(:host) { described_class.new(namespace: "acme", socket: "/run/docker.sock") }
 
   let(:network) do
     Aethor::Pipeline::Graph::Graph::NetworkPayload.new(domain: "acme.test", ingress: "traefik", dns: "docker")

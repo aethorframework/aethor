@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "tools_batch"
-require_relative "../../concerns/docker_engine_ensure"
+require_relative "../../concerns/engine_ensure"
 require_relative "../../../workspace/bootstrapped_marker"
 require_relative "../../../host/tool_installer"
 
@@ -14,7 +14,7 @@ module Aethor
         # With a package manager that batches, missing non-cask formulas install in one elevated transaction
         # ({Host::ToolInstaller.install_missing}); the others install per tool.
         class InstallTools < ::Aethor::Interactors::Steps::Workstation::ToolsBatch
-          include Interactors::Concerns::DockerEngineEnsure
+          include Interactors::Concerns::EngineEnsure
 
           VERB = "install"
           INSTALLER_ACTION = :install
@@ -23,7 +23,7 @@ module Aethor
           def call
             context.tools_installed = entries.size
             install_tools
-            ensure_docker_engine!
+            ensure_engine!
           end
 
           private

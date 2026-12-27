@@ -18,7 +18,7 @@ module Aethor
 
         def name = attributes.name
 
-        # @return [String, nil] the adapter that needs the tool (`runtime docker`), nil for one the pack lists
+        # @return [String, nil] the adapter that needs the tool (`runtime <id>`), nil for one the pack lists
         def required_by = attributes.required_by
 
         def options = attributes.options
@@ -38,11 +38,10 @@ module Aethor
           options_hash[:cask] == true
         end
 
-        # @return [Boolean] whether the tool command is available on PATH
+        # @return [Boolean] whether the tool command is available on PATH, or its +probe+ (a command line) succeeds
         def present?
-          if options_hash[:compose_plugin]
-            return Support::ProcessRunner.capture("docker", "compose", "version").success
-          end
+          probe = options_hash[:probe]
+          return Support::ProcessRunner.capture(*probe).success if probe
 
           Aethor::Support::CommandCheck.new(presence_command).passes?
         end

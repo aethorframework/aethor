@@ -11,7 +11,7 @@ RSpec.describe Aethor::Interactors::Steps::Workstation::Bootstrap::Consent do
   let(:answers) do
     {
       host_changes: { install_ca: true, start_engine: true },
-      docker_socket_ready?: true,
+      socket_ready?: true,
       interactive?: true,
       continue_without?: true,
     }
@@ -37,7 +37,7 @@ RSpec.describe Aethor::Interactors::Steps::Workstation::Bootstrap::Consent do
   end
 
   context "when the Docker socket is not usable yet" do
-    let(:answers) { super().merge(docker_socket_ready?: false) }
+    let(:answers) { super().merge(socket_ready?: false) }
 
     it "halts init" do
       expect(result).to have_attributes(halted: true)

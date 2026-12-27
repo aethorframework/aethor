@@ -34,7 +34,8 @@ module Aethor
 
           private
 
-          # Writes the packaged `local.yml` when the pack lacks it, and stops. Like every other command on a pack, it
+          # Writes the packaged example variants (`profiles/minimal.yml`) the pack lacks, and stops. Like every
+          # other command on a pack, it
           # writes only into the workspace the installation is bound to.
           def eject
             return context.fail!(error: translate(:eject_needs_pack)) unless Pipeline::ProductRoot.pack?

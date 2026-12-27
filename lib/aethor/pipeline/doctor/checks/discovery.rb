@@ -5,6 +5,7 @@ require_relative "../../resolution/engine"
 require_relative "../schema"
 require_relative "base"
 require_relative "../../../adapters/registry"
+require_relative "../../bound_adapters"
 
 module Aethor
   module Pipeline
@@ -14,12 +15,14 @@ module Aethor
         class Discovery
           SCOPE = "pipeline.doctor.checks.discovery"
           # The discovery adapter, which names the module and the service.
-          ADAPTER = Aethor::Adapters::Registry.default_adapter(:discovery)
 
           # Snapshot of discovery activation vs active stack wiring.
           Assessment = Data.define(:enabled, :service_active)
 
           class << self
+            # @return [Class] the discovery adapter the workspace selected
+            def adapter = ::Aethor::Pipeline::BoundAdapters.for(:discovery)
+
             # @return [Symbol]
             def id
               :discovery
@@ -40,7 +43,7 @@ module Aethor
               definition = ::Aethor::Pipeline::Resolution::Engine.resolve_defaults
               Assessment.new(
                 enabled: definition.capability_enabled?(:discovery),
-                service_active: definition.modules.include?(ADAPTER.module_name),
+                service_active: definition.modules.include?(adapter.module_name),
               )
             end
 
@@ -71,13 +74,13 @@ module Aethor
             def module_inactive_error
               Base.error(
                 id,
-                I18n.t("#{SCOPE}.module_inactive", module: ADAPTER.module_name),
+                I18n.t("#{SCOPE}.module_inactive", module: adapter.module_name),
                 I18n.t("#{SCOPE}.module_inactive_resolution"),
               )
             end
 
             def service_runtime_warning
-              service = ADAPTER.module_name
+              service = adapter.module_name
               Base.warning(
                 id,
                 I18n.t("#{SCOPE}.service_not_running", service:),
@@ -88,7 +91,7 @@ module Aethor
             # @param assessment [Assessment]
             # @return [String]
             def ok_message(assessment)
-              return I18n.t("#{SCOPE}.ok_enabled", tool: ADAPTER.display_name) if assessment.enabled
+              return I18n.t("#{SCOPE}.ok_enabled", tool: adapter.display_name) if assessment.enabled
 
               I18n.t("#{SCOPE}.ok_disabled")
             end
@@ -97,7 +100,7 @@ module Aethor
             def service_unhealthy?
               return false unless ::Aethor::Pipeline::Runtime::PlatformStack.running?
 
-              status = ::Aethor::Pipeline::Runtime::PlatformStack.status(service: ADAPTER.module_name)
+              status = ::Aethor::Pipeline::Runtime::PlatformStack.status(service: adapter.module_name)
               return true unless status.is_a?(Array) && status.first == :ok
 
               !status.last.to_s.match?(::Aethor::Pipeline::Runtime::PlatformStack::UP_STATUS)

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../../adapters/registry"
+
 module Aethor
   module Pipeline
     module Pack
@@ -9,10 +11,11 @@ module Aethor
         Metadata = Data.define(:name)
         # Container runtime selection for this platform profile.
         Runtime = Data.define(:implementation)
-        # The static hosting adapter when +local.yml+ names none.
-        DEFAULT_STATIC_HOSTING = "nginx"
+        # The static hosting adapter when the configuration names none: the kind's default.
+        DEFAULT_STATIC_HOSTING = Aethor::Adapters::Registry.ids(:static_hosting).first
         # Networking strategy for local service discovery and ingress.
-        # +static_hosting+ is the adapter that serves the static sites (+nginx+ when +local.yml+ says nothing).
+        # +static_hosting+ is the adapter that serves the static sites (the default one when the configuration says
+        # nothing).
         Network = Data.define(:domain, :ingress, :dns, :static_hosting) do
           # @param static_hosting [String]
           def initialize(domain:, ingress:, dns:, static_hosting: DEFAULT_STATIC_HOSTING)

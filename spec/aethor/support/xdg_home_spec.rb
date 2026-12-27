@@ -17,6 +17,14 @@ RSpec.describe Aethor::Support::XdgHome do
     expect(xdg.cache_dir).to eq("/home/user/.cache/aethor")
   end
 
+  it "defaults the configuration directory under ~/.config" do
+    expect(xdg.config_dir).to eq("/home/user/.config/aethor")
+  end
+
+  it "uses an absolute XDG_CONFIG_HOME" do
+    expect(xdg("XDG_CONFIG_HOME" => "/xdg/config").config_dir).to eq("/xdg/config/aethor")
+  end
+
   it "uses an absolute XDG_STATE_HOME" do
     expect(xdg("XDG_STATE_HOME" => "/xdg/state").state_dir).to eq("/xdg/state/aethor")
   end

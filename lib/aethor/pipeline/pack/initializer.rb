@@ -19,7 +19,7 @@ module Aethor
       # (bind only after successful seed).
       class Initializer
         # The files a pack may have besides +workspace.yml+, which the packaged defaults stand for.
-        DEFAULT_FILES = [Schema::LOCAL_FILE].freeze
+        DEFAULT_FILES = [File.join(Schema::PROFILES_DIR_NAME, "minimal.yml")].freeze
         MODE_CREATE = :create
         MODE_REPLACE = :replace
 

@@ -35,8 +35,8 @@ and the README of each kind state the contracts in words.
    goes to `config/locales/adapters/`, or takes the name from the adapter where it lives
    (`%{tool}` with `adapter.display_name`). What Aethor asks beyond the contract is an optional hook
    (`Aethor::Adapters::Hooks.call`).
-5. **Host tools.** An adapter that needs a program on the host declares it in `host.yml`, in the
-   directory named after its file (`runtime/docker.rb` and `runtime/docker/host.yml`), in the shape of
+5. **Host tools.** An adapter that needs a program on the host declares it in `tools.yml`, in the
+   directory named after its file (`runtime/docker.rb` and `runtime/docker/tools.yml`), in the shape of
    `host:` in `local.yml`: `tools` per OS (`all`, `macos`, `linux`), each a list of `name` and `options`
    with the per-package-manager `formula`. `Host::AdapterTools` reads it for the active runtime, runtime
    manager and capability adapters, so `aethor init` installs the tool and the doctor names the adapter

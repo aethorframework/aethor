@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../base"
-require_relative "../../concerns/docker_engine_ensure"
+require_relative "../../concerns/engine_ensure"
 
 module Aethor
   module Interactors
@@ -10,10 +10,10 @@ module Aethor
         # Starts the container engine (+context.start_engine+) when no host tool had to be installed first,
         # since {InstallTools} already does it after installing.
         class StartEngine < Base
-          include Interactors::Concerns::DockerEngineEnsure
+          include Interactors::Concerns::EngineEnsure
 
           def call
-            ensure_docker_engine!
+            ensure_engine!
           end
         end
       end

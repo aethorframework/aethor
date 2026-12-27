@@ -23,6 +23,22 @@ RSpec.describe Aethor::Pipeline::Pack::Workspace::Contract do
     CommunitySpecHelpers::ExtensionsReset.new.call { example.run }
   end
 
+  context "with the contract of the capabilities" do
+    let(:database) do
+      { contract: { engine: "postgresql", version: "18" }, module: "postgres", version: "18.6" }
+    end
+
+    it "accepts the domain, the policy and the capabilities" do
+      contract = { network: { domain: "shop.localhost" }, policy: { lifecycle: "persistent", destroy: "expected" } }
+      expect(problems.(raw.merge(contract, capabilities: { database: }))).to eq([])
+    end
+
+    it "refuses a version outside the contract's major" do
+      expect(problems.(raw.merge(capabilities: { database: database.merge(version: "17.2") })))
+        .to eq(["capabilities.database.version 17.2 is outside the contract's major 18"])
+    end
+  end
+
   it "refuses a top-level key no extension owns" do
     expect(problems.(raw.merge(docs: { enabled: true })))
       .to include("docs is not a section of workspace.yml; install the extension that owns it, or remove it")

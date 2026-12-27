@@ -70,7 +70,7 @@ module Aethor
         @lists[:host_access_providers]
       end
 
-      # @return [Array<String>] the Docker networks the workspace's ingress joins
+      # @return [Array<String>] the container networks the workspace's ingress joins
       def ingress_network_names
         @lists[:ingress_network_names]
       end

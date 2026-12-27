@@ -13,3 +13,37 @@ services:
     repository:
       remote: git@github.com:example/app.git
       branch: main
+
+network:
+  domain: sample.localhost
+
+policy:
+  lifecycle: persistent
+  destroy: expected
+
+# What the workspace needs (each capability's contract: its engine and major version) and what the default
+# profile runs for it (module, version, resources). A variant in profiles/<name>.yml names only what differs.
+# The ingress, the TLS and the DNS are the host's (host.yml), not the workspace's.
+capabilities:
+  database:
+    contract:
+      engine: postgresql
+      version: "18"
+    module: postgres
+    version: "18.6"
+    resources:
+      memory: 512Mi
+  cache:
+    contract:
+      engine: redis
+      version: "8"
+    module: redis
+    version: "8.8"
+  # The API gateway at api.<domain>, routing each path of the services' OpenAPI documents (optional):
+  # gateway:
+  #   module: traefik-gateway
+  #   version: "3.7"
+  observability:
+    metrics:
+      module: prometheus
+      version: "3.16.0"

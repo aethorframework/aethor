@@ -144,7 +144,7 @@ module Aethor
             end
           end
 
-          # @param id [String] +network.static_hosting+ of +local.yml+ (+nginx+ when it says nothing)
+          # @param id [String] +network.static_hosting+ of the configuration (the default adapter when it says nothing)
           # @return [Class] its adapter
           # @raise [RenderError] when no adapter has that id
           def hosting(id)

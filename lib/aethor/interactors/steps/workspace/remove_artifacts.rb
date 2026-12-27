@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../base"
-require_relative "../../../adapters/runtime/docker/artifact_remover"
+require_relative "../../../host/artifact_remover"
 
 module Aethor
   module Interactors
@@ -18,9 +18,9 @@ module Aethor
 
           def call
             say_status(:system, translate(:starting), :cyan)
-            Adapters::Runtime::Docker::ArtifactRemover.targets.each do |key, path|
+            Aethor::Host::ArtifactRemover.targets.each do |key, path|
               report_artifact(translate("labels.#{key}", path:)) do
-                Adapters::Runtime::Docker::ArtifactRemover.remove(path)
+                Aethor::Host::ArtifactRemover.remove(path)
               end
             end
           end

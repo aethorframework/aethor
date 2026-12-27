@@ -44,7 +44,6 @@ RSpec.describe Aethor do
       it { expect(spec.files.grep(%r{\Amodules/}).any?).to be(true) }
       it { expect(spec.files.grep(%r{\Acompose/}).any?).to be(true) }
       it { expect(spec.files.grep(%r{\Aconfig/locales/}).any?).to be(true) }
-      it { expect(spec.files.grep(%r{\Aconfig/host_os/}).any?).to be(true) }
       it { expect(spec.files).to include("vendor/interactor/flow.rb") }
       it { expect(spec.files).to include(".ruby-version") }
     end

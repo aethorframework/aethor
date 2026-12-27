@@ -3,6 +3,7 @@
 require_relative "../../graph/builder"
 require_relative "../../observability/engine"
 require_relative "../../observability/errors"
+require_relative "../../observability/selection"
 require_relative "../schema"
 require_relative "base"
 
@@ -26,15 +27,21 @@ module Aethor
               ::Aethor::Pipeline::Observability::Engine.validate(graph)
               Base.ok(id, I18n.t("#{SCOPE}.ok"))
             rescue ::Aethor::Pipeline::Observability::ObservabilityError => error
-              Base.error(
-                id,
-                error.message,
-                I18n.t(
-                  "#{SCOPE}.resolution",
-                  metrics: Observability::Schema::METRICS_MODULE,
-                  dashboards: Observability::Schema::DASHBOARDS_MODULE,
-                ),
+              failure(error, ::Aethor::Pipeline::Observability::Selection.of(graph))
+            end
+
+            private
+
+            # @param error [Observability::ObservabilityError]
+            # @param selection [Observability::Selection] what the profile runs, which the resolution names
+            # @return [Finding]
+            def failure(error, selection)
+              resolution = I18n.t(
+                "#{SCOPE}.resolution",
+                metrics: selection.module_name(:metrics),
+                dashboards: selection.module_name(:dashboards),
               )
+              Base.error(id, error.message, resolution)
             end
           end
         end

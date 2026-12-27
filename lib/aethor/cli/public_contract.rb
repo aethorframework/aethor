@@ -17,7 +17,7 @@ module Aethor
         "app" => %w[shell exec test debug],
         "local" => %w[up down restart status logs rebuild profile plan],
         "root" => %w[doctor help self-update implode],
-        "workspace" => %w[init add remove sync],
+        "workspace" => %w[init add remove sync migrate],
       }.freeze
 
       class << self

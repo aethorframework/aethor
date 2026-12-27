@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../../adapters/registry"
+require_relative "../../../config/hook_manager"
 require_relative "../../base"
 
 module Aethor
@@ -12,7 +12,7 @@ module Aethor
           SCOPE = "interactors.steps.apps.new_finish"
 
           def call
-            hooks = Aethor::Adapters::Registry.default_adapter(:hook_managers)
+            hooks = Aethor::Config::HookManager.adapter
             warn(:hooks_install, command: hooks.install_command, config: hooks.config_files.first)
             warn(:github_repo, remote: context.remote)
             warn(:aethor_up)

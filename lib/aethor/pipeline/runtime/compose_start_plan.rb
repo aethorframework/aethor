@@ -37,13 +37,15 @@ module Aethor
 
         FULL = Plan.new(services: nil, skipped: {}.freeze)
 
-        # @param compose_command [Array<String>] e.g. +["docker", "compose"]+
+        # @param compose_command [Array<String>] the runtime's Compose command line ({Pipeline::Runtime::Adapter.compose_cli})
         # @param artifact_path [String, Pathname]
         # @param runner [#capture, #call]
-        def initialize(compose_command, artifact_path, runner: Support::ProcessRunner)
+        # @param registry [ImageRegistry, nil] the runtime's registry of unqualified names
+        def initialize(compose_command, artifact_path, runner: Support::ProcessRunner, registry: nil)
           @compose_command = compose_command
           @artifact_path = artifact_path
           @runner = runner
+          @registry = registry
         end
 
         # @param requested [Array<String>] services asked for (empty means all)
@@ -65,7 +67,7 @@ module Aethor
         end
 
         def unavailable_images(selection)
-          images = ImageAvailability.new(@compose_command.first, runner: @runner)
+          images = ImageAvailability.new(@compose_command.first, runner: @runner, registry: @registry)
           selection.missing(images).to_h { |name| [name, [:image, selection.image(name)]] }
         end
 

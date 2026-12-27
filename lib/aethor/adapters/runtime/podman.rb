@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../pipeline/runtime/adapter"
+require_relative "docker_hub"
 
 module Aethor
   module Adapters
@@ -26,6 +27,22 @@ module Aethor
           # @return [Array<Class>]
           def dependents
             [Engine, Compose]
+          end
+
+          # @return [Array<String>] the Compose specification's names and those podman-compose also reads
+          def compose_files
+            [
+              *Pipeline::Runtime::HostHooks::COMPOSE_FILES,
+              "podman-compose.yaml",
+              "podman-compose.yml",
+              "docker-compose.yml",
+              "docker-compose.yaml",
+            ]
+          end
+
+          # @return [Pipeline::Runtime::ImageRegistry] Podman's short names resolve to Docker Hub by default
+          def image_registry
+            DockerHub::REGISTRY
           end
         end
 

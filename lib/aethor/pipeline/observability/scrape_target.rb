@@ -7,11 +7,10 @@ module Aethor
     module Observability
       # A target the metrics backend scrapes, derived from the platform graph.
       ScrapeTarget = Data.define(:job_name, :host, :port, :metrics_path) do
+        # @param metrics [Class] the selected metrics adapter, which knows the format of a job
         # @return [Hash]
-        def scrape_config_entry
-          Schema::ModuleNames
-            .adapter(:metrics)
-            .scrape_job(name: job_name, address: "#{host}:#{port}", path: metrics_path)
+        def scrape_config_entry(metrics)
+          metrics.scrape_job(name: job_name, address: "#{host}:#{port}", path: metrics_path)
         end
 
         class << self
@@ -19,7 +18,7 @@ module Aethor
           # @return [ScrapeTarget, nil]
           def from_service_node(node)
             payload = node.payload
-            scrape = Schema::SCRAPE_TARGETS[payload.module_name]
+            scrape = Schema.scrape_targets[payload.module_name]
             return unless scrape
 
             new_from_payload(payload, scrape)

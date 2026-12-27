@@ -21,10 +21,8 @@ module Aethor
           CERT_NAMES_FILENAME = "certificate_names"
         end
 
-        # The ingress module and the ports the ingress routes to, from the capability adapters.
+        # The ports the ingress routes to, from the capability adapters.
         module Modules
-          INGRESS_MODULE = Aethor::Adapters::Registry.default_adapter(:ingress).module_name
-
           DEFAULT_PORTS =
             Aethor::Adapters::Registry
               .services
@@ -38,6 +36,12 @@ module Aethor
         include Modules
 
         class << self
+          # @param name [String, Symbol] a catalog module
+          # @return [Boolean] whether it is the module of an ingress adapter (the ingress routes the others)
+          def ingress_module?(name)
+            Aethor::Adapters::Registry.all(:ingress).any? { |adapter| adapter.module_name == name.to_s }
+          end
+
           # @return [Pathname]
           def cert_dir
             Pathname(Rendering::Schema.output_dir).join("certs")

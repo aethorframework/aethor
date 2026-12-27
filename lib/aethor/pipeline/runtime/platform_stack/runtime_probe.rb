@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
+require_relative "../../../adapters/registry"
 require_relative "../../graph/builder"
+require_relative "../../pack/errors"
+require_relative "../../../workspace/binding/installation_errors"
 require_relative "../../resolution/errors"
 require_relative "../errors"
 require_relative "../registry"
@@ -24,6 +27,28 @@ module Aethor
               Aethor::Pipeline::Runtime::Registry.availability(runtime_id)
             rescue Aethor::Pipeline::Runtime::RuntimeError, Aethor::Pipeline::Resolution::ResolutionError
               nil
+            end
+
+            # The runtime adapter of the workspace, or the default one where there is no workspace to say.
+            #
+            # @return [Class]
+            def adapter
+              Aethor::Pipeline::Runtime::Registry.fetch(runtime_id) || default_adapter
+            rescue Aethor::Pipeline::Runtime::RuntimeError,
+              Aethor::Pipeline::Resolution::ResolutionError,
+              Aethor::Pipeline::Pack::ValidationError,
+              Aethor::Workspace::Binding::InstallationError
+              default_adapter
+            end
+
+            # @return [#ensure_engine, #consent_needed?] the engine of that runtime ({HostHooks#engine})
+            def engine
+              adapter.engine
+            end
+
+            # @return [Class]
+            def default_adapter
+              Aethor::Adapters::Registry.default_adapter(:runtime)
             end
 
             # Probe message + resolution when the runtime is present but unhealthy.

@@ -1,0 +1,14 @@
+en:
+  cli:
+    commands:
+      workspace:
+        migrate:
+          desc: Move the configuration of an earlier release to the files that replace it
+          long_desc: |-
+            Move local.yml to host.yml, workspace.yml and profiles/, then remove it; rename the key of
+            an earlier release in each service's aethor.yml.
+          examples:
+            - aethor migrate --dry-run
+            - aethor migrate
+          options:
+            dry_run: Say what would change and change nothing

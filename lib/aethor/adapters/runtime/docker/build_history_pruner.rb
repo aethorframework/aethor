@@ -2,7 +2,7 @@
 
 require "json"
 
-require_relative "../../../workspace/apps/service_manifest"
+require_relative "../../../workspace/apps/service_manifest/app_files"
 require_relative "../../../support/process_runner"
 require_relative "../../../workspace/repositories/repository_installer"
 require_relative "../docker"
@@ -63,7 +63,7 @@ module Aethor
             def managed_repos
               Aethor::Workspace::Repositories::RepositoryInstaller.present_entries.filter_map do |entry|
                 path = entry.absolute_path
-                dockerfile = Aethor::Workspace::Apps::ServiceManifest.read(path).settings.dockerfile
+                dockerfile = Aethor::Workspace::Apps::ServiceManifest::AppFiles.read(path).build_file
                 next unless File.file?(File.join(path, dockerfile))
 
                 ManagedRepo.new(

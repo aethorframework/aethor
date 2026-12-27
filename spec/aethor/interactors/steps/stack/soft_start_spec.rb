@@ -14,9 +14,10 @@ RSpec.describe Aethor::Interactors::Steps::Stack::SoftStart do
   def plans = Aethor::Pipeline::Runtime::RenderPlan
 
   before do
-    engine = Aethor::Adapters::Runtime::Docker::DockerEngine::Result.new(status: :ok, probe: nil)
+    engine = Aethor::Pipeline::Runtime::EngineResult.new(status: :ok, probe: nil)
     allow(Aethor::Adapters::Runtime::Docker::DockerEngine).to receive(:ensure_engine).and_return(engine)
     allow(stack).to receive_messages(
+      runtime_adapter: Aethor::Adapters::Runtime::Docker,
       available?: true,
       running?: running,
       refresh: :refreshed,

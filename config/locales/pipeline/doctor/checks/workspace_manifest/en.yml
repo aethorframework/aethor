@@ -17,6 +17,7 @@ en:
             openapi_not_listed: "%{alias}: spec.api.openapi (%{detail}) is not one of spec.api.versions"
             versions_drift: "%{alias}: spec.api does not match the OpenAPI documents of swagger/ (%{detail})"
             unknown_requirement: "%{alias}: spec.requires names %{detail}, which is not a module of the workspace"
+            database_engine: "%{alias}: spec.database.engine is %{detail}"
             name_mismatch: "%{alias}: aethor.yml says metadata.name: %{detail}, but workspace.yml calls the service %{alias}"
           fixes:
             api:

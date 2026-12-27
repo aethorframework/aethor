@@ -1,18 +1,20 @@
 # frozen_string_literal: true
 
 require_relative "../adapters/registry"
+require_relative "host_file"
 require_relative "pack_sources"
 
 module Aethor
   module Config
-    # Resolves the runtime manager from +host.runtime_manager+ of +local.yml+ and delegates
-    # to its adapter.
+    # Resolves the runtime manager the host chose (+runtime_manager+ of the host's file), else the one
+    # +host.runtime_manager+ of +local.yml+ names, and delegates to its adapter.
     #
     # Public methods other than {.name} / {.adapter} / {.known?} define the adapter contract,
     # which {Adapters::Registry} checks.
     module RuntimeManager
       DEFAULT_NAME = PackSources::RUNTIME_MANAGER_DEFAULT
       DEFAULT_ADAPTER = DEFAULT_NAME
+      KEY = "runtime_manager"
 
       class << self
         # @param name [String]
@@ -24,13 +26,25 @@ module Aethor
         # @param config_path [String]
         # @return [String] configured runtime manager id
         def name(config_path = PackSources.local_configuration_path)
-          PackSources.runtime_manager(config_path)
+          host_choice || PackSources.runtime_manager(config_path)
+        end
+
+        # The runtime manager of the host, outside any workspace: the host's choice, else the default.
+        #
+        # @return [Class]
+        def host_adapter
+          find_adapter(host_choice || DEFAULT_NAME)
+        end
+
+        # @return [String, nil] +runtime_manager+ of the host's file
+        def host_choice
+          HostFile.default.value(KEY)
         end
 
         # @param config_path [String]
         # @return [Class] the runtime manager adapter
         def adapter(config_path = PackSources.local_configuration_path)
-          load_adapter_class(config_path)
+          find_adapter(name(config_path))
         end
 
         # @return [Boolean]
@@ -73,8 +87,7 @@ module Aethor
 
         private
 
-        def load_adapter_class(config_path)
-          manager_name = name(config_path)
+        def find_adapter(manager_name)
           Adapters::Registry.find(:runtime_managers, manager_name) ||
             raise(KeyError, "Runtime manager adapter not found: #{manager_name}")
         end

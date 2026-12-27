@@ -14,11 +14,11 @@ module Aethor
     # of +runtime.implementation+, the runtime manager of +host.runtime_manager+, and the capability adapters
     # of the modules the active profile resolves to.
     #
-    # An adapter declares its tools in +host.yml+, in the directory named after its file (+docker.rb+ and
-    # +docker/host.yml+), in the shape of +host:+ in +local.yml+ (+tools+ per OS). One without the file
+    # An adapter declares its tools in +tools.yml+, in the directory named after its file (+<id>.rb+ and
+    # +<id>/tools.yml+), in the shape of +host:+ in +local.yml+ (+tools+ per OS). One without the file
     # needs nothing.
     module AdapterTools
-      FILE = "host.yml"
+      FILE = "tools.yml"
 
       module_function
 
@@ -31,7 +31,7 @@ module Aethor
       end
 
       # @param adapter [Class]
-      # @return [Hash, nil] +tools+ of the adapter's +host.yml+, or nil when it has none
+      # @return [Hash, nil] +tools+ of the adapter's +tools.yml+, or nil when it has none
       def declared(adapter)
         path = file_for(adapter)
         return unless path && File.file?(path)
@@ -40,7 +40,7 @@ module Aethor
       end
 
       # @param adapter [Class]
-      # @return [String, nil] where the adapter's +host.yml+ goes, or nil for a class without a source file
+      # @return [String, nil] where the adapter's +tools.yml+ goes, or nil for a class without a source file
       def file_for(adapter)
         name = adapter.name
         source, = name && Object.const_source_location(name)

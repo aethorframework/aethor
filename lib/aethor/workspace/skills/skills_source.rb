@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "../../adapters/host/vcs/git"
+require_relative "../../config/vcs"
 require_relative "../../support/xdg_home"
 
 module Aethor
@@ -25,7 +25,7 @@ module Aethor
         # @param env [#[]]
         # @param xdg [Support::XdgHome] where the copy lives ({Support::XdgHome#data_dir})
         # @param git [#shallow_clone, #fast_forward]
-        def initialize(env: ENV, xdg: Support::XdgHome.new(env:), git: Adapters::Host::Vcs::Git)
+        def initialize(env: ENV, xdg: Support::XdgHome.new(env:), git: Config::Vcs.adapter)
           @env = env
           @data_dir = xdg.data_dir
           @git = git

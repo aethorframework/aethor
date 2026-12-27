@@ -32,7 +32,7 @@ module Aethor
           def fields(endpoint:, credentials:)
             values = {
               **endpoint,
-              database: Schema::DATABASE_MAINTENANCE_DB,
+              database: Schema::Database.maintenance_database,
               username: credentials&.user,
               password: credentials&.password,
             }

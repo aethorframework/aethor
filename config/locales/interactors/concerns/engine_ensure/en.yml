@@ -1,0 +1,9 @@
+en:
+  interactors:
+    concerns:
+      engine_ensure:
+        started: "The %{runtime} engine is running."
+        permission_denied: "Access to the %{runtime} engine's socket was denied."
+        permission_denied_detail: "%{message}"
+        failed: "The %{runtime} engine did not become ready."
+        failed_detail: "The %{runtime} engine did not start: %{message}"

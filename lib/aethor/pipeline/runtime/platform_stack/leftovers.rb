@@ -10,6 +10,7 @@ require_relative "../compose_file_args"
 require_relative "../registry"
 require_relative "compose_inspector"
 require_relative "runtime_probe"
+require_relative "../../bound_adapters"
 
 module Aethor
   module Pipeline
@@ -137,7 +138,7 @@ module Aethor
               end
 
               def adapter
-                Adapters::Registry.default_adapter(:database)
+                Aethor::Pipeline::BoundAdapters.for(:database)
               end
             end
           end

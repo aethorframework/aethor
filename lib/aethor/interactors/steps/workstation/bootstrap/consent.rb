@@ -10,7 +10,7 @@ module Aethor
       module Workstation
         module Bootstrap
           # First step of the Containers phase of +aethor init+ ({Init::Containers}): one
-          # consent for the host changes, Docker socket access, and the repositories the
+          # consent for the host changes, access to the runtime's socket, and the repositories the
           # workspace cannot dockerize yet. Sets +install_ca+ and +start_engine+ for the
           # stack start.
           #
@@ -23,7 +23,7 @@ module Aethor
             def call
               bootstrapped = Aethor::Workspace::BootstrappedMarker.marked?
               assign(bootstrapped ? SKIPPED : consent.host_changes)
-              halt unless consent.docker_socket_ready? && (bootstrapped || incomplete_accepted?)
+              halt unless consent.socket_ready? && (bootstrapped || incomplete_accepted?)
             end
 
             private

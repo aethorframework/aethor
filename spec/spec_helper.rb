@@ -2,6 +2,7 @@
 
 require "bundler/setup"
 require "rspec"
+require "tmpdir"
 
 REPO_ROOT = File.expand_path("..", __dir__)
 
@@ -41,5 +42,17 @@ RSpec.configure do |config|
   # would read COLORTERM and ask the real terminal for its background (OSC 11).
   config.before do
     AethorKit::Style.use_palette(AethorKit::Style::Palette.new(theme: :dark, truecolor: false))
+  end
+
+  # Each example gets its own XDG_CONFIG_HOME, so nothing reads or writes the person's host.yml and no example sees
+  # another's.
+  config.around do |example|
+    Dir.mktmpdir("aethor-config-home") do |config_home|
+      previous = ENV.fetch("XDG_CONFIG_HOME", nil)
+      ENV["XDG_CONFIG_HOME"] = config_home
+      example.run
+    ensure
+      ENV["XDG_CONFIG_HOME"] = previous
+    end
   end
 end

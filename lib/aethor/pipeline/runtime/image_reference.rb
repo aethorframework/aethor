@@ -7,7 +7,8 @@ module Aethor
       #
       # Follows the reference rules every OCI runtime applies: the first path component is a
       # registry host only when it holds a +.+ or +:+ or is +localhost+; otherwise the image lives
-      # on Docker Hub, where a one-component name belongs to +library/+.
+      # on the runtime's registry of unqualified names ({ImageRegistry}), where a one-component name may belong
+      # to its library namespace. Without one, an unqualified name has no host.
       ImageReference = Data.define(:host, :repository, :reference) do
         # @return [String] manifest path on the registry's distribution API
         def manifest_path
@@ -17,19 +18,17 @@ module Aethor
 
       # Parsing rules for {ImageReference}.
       class ImageReference
-        HUB_HOST = "registry-1.docker.io"
-        HUB_ALIASES = %w[docker.io index.docker.io].freeze
         DEFAULT_TAG = "latest"
 
         class << self
           # @param image [String] e.g. +app:1.0+, +ghcr.io/org/app@sha256:...+
+          # @param registry [ImageRegistry, nil] the runtime's registry of unqualified names
           # @return [ImageReference]
-          def parse(image)
+          def parse(image, registry: nil)
             name, reference = split_reference(image)
-            host, path = split_host(name)
-            return new(host:, repository: path, reference:) unless host == HUB_HOST
-
-            new(host:, repository: path.include?("/") ? path : "library/#{path}", reference:)
+            host, path = split_host(name, registry)
+            repository = host && host == registry&.host ? in_library(path, registry.library) : path
+            new(host:, repository:, reference:)
           end
 
           private
@@ -43,11 +42,18 @@ module Aethor
             [name, tag]
           end
 
-          def split_host(name)
-            first, separator, rest = name.partition("/")
-            return [HUB_HOST, name] if separator.empty? || !registry_host?(first)
+          # A one-component name on the registry of unqualified names belongs to its library namespace.
+          def in_library(path, library)
+            return path if path.include?("/") || library.to_s.empty?
 
-            [HUB_ALIASES.include?(first) ? HUB_HOST : first, rest]
+            "#{library}/#{path}"
+          end
+
+          def split_host(name, registry)
+            first, separator, rest = name.partition("/")
+            return [registry&.host, name] if separator.empty? || !registry_host?(first)
+
+            [registry&.aliases&.include?(first) ? registry.host : first, rest]
           end
 
           def registry_host?(component)

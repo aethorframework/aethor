@@ -1,15 +1,18 @@
 # frozen_string_literal: true
 
 require_relative "../adapters/registry"
-require "fileutils"
 
 require_relative "../support/xdg_home"
+require_relative "host_file"
 
 module Aethor
   module Config
-    # Reads and writes per-user install preferences under {Support::XdgHome#state_dir}.
+    # The package manager the host chose: +package_manager+ of the host's file ({HostFile}). Before the host had that
+    # file it was a line in +<state dir>/package_manager+, still read when the file does not say, and copied into the
+    # file when +aethor init+ writes it.
     module InstallState
       PACKAGE_MANAGER_FILE = "package_manager"
+      KEY = "package_manager"
 
       # The id of the default package manager adapter.
       DEFAULT_PACKAGE_MANAGER = Aethor::Adapters::Registry.ids(:package_managers).first
@@ -20,49 +23,43 @@ module Aethor
           Support::XdgHome.state_dir
         end
 
-        # @return [String]
+        # @return [String] the state file of earlier releases
         def package_manager_path
           File.join(state_dir, PACKAGE_MANAGER_FILE)
         end
 
-        # @param path [String]
+        # @param host_file [HostFile]
         # @return [String]
-        def package_manager(path: package_manager_path)
-          read_line(path) || DEFAULT_PACKAGE_MANAGER
+        def package_manager(host_file: HostFile.default)
+          chosen(host_file) || DEFAULT_PACKAGE_MANAGER
         end
 
         # @param value [String]
-        # @param path [String]
+        # @param host_file [HostFile]
         # @return [String]
-        def write_package_manager!(value, path: package_manager_path)
-          write_line!(path, value)
+        def write_package_manager!(value, host_file: HostFile.default)
+          host_file.write!(KEY, value.strip)
         end
 
-        # @param path [String]
-        # @return [Boolean] whether the package manager file has been written
-        def package_manager_configured?(path: package_manager_path)
-          File.file?(path)
+        # @param host_file [HostFile]
+        # @return [Boolean] whether the host chose one
+        def package_manager_configured?(host_file: HostFile.default)
+          chosen(host_file).is_a?(String)
         end
 
-        private
-
-        # @param path [String]
-        # @return [String, nil]
-        def read_line(path)
+        # @param path [String] the state file of earlier releases
+        # @return [String, nil] what it holds, for the host's file to take once
+        def legacy_package_manager(path: package_manager_path)
           return unless File.file?(path)
 
           line = File.read(path).strip
           line unless line.empty?
         end
 
-        # @param target [String]
-        # @param line [String]
-        # @return [String]
-        def write_line!(target, line)
-          normalized = line.strip
-          FileUtils.mkdir_p(File.dirname(target))
-          File.write(target, "#{normalized}\n")
-          normalized
+        private
+
+        def chosen(host_file)
+          host_file.value(KEY) || legacy_package_manager
         end
       end
     end

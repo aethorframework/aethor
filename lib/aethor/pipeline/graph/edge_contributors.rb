@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "../networking/schema"
-require_relative "../observability/schema"
+require_relative "../observability/selection"
+require_relative "observability_edges"
 require_relative "../resolution/dependency_registry"
 require_relative "../resolution/schema"
 
@@ -154,8 +155,7 @@ module Aethor
         # @return [Array<String>]
         def discoverable_modules(definition)
           definition.modules.reject do |module_name|
-            module_name == Networking::Schema::INGRESS_MODULE ||
-              !Networking::Schema::DEFAULT_PORTS.key?(module_name)
+            Networking::Schema.ingress_module?(module_name) || !Networking::Schema::DEFAULT_PORTS.key?(module_name)
           end
         end
 
@@ -175,61 +175,7 @@ module Aethor
         # @param assembly [Assembly]
         # @return [void]
         def observability_pipeline(assembly)
-          metrics_scrape(assembly)
-          dashboard_visualization(assembly)
-          tracing_pipeline(assembly)
-        end
-
-        # @param assembly [Assembly]
-        # @return [void]
-        def metrics_scrape(assembly)
-          return unless assembly.module_active?(Observability::Schema::METRICS_MODULE)
-
-          prometheus_id = Node.id_for(:module, Observability::Schema::METRICS_MODULE)
-          assembly.add_edge(
-            from_id: prometheus_id,
-            to_id: Node.id_for(:service, Observability::Schema::METRICS_MODULE),
-            kind: :scrapes,
-          )
-        end
-
-        # @param assembly [Assembly]
-        # @return [void]
-        def dashboard_visualization(assembly)
-          return unless assembly.module_active?(Observability::Schema::DASHBOARDS_MODULE)
-          return unless assembly.module_active?(Observability::Schema::METRICS_MODULE)
-
-          assembly.add_edge(
-            from_id: Node.id_for(:module, Observability::Schema::DASHBOARDS_MODULE),
-            to_id: Node.id_for(:module, Observability::Schema::METRICS_MODULE),
-            kind: :visualizes,
-          )
-        end
-
-        # @param assembly [Assembly]
-        # @return [void]
-        def tracing_pipeline(assembly)
-          return unless assembly.module_active?(Observability::Schema::TRACING_MODULE)
-
-          otel_id = Node.id_for(:module, Observability::Schema::TRACING_MODULE)
-          jaeger_id = Node.id_for(:module, Observability::Schema::TRACING_BACKEND_MODULE)
-          assembly.add_edge(from_id: otel_id, to_id: jaeger_id, kind: :exports)
-          collect_tracing_edges(assembly, otel_id)
-        end
-
-        # @param assembly [Assembly]
-        # @param otel_id [String]
-        # @return [void]
-        def collect_tracing_edges(assembly, otel_id)
-          assembly.definition.modules.each do |module_name|
-            next if Observability::Schema::TRACING_EXCLUDED_MODULES.include?(module_name)
-
-            assembly.add_edge(
-              from_id: Node.id_for(:service, module_name),
-              to_id: otel_id,
-              kind: :collects,
-            )
-          end
+          ObservabilityEdges.new(assembly:, selection: Observability::Selection.for(assembly.definition.modules)).add
         end
 
         PIPELINE = [

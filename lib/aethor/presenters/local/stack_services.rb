@@ -10,7 +10,7 @@ module Aethor
     module Local
       # The status table of the stack, built from +compose ps --format json+: a few columns that say what a
       # reader wants to know (service, state, image, ports), or every column with +-v+. The ports read
-      # +5433→5432+ and +3000+, not Docker's +0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp+. The table fits
+      # +5433→5432+ and +3000+, not the runtime's +0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp+. The table fits
       # the width of the terminal ({StackLayout}) and is painted with the palette: titles in the violet of
       # the brand, names in Ice, the rest in Fog, and the state in mint, amber or coral.
       class StackServices

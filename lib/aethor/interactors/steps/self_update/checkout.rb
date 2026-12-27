@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../base"
-require_relative "../../../adapters/host/vcs/git"
+require_relative "../../../config/vcs"
 require_relative "../../../support/process_runner"
 
 module Aethor
@@ -33,7 +33,7 @@ module Aethor
           end
 
           def git
-            context.git || Adapters::Host::Vcs::Git
+            context.git || Config::Vcs.adapter
           end
 
           def runner

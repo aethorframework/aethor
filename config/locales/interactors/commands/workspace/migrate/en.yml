@@ -1,0 +1,8 @@
+en:
+  interactors:
+    commands:
+      workspace:
+        migrate:
+          nothing: Nothing to migrate; the pack has no local.yml
+          dry_run: Nothing changed (--dry-run)
+          migrated: Migrated; run aethor doctor to check the pack

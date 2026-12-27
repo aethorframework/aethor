@@ -26,22 +26,23 @@ module Aethor
             end
           end
 
-          CATALOG = [
-            Entry.new(
-              module_name: Schema::DATABASE_SERVICE,
-              kind: :host_endpoint,
-              host_port: Schema::DATABASE_HOST_PORT,
-            ),
-            Entry.new(
-              module_name: Networking::Schema::INGRESS_MODULE,
-              kind: :https_link,
-              host_port: nil,
-            ),
-          ].freeze
-
           module_function
 
-          # The {CATALOG} rows of the active modules, then a link for every other active module
+          # The rows the portal always shows for a module that is active: the database the workspace selected, with
+          # its host port, and the ingress (a link).
+          #
+          # @param active [Array<String>]
+          # @return [Array<Entry>]
+          def catalog(active)
+            database = Schema::Database.adapter
+            ingress = active.select { |name| Networking::Schema.ingress_module?(name) }
+            [
+              Entry.new(module_name: database.module_name, kind: :host_endpoint, host_port: database.host_port),
+              *ingress.map { |name| Entry.new(module_name: name, kind: :https_link, host_port: nil) },
+            ]
+          end
+
+          # The {catalog} rows of the active modules, then a link for every other active module
           # the ingress routes.
           #
           # @param module_names [Array<String, Symbol>]
@@ -49,7 +50,7 @@ module Aethor
           # @return [Array<Entry>]
           def for_modules(module_names, registry: Modules::Registry.load)
             active = module_names.map(&:to_s)
-            listed = CATALOG.select { |entry| active.include?(entry.module_name) }
+            listed = catalog(active).select { |entry| active.include?(entry.module_name) }
             listed + links(active - listed.map(&:module_name), registry)
           end
 

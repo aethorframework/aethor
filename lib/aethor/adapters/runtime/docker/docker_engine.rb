@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 require_relative "engine"
+require_relative "../../../pipeline/runtime/engine_result"
 require_relative "../../../pipeline/runtime/errors"
 require_relative "../../../support/host_os"
 require_relative "../../../support/process_runner"
-require_relative "../../../pipeline/runtime/platform_stack"
 require_relative "../../../host/tool_installer"
 
 module Aethor
@@ -20,34 +20,9 @@ module Aethor
           POLL_INTERVAL_SECONDS = 2
           POLL_TIMEOUT_SECONDS = 90
 
-          # Outcome of {.ensure_engine}.
-          Result = Data.define(:status, :probe) do
-            # @param scope [String]
-            # @return [String]
-            def warning_message(scope)
-              detail = probe&.message.to_s
-              return I18n.t("#{scope}.#{status}") if detail.empty?
-
-              I18n.t("#{scope}.#{status}_detail", message: detail)
-            end
-
-            # @return [Array<String>]
-            def resolution_steps
-              Array(probe&.resolution)
-            end
-
-            # Steps safe to dump during ensure announce. Permission denied defers full
-            # remediation to the init consent band / doctor.
-            #
-            # @return [Array<String>]
-            def announce_resolution_steps
-              status == :permission_denied ? [] : resolution_steps
-            end
-          end
-
           class << self
             # @param start [Boolean] (required) when true, attempt provider start after packages
-            # @return [Result]
+            # @return [Pipeline::Runtime::EngineResult]
             def ensure_engine(start:)
               Ensure.new(start: start).call
             end
@@ -83,6 +58,7 @@ module Aethor
 
             # @return [Boolean]
             def docker_runtime?
+              require_relative "../../../pipeline/runtime/platform_stack"
               Pipeline::Runtime::PlatformStack.runtime_name == "docker"
             rescue Pipeline::Runtime::RuntimeError
               true
@@ -97,6 +73,22 @@ module Aethor
             # @return [Boolean]
             def permission_denied?(probe)
               probe.reason == :daemon_permission_denied
+            end
+
+            # @return [String, nil] the question to ask a person before starting the engine, when it is down and
+            #   aethor can start it
+            def start_question
+              prompt_message if consent_needed?
+            end
+
+            # @return [Boolean] whether to start the engine without a person to ask
+            def unattended_start?
+              consent_needed? && non_interactive_start?
+            end
+
+            # @return [Class] the guidance for a socket the user may not open ({SocketGuidance})
+            def socket_guidance
+              SocketGuidance
             end
 
             # @return [void]
@@ -120,11 +112,13 @@ module Aethor
 
           # One ensure_engine invocation: install engine packages, then optionally start.
           class Ensure
+            Result = Pipeline::Runtime::EngineResult
+
             def initialize(start:)
               @start = start
             end
 
-            # @return [Result]
+            # @return [Pipeline::Runtime::EngineResult]
             def call
               return Result.new(status: :not_applicable, probe: nil) unless DockerEngine.docker_runtime?
 
@@ -148,8 +142,10 @@ module Aethor
 
           # Opens Docker Desktop or enables the systemd unit, then polls readiness.
           class ProviderStart
+            Result = Pipeline::Runtime::EngineResult
+
             class << self
-              # @return [Result]
+              # @return [Pipeline::Runtime::EngineResult]
               def result_after_launch
                 call
                 probe = DockerEngine.availability
@@ -195,3 +191,5 @@ module Aethor
     end
   end
 end
+
+require_relative "socket_guidance"

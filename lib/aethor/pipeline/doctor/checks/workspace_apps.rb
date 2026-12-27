@@ -25,12 +25,16 @@ module Aethor
             # @return [Finding]
             def call
               report = ::Aethor::Workspace::Apps::Contract::Contract.audit
-              return ok_finding(report) if report.all_ready? && report.repos_with_advisories.empty?
+              return ok_finding(report) if clean?(report)
 
               Base.warning(id, summary_message(report), resolution_steps(report), details: detail_lines(report))
             end
 
             private
+
+            def clean?(report)
+              report.all_ready? && report.repos_with_advisories.empty? && report.repos_with_legacy.empty?
+            end
 
             def ok_finding(report)
               Base.ok(id, ok_message(report), note: note(report.ready_repos.map(&:repo_alias)))
@@ -63,24 +67,18 @@ module Aethor
             # @param report [::Aethor::Workspace::Apps::Contract::Contract::Report]
             # @return [String]
             def summary_message(report)
-              parts = []
-              parts << incomplete_summary(report) unless report.all_ready?
-              parts << advisory_summary(report) if report.repos_with_advisories.any?
-              parts.join(" ")
+              [
+                summary(:incomplete, report.incomplete_repos) { |repo| repo_detail(repo) },
+                summary(:advisories, report.repos_with_advisories) { |repo| advisory_detail(repo) },
+                summary(:legacy, report.repos_with_legacy) { |repo| "#{repo.repo_alias} (#{repo.legacy.join(', ')})" },
+              ].compact.join(" ")
             end
 
-            # @param report [::Aethor::Workspace::Apps::Contract::Contract::Report]
-            # @return [String, nil]
-            def incomplete_summary(report)
-              details = report.incomplete_repos.map { |repo| repo_detail(repo) }.join("; ")
-              I18n.t("#{SCOPE}.incomplete", details: details)
-            end
-
-            # @param report [::Aethor::Workspace::Apps::Contract::Contract::Report]
-            # @return [String]
-            def advisory_summary(report)
-              details = report.repos_with_advisories.map { |repo| advisory_detail(repo) }.join("; ")
-              I18n.t("#{SCOPE}.advisories", details: details)
+            # @param key [Symbol] the message
+            # @param repos [Array<::Aethor::Workspace::Apps::Contract::Contract::RepoResult>]
+            # @return [String, nil] nil without repositories
+            def summary(key, repos, &detail)
+              I18n.t("#{SCOPE}.#{key}", details: repos.map(&detail).join("; ")) unless repos.empty?
             end
 
             # @param repo [::Aethor::Workspace::Apps::Contract::Contract::RepoResult]
@@ -101,6 +99,7 @@ module Aethor
               [
                 *(I18n.t("#{SCOPE}.skill_resolution") unless report.all_ready?),
                 *report.repos_with_advisories.map { |repo| advisory_resolution(repo) },
+                *(I18n.t("#{SCOPE}.legacy_resolution") if report.repos_with_legacy.any?),
               ]
             end
 

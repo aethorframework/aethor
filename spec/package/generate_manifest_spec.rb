@@ -131,7 +131,7 @@ RSpec.describe GenerateManifest do
     end
 
     it "has the expected number of MANIFEST entries" do
-      expect(manifest_lines.size).to eq(919)
+      expect(manifest_lines.size).to eq(948)
     end
 
     it "excludes real vendor dependency prefixes" do
@@ -156,7 +156,7 @@ RSpec.describe GenerateManifest do
     end
 
     it "reports the entry count" do
-      expect(result.first).to include("MANIFEST OK entries=919")
+      expect(result.first).to include("MANIFEST OK entries=948")
     end
 
     it "does not rewrite the MANIFEST" do

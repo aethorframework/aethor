@@ -1,10 +1,17 @@
 # frozen_string_literal: true
 
+require "aethor/adapters/runtime/docker_hub"
 require "aethor/pipeline/runtime/image_reference"
 
 RSpec.describe Aethor::Pipeline::Runtime::ImageReference do
+  def hub = Aethor::Adapters::Runtime::DockerHub::REGISTRY
+
   def parsed(image)
-    described_class.parse(image).to_h
+    described_class.parse(image, registry: hub).to_h
+  end
+
+  it "gives an unqualified name no host without a registry" do
+    expect(described_class.parse("redis").host).to be_nil
   end
 
   it "puts an official image under library/ on Docker Hub" do
@@ -43,6 +50,6 @@ RSpec.describe Aethor::Pipeline::Runtime::ImageReference do
   end
 
   it "builds the distribution API manifest path" do
-    expect(described_class.parse("redis:8.8").manifest_path).to eq("/v2/library/redis/manifests/8.8")
+    expect(described_class.parse("redis:8.8", registry: hub).manifest_path).to eq("/v2/library/redis/manifests/8.8")
   end
 end

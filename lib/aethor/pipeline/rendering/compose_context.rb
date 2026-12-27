@@ -3,11 +3,12 @@
 require "pathname"
 
 require_relative "schema"
+require_relative "../../adapters/registry"
 
 module Aethor
   module Pipeline
     module Rendering
-      # Context builder for Docker Compose rendering.
+      # Context builder for Compose rendering.
       class ComposeContext
         # @param graph [Graph::Graph]
         # @param modules [Array<Modules::Document>]
@@ -22,7 +23,7 @@ module Aethor
           :static_hosting,
         ) do
           # @param static_hosting [String] the static hosting adapter
-          def initialize(static_hosting: "nginx", **fields)
+          def initialize(static_hosting: Aethor::Adapters::Registry.ids(:static_hosting).first, **fields)
             super
           end
         end

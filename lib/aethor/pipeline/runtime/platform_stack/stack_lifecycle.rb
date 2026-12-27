@@ -3,7 +3,6 @@
 require_relative "../compose_project_name"
 require_relative "../engine"
 require_relative "../../../support/process_runner"
-require_relative "../../../adapters/runtime/docker/build_history_pruner"
 require_relative "compose_inspector"
 require_relative "runtime_probe"
 
@@ -98,18 +97,14 @@ module Aethor
             #
             # @return [Symbol] +:pruned+, +:failed+, or +:unavailable+
             def prune_build_cache
-              RuntimeProbe.with_available_runtime do
-                Support::ProcessRunner.call(RuntimeProbe.runtime_name, "builder", "prune", "-f") ? :pruned : :failed
-              end
+              RuntimeProbe.with_available_runtime { RuntimeProbe.adapter.prune_build_cache }
             end
 
             # Removes Buildx history records for Aethor workspace apps only.
             #
             # @return [Symbol] +:pruned+, +:skipped+, +:failed+, or +:unavailable+
             def prune_build_history
-              RuntimeProbe.with_available_runtime do
-                Aethor::Adapters::Runtime::Docker::BuildHistoryPruner.prune(runtime_name: RuntimeProbe.runtime_name)
-              end
+              RuntimeProbe.with_available_runtime { RuntimeProbe.adapter.prune_build_history }
             end
 
             private

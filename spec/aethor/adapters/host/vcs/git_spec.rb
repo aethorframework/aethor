@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "aethor/adapters/host/vcs/git"
 require "tmpdir"
 
 RSpec.describe Aethor::Adapters::Host::Vcs::Git do

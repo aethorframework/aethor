@@ -4,7 +4,7 @@ require_relative "../../base"
 require_relative "../../../pipeline/runtime/platform_stack"
 require_relative "../../concerns/tls_ca_install"
 require_relative "../../concerns/staged_stack_start"
-require_relative "../../concerns/docker_engine_ensure"
+require_relative "../../concerns/engine_ensure"
 require_relative "../../concerns/renamed_stack_retire"
 require_relative "../../../pipeline/graph/builder"
 require_relative "../../../pipeline/networking/schema"
@@ -30,7 +30,7 @@ module Aethor
         class SoftStart < Base
           include Interactors::Concerns::TlsCaInstall
           include Interactors::Concerns::StagedStackStart
-          include Interactors::Concerns::DockerEngineEnsure
+          include Interactors::Concerns::EngineEnsure
           include Interactors::Concerns::RenamedStackRetire
 
           SCOPE = "interactors.steps.stack.soft_start"
@@ -48,7 +48,7 @@ module Aethor
           private_constant :TlsToolGate
 
           def call
-            ensure_docker_engine!
+            ensure_engine!
             soft_start
           end
 

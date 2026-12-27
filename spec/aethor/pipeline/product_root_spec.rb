@@ -73,8 +73,8 @@ RSpec.describe Aethor::Pipeline::ProductRoot do
       expect(File).to be_file(pack_paths.workspace_path(root))
     end
 
-    it "takes the local configuration from the packaged default" do
-      expect(pack_paths.local_configuration_path(root)).to start_with(pack_paths.example_root)
+    it "takes the capabilities of the packaged example" do
+      expect(Aethor::Pipeline::Pack::LocalSource.contract_workspace(root)).to include("capabilities")
     end
 
     it "writes only the workspace file" do

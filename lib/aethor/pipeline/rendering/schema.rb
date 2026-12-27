@@ -15,7 +15,7 @@ module Aethor
 
         # Compose defaults shared by renderers.
         module ComposeDefaults
-          # Stable Compose network key; Docker network +name:+ comes from workspace namespace.
+          # Stable Compose network key; the network +name:+ comes from workspace namespace.
           NETWORK_KEY = "platform"
           RESTART_POLICY = "unless-stopped"
         end

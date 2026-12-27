@@ -8,6 +8,8 @@
 - networking
 - observability
 - unsupported_configurations
+- local_configuration
+- host_file
 - workstation
 - tls_ca
 - lock

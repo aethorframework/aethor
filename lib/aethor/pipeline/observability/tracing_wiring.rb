@@ -1,25 +1,28 @@
 # frozen_string_literal: true
 
-require_relative "schema"
+require_relative "selection"
 
 module Aethor
   module Pipeline
     module Observability
       # Injects the trace exporter environment of the tracing adapter into compose services.
       class TracingWiring
-        # Builds and applies the trace exporter environment for compose services.
-        module TracingEnvironment
-          module_function
-
+        # Builds and applies the trace exporter environment of the selected tracing adapter to compose services;
+        # the observability stack itself is not traced.
+        TracingEnvironment = Data.define(:selection) do
           # @param module_name [String]
           # @param service [Hash]
           # @return [Hash]
           def for_service(module_name, service)
-            existing = service[:environment]
-            env = existing.is_a?(Hash) ? existing.transform_keys(&:to_s) : {}
-            Schema::TRACING_ENV
-              .merge(env)
-              .merge(Schema::ModuleNames.adapter(:tracing).service_name_environment(module_name))
+            tracing.service_environment.merge(
+              TracingWiring.environment_of(service),
+              tracing.service_name_environment(module_name),
+            )
+          end
+
+          # @return [Class] the selected tracing adapter
+          def tracing
+            selection.tracing
           end
 
           # @param services [Hash]
@@ -27,7 +30,7 @@ module Aethor
           # @return [void]
           def wire(services, service_key)
             module_name = service_key.to_s
-            return if Schema::TRACING_EXCLUDED_MODULES.include?(module_name)
+            return if selection.module_names.include?(module_name)
 
             service = services[service_key]
             return unless service.is_a?(Hash)
@@ -43,6 +46,13 @@ module Aethor
         end
 
         class << self
+          # @param service [Hash] a Compose service
+          # @return [Hash{String => Object}] the environment it already has, with string keys
+          def environment_of(service)
+            existing = service[:environment]
+            existing.is_a?(Hash) ? existing.transform_keys(&:to_s) : {}
+          end
+
           # @param compose [Hash]
           # @param graph [Graph::Graph]
           # @return [Hash]
@@ -65,7 +75,7 @@ module Aethor
           services = compose[:services]
           return compose unless services.is_a?(Hash)
 
-          TracingEnvironment.wire_all(services)
+          TracingEnvironment.new(selection:).wire_all(services)
           compose
         end
 
@@ -73,9 +83,13 @@ module Aethor
 
         attr_reader :compose, :graph
 
+        def selection
+          @selection ||= Selection.of(graph)
+        end
+
         # @return [Boolean]
         def tracing_enabled?
-          graph.node(Graph::Node.id_for(:module, Schema::TRACING_MODULE))
+          selection.running?(graph, :tracing)
         end
 
         # @param hash [Hash]

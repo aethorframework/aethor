@@ -4,6 +4,7 @@ require_relative "dependent_availability"
 require_relative "availability"
 require_relative "compose_commands"
 require_relative "compose_projects"
+require_relative "host_hooks"
 require_relative "requests"
 require_relative "schema"
 
@@ -15,6 +16,7 @@ module Aethor
         extend DependentAvailability
         extend Availability
         extend ComposeProjects
+        extend HostHooks
 
         class << self
           # @return [Symbol]

@@ -48,7 +48,7 @@ module Aethor
           # @param registry [Modules::Registry]
           # @return [Boolean]
           def routable_module?(module_name, registry:)
-            return false if module_name == Schema::INGRESS_MODULE
+            return false if Schema.ingress_module?(module_name)
 
             document = registry.find(module_name)
             document && (document.health&.type == "http" || Schema::DEFAULT_PORTS.key?(module_name))

@@ -4,6 +4,7 @@ require "aethor_design"
 
 require_relative "../../../adapters/registry"
 require_relative "../schema"
+require_relative "../../bound_adapters"
 
 module Aethor
   module Pipeline
@@ -13,7 +14,9 @@ module Aethor
         module Schema
           # Container build and runtime defaults.
           module Container
-            DOCKERFILE_DEV = "Dockerfile.dev"
+            # The development image a service is built from when its +aethor.yml+ names none (+spec.build.file+)
+            # and its checkout has no other ({Workspace::Apps::ServiceManifest::BUILD_FILES}).
+            BUILD_FILE = "Dockerfile.dev"
             CONTAINER_APP_ROOT = "/rails"
             DEV_PORT = 3000
             NETWORK_KEY = Rendering::Schema::NETWORK_KEY
@@ -47,16 +50,22 @@ module Aethor
             end
           end
 
-          # The database service of the workspace apps (the default database adapter).
+          # The database service of the workspace apps: the adapter the workspace selected ({BoundAdapters}).
           module Database
             class << self
+              # @param graph [Graph::Graph, nil]
               # @return [Class]
-              def adapter = Aethor::Adapters::Registry.default_adapter(:database)
-            end
+              def adapter(graph: nil) = Aethor::Pipeline::BoundAdapters.for(:database, graph:)
 
-            DATABASE_SERVICE = adapter.module_name
-            DATABASE_HOST_PORT = adapter.host_port
-            DATABASE_MAINTENANCE_DB = adapter.maintenance_database
+              # @return [String] its Compose service
+              def service_name(...) = adapter(...).module_name
+
+              # @return [Integer] the port it publishes on the host while the stack publishes ports
+              def host_port(...) = adapter(...).host_port
+
+              # @return [String] the database a client connects to first
+              def maintenance_database(...) = adapter(...).maintenance_database
+            end
           end
 
           # Portal template file locations.
@@ -155,14 +164,16 @@ module Aethor
             ENV_SERVICE_DESCRIPTION = "AETHOR_SERVICE_DESCRIPTION"
           end
 
-          # The service discovery of the stack (the default discovery adapter).
+          # The service discovery of the stack: the adapter the workspace selected ({BoundAdapters}).
           module Discovery
             class << self
+              # @param graph [Graph::Graph, nil]
               # @return [Class]
-              def adapter = Aethor::Adapters::Registry.default_adapter(:discovery)
-            end
+              def adapter(graph: nil) = Aethor::Pipeline::BoundAdapters.for(:discovery, graph:)
 
-            DISCOVERY_SERVICE = adapter.module_name
+              # @return [String] its Compose service
+              def service_name(...) = adapter(...).module_name
+            end
           end
 
           include Container

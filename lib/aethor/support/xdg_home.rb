@@ -13,6 +13,7 @@ module Aethor
         state: ["XDG_STATE_HOME", %w[.local state]],
         data: ["XDG_DATA_HOME", %w[.local share]],
         cache: ["XDG_CACHE_HOME", [".cache"]],
+        config: ["XDG_CONFIG_HOME", [".config"]],
       }.freeze
 
       class << self
@@ -29,6 +30,11 @@ module Aethor
         # @return [String] +$XDG_CACHE_HOME/aethor+ or +~/.cache/aethor+
         def cache_dir
           new.cache_dir
+        end
+
+        # @return [String] +$XDG_CONFIG_HOME/aethor+ or +~/.config/aethor+
+        def config_dir
+          new.config_dir
         end
       end
 
@@ -47,6 +53,9 @@ module Aethor
 
       # @return [String]
       def cache_dir = directory(:cache)
+
+      # @return [String]
+      def config_dir = directory(:config)
 
       private
 

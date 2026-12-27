@@ -2,86 +2,61 @@
 
 require "pathname"
 
-require_relative "../../adapters/registry"
 require_relative "../rendering/schema"
+require_relative "selection"
 
 module Aethor
   module Pipeline
     module Observability
-      # Constants for metrics, dashboards, and tracing orchestration.
+      # Ports, scrape settings and file locations of the observability stage. What a profile runs is its
+      # {Selection}; the ports and scrape settings cover every adapter of each kind, keyed by its module.
       module Schema
-        # Names of observability platform modules, from the capability adapters.
-        module ModuleNames
-          class << self
-            # @param kind [Symbol]
-            # @return [Class] the default adapter of the kind
-            def adapter(kind) = Aethor::Adapters::Registry.default_adapter(kind)
+        class << self
+          # @return [Hash{String => Integer}] the port of every observability adapter, by module
+          def default_ports
+            Selection.members.flat_map { |kind| Selection.adapters(kind) }.to_h do |service|
+              [service.module_name, service.port]
+            end
           end
 
-          METRICS_MODULE = adapter(:metrics).module_name
-          DASHBOARDS_MODULE = adapter(:dashboards).module_name
-          TRACING_MODULE = adapter(:tracing).module_name
-          TRACING_BACKEND_MODULE = adapter(:tracing_backend).module_name
-        end
+          # @return [Hash{String => Hash}] where every metrics adapter is scraped (+path+), by module
+          def scrape_targets
+            Selection.adapters(:metrics).to_h { |metrics| [metrics.module_name, { path: metrics.metrics_path }] }
+          end
 
-        # Default ports and scrape settings keyed by module name.
-        module Defaults
-          DEFAULT_PORTS = %i[metrics dashboards tracing tracing_backend].to_h do |kind|
-            service = ModuleNames.adapter(kind)
-            [service.module_name, service.port]
-          end.freeze
-
-          SCRAPE_TARGETS = {
-            ModuleNames::METRICS_MODULE => { path: ModuleNames.adapter(:metrics).metrics_path },
-          }.freeze
-        end
-
-        # Tracing environment injected into traced services.
-        module Tracing
-          TRACING_ENV = ModuleNames.adapter(:tracing).service_environment.freeze
-
-          TRACING_EXCLUDED_MODULES = [
-            ModuleNames::METRICS_MODULE,
-            ModuleNames::DASHBOARDS_MODULE,
-            ModuleNames::TRACING_MODULE,
-            ModuleNames::TRACING_BACKEND_MODULE,
-          ].freeze
-        end
-
-        include ModuleNames
-        include Defaults
-        include Tracing
-
-        class << self
           # @return [Pathname]
           def config_dir
             Pathname(Rendering::Schema.output_dir).join("observability")
           end
 
+          # @param selection [Selection]
           # @return [Pathname]
-          def metrics_config_file
-            config_dir.join(ModuleNames.adapter(:metrics).config_file)
+          def metrics_config_file(selection)
+            config_dir.join(selection.metrics.config_file)
           end
 
+          # @param selection [Selection]
           # @return [Pathname]
-          def dashboards_provisioning_dir
-            config_dir.join(ModuleNames.adapter(:dashboards).provisioning_dir)
+          def dashboards_provisioning_dir(selection)
+            config_dir.join(selection.dashboards.provisioning_dir)
           end
 
+          # @param selection [Selection]
           # @return [Pathname]
-          def dashboards_datasource_file
-            dashboards = ModuleNames.adapter(:dashboards)
-            dashboards_provisioning_dir.join(dashboards.datasource_file(ModuleNames.adapter(:metrics)))
+          def dashboards_datasource_file(selection)
+            dashboards_provisioning_dir(selection).join(selection.dashboards.datasource_file(selection.metrics))
           end
 
+          # @param selection [Selection]
           # @return [Hash] the datasource document of the dashboards tool, pointing at the metrics backend
-          def dashboards_datasource
-            ModuleNames.adapter(:dashboards).datasource_config(ModuleNames.adapter(:metrics).datasource)
+          def dashboards_datasource(selection)
+            selection.dashboards.datasource_config(selection.metrics.datasource)
           end
 
+          # @param selection [Selection]
           # @return [Pathname]
-          def tracing_config_file
-            config_dir.join(ModuleNames.adapter(:tracing).config_file)
+          def tracing_config_file(selection)
+            config_dir.join(selection.tracing.config_file)
           end
         end
       end

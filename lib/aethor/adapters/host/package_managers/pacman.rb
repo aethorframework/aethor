@@ -4,6 +4,7 @@ require "open3"
 
 require_relative "../../../support/process_runner"
 require_relative "../../../support/command_check"
+require_relative "../../../support/host_os"
 
 module Aethor
   module Adapters
@@ -13,10 +14,18 @@ module Aethor
         class Pacman
           # Host OS keys this adapter can provision tools for.
           HOST_OS_KEYS = %i[linux].freeze
+          # The distributions whose own package manager it is: Arch and the distributions like it (+ID_LIKE+).
+          NATIVE_RELEASE_IDS = %w[arch].freeze
 
           class << self
             # @return [Array<Symbol>]
             def os_keys = HOST_OS_KEYS
+
+            # @return [Boolean] whether it is the package manager of the host's distribution
+            def native?
+              Aethor::Support::HostOs.os_key == :linux &&
+                Aethor::Support::HostOs.release_ids.intersect?(NATIVE_RELEASE_IDS)
+            end
 
             # @return [Boolean]
             def supports_batch_install? = true

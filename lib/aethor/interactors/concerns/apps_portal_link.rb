@@ -45,7 +45,7 @@ module Aethor
             Pipeline::Resolution::Engine
               .resolve_defaults
               .modules
-              .include?(Pipeline::Networking::Schema::INGRESS_MODULE)
+              .any? { |name| Pipeline::Networking::Schema.ingress_module?(name) }
           end
         end
 

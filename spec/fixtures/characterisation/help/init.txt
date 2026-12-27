@@ -14,7 +14,7 @@ Options:
       --profile NAME    Use this local profile instead of asking
       --yes             Accept every prompt
       --rebind          Bind the installation to this product root
-      --eject           Write the default local.yml when the pack has none, then stop
+      --eject           Write the example profile (profiles/minimal.yml) when the pack has none, then stop
   -v, --verbose         Show detailed command output
   -w, --workspace PATH  Use another product root
 

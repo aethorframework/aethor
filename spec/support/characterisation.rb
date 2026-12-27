@@ -123,7 +123,12 @@ module Characterisation
   # A product root holding the sample pack and one Rails-shaped application, rendered with the real
   # engine, so the Compose file, the observability config and the apps portal are the real ones.
   class RenderedPack
-    APP_FILES = %w[Gemfile config/application.rb Dockerfile.dev .ruby-version].freeze
+    APP_FILES = %w[
+      .ruby-version
+      config/application.rb
+      Dockerfile.dev
+      Gemfile
+    ].freeze
 
     # @param root [String] an empty directory
     def initialize(root)

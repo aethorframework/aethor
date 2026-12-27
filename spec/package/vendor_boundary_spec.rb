@@ -6,7 +6,7 @@ RSpec.describe VendorBoundary do
   subject(:boundary) { described_class.new(REPO_ROOT) }
 
   it "names the tools of the modules and of the host" do
-    expect(boundary.vendors).to include("traefik", "mkcert", "consul", "prometheus", "mise", "podman")
+    expect(boundary.vendors).to include("traefik", "mkcert", "consul", "prometheus", "mise", "podman", "docker")
   end
 
   it "keeps vendor names out of lib/ and config/locales/, except in adapters" do

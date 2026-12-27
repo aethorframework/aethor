@@ -8,11 +8,11 @@ module Aethor
       module ServiceManifest
         # The schema's defaults, from the constants the stack already renders with.
         DEFAULTS = {
-          dockerfile: Pipeline::Rendering::WorkspaceApps::Schema::DOCKERFILE_DEV,
-          workdir: Pipeline::Rendering::WorkspaceApps::Schema::CONTAINER_APP_ROOT,
-          port: Pipeline::Rendering::WorkspaceApps::Schema::DEV_PORT,
+          # The workspace's database (the engine of its contract) unless the service names one, or +none+.
+          database: nil,
           health: Pipeline::Rendering::WorkspaceApps::Schema::HEALTH_PATH,
-          database: "postgresql",
+          port: Pipeline::Rendering::WorkspaceApps::Schema::DEV_PORT,
+          workdir: Pipeline::Rendering::WorkspaceApps::Schema::CONTAINER_APP_ROOT,
         }.freeze
 
         # How the service names and describes itself (`metadata` of its `aethor.yml`); each is nil when the
@@ -31,10 +31,19 @@ module Aethor
           end
         end
 
+        # The key of `spec.build` an earlier release named the development image with, read until
+        # `aethor migrate` renames it `file`.
+        LEGACY_BUILD_KEY = "dockerfile"
+
         # What the stack renders a service from: the values of its `aethor.yml`, each with the default of
-        # the schema when the file does not say. A service with no file gets all the defaults.
+        # the schema when the file does not say. A service with no file gets all the defaults. +build_file+ is
+        # nil when the file names no image, which its checkout then decides ({AppFiles}); +target+ is the stage of
+        # a multi-stage image to build, nil for its last; +legacy_build_key+ says the file names the image under
+        # {LEGACY_BUILD_KEY}.
         Settings = Data.define(
-          :dockerfile,
+          :build_file,
+          :target,
+          :legacy_build_key,
           :workdir,
           :port,
           :health,
@@ -50,10 +59,13 @@ module Aethor
             # @return [Settings]
             def from(spec, metadata = {})
               api = spec.fetch("api", {})
+              build = spec.fetch("build", {})
               new(
                 identity: Identity.from(metadata),
-                dockerfile: spec.dig("build", "dockerfile") || DEFAULTS.fetch(:dockerfile),
-                workdir: spec.dig("build", "workdir") || DEFAULTS.fetch(:workdir),
+                build_file: build.fetch("file") { build[LEGACY_BUILD_KEY] },
+                target: build["target"],
+                legacy_build_key: build.key?(LEGACY_BUILD_KEY) && !build.key?("file"),
+                workdir: build["workdir"] || DEFAULTS.fetch(:workdir),
                 port: spec.dig("http", "port") || DEFAULTS.fetch(:port),
                 health: spec.dig("http", "health") || DEFAULTS.fetch(:health),
                 database: spec.dig("database", "engine") || DEFAULTS.fetch(:database),

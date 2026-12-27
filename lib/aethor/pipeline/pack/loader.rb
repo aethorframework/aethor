@@ -8,6 +8,8 @@ require_relative "schema"
 require_relative "skipped_services"
 require_relative "configuration_layout"
 require_relative "configuration_parser"
+require_relative "local_source"
+require_relative "variant_check"
 
 module Aethor
   module Pipeline
@@ -95,12 +97,12 @@ module Aethor
           raise ValidationError, ["pack directory missing: #{pack}"]
         end
 
-        # Loads +local.yml+ and the files of every installed extension kind,
+        # Loads +local.yml+ (or the contract and the variants) and the files of every installed extension kind,
         # keyed by configuration name. Other files are listed as unsupported, not loaded.
         #
         # @return [Hash{String => #mode}]
         def load_configurations
-          errors = layout.errors
+          errors = layout.errors + VariantCheck.errors(product_root)
           raise ValidationError, errors unless errors.empty?
 
           Extensions.configuration_kinds.reduce(local_documents) { |all, kind| all.merge(kind_documents(kind)) }
@@ -108,7 +110,7 @@ module Aethor
 
         # @return [Hash{String => ConfigurationDocument}]
         def local_documents
-          { Schema::LOCAL_CONFIGURATION => ConfigurationParser.load(Paths.local_configuration_path(product_root)) }
+          { Schema::LOCAL_CONFIGURATION => ConfigurationParser.parse(LocalSource.raw(product_root)) }
         end
 
         # @param kind [Extensions::ConfigurationKind]

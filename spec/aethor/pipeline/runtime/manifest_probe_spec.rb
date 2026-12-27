@@ -2,6 +2,7 @@
 
 require "webmock"
 require "webmock/rspec/matchers"
+require "aethor/adapters/runtime/docker_hub"
 require "aethor/pipeline/runtime/manifest_probe"
 
 RSpec.describe Aethor::Pipeline::Runtime::ManifestProbe do
@@ -17,6 +18,8 @@ RSpec.describe Aethor::Pipeline::Runtime::ManifestProbe do
     'Bearer realm="https://auth.docker.io/token",service="registry.docker.io",scope="repository:library/redis:pull"'
   end
 
+  def hub = Aethor::Adapters::Runtime::DockerHub::REGISTRY
+
   around do |example|
     WebMock.enable!
     WebMock.disable_net_connect!
@@ -29,12 +32,12 @@ RSpec.describe Aethor::Pipeline::Runtime::ManifestProbe do
 
   it "is remote when the registry has the manifest" do
     stub_request(:head, manifest).to_return(status: 200)
-    expect(probe.call("redis:8.8").status).to eq(:remote)
+    expect(probe.call("redis:8.8", registry: hub).status).to eq(:remote)
   end
 
   it "asks for every manifest kind so multi-platform images match" do
     stub_request(:head, manifest).with(headers: { "Accept" => /oci\.image\.index/ }).to_return(status: 200)
-    expect(probe.call("redis:8.8").status).to eq(:remote)
+    expect(probe.call("redis:8.8", registry: hub).status).to eq(:remote)
   end
 
   context "when the registry answers with a Bearer challenge" do
@@ -46,28 +49,33 @@ RSpec.describe Aethor::Pipeline::Runtime::ManifestProbe do
 
     it "retries with the anonymous token from the challenge's realm" do
       stub_request(:head, manifest).to_return(challenged, { status: 404 })
-      expect(probe.call("redis:8.8")).to have_attributes(status: :missing, reason: "HTTP 404")
+      expect(probe.call("redis:8.8", registry: hub)).to have_attributes(status: :missing, reason: "HTTP 404")
     end
 
     it "sends the token as a Bearer credential" do
       stub_request(:head, manifest).to_return(challenged, { status: 200 })
-      probe.call("redis:8.8")
+      probe.call("redis:8.8", registry: hub)
       expect(a_request(:head, manifest).with { |request| request.headers.value?("Bearer abc") }).to have_been_made
     end
 
     it "needs credentials when the token is not enough" do
       stub_request(:head, manifest).to_return(challenged, { status: 401 })
-      expect(probe.call("redis:8.8").status).to eq(:credentials_required)
+      expect(probe.call("redis:8.8", registry: hub).status).to eq(:credentials_required)
     end
   end
 
   it "is unknown with the host and error when the registry cannot be reached" do
     stub_request(:head, manifest).to_raise(SocketError.new("no such host"))
-    expect(probe.call("redis:8.8")).to have_attributes(status: :unknown, reason: "registry-1.docker.io: no such host")
+    expect(probe.call("redis:8.8", registry: hub))
+      .to have_attributes(status: :unknown, reason: "registry-1.docker.io: no such host")
   end
 
   it "is unknown on an unexpected answer" do
     stub_request(:head, manifest).to_return(status: 500)
-    expect(probe.call("redis:8.8")).to have_attributes(status: :unknown, reason: "HTTP 500")
+    expect(probe.call("redis:8.8", registry: hub)).to have_attributes(status: :unknown, reason: "HTTP 500")
+  end
+
+  it "asks no registry for an unqualified name without one" do
+    expect(probe.call("redis:8.8").status).to eq(:unknown)
   end
 end

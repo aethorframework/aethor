@@ -6,9 +6,9 @@ module Aethor
   module Pipeline
     module Pack
       module Workspace
-        # Resolves the workspace namespace from +metadata.name+ for Compose/Docker naming.
+        # Resolves the workspace namespace from +metadata.name+ for Compose and runtime naming.
         #
-        # Used as the Compose project name (+name:+ / +-p+) and the Docker network
+        # Used as the Compose project name (+name:+ / +-p+) and the network
         # +name:+ (compose attach key remains +platform+).
         module Namespace
           module_function

@@ -26,6 +26,12 @@ observability:
 unsupported_configurations:
 - ok
 - No unsupported configurations declared
+local_configuration:
+- ok
+- The pack holds no local.yml
+host_file:
+- warning
+- This machine has no host file yet
 lock:
 - warning
 - aethor.lock does not exist yet

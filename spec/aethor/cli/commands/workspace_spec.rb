@@ -14,7 +14,7 @@ RSpec.describe Aethor::Cli::Commands::Workspace do
   end
 
   it "holds its commands in reading order" do
-    expect(Aethor::Cli::PublicContract.paths_for("workspace")).to eq(%w[init add remove sync])
+    expect(Aethor::Cli::PublicContract.paths_for("workspace")).to eq(%w[init add remove sync migrate])
   end
 
   it "lists them in the help catalog under its title" do

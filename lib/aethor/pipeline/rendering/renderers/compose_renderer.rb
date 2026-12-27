@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 require "erb"
-require "json"
 require "yaml"
 
 require_relative "../../../extensions"
 require_relative "../../gateway/wiring"
 require_relative "../../networking/engine"
 require_relative "../../networking/ingress_tcp"
+require_relative "../../runtime/platform_stack/runtime_probe"
 require_relative "../../observability/engine"
 require_relative "../../lock/parser"
 require_relative "../../lock/schema"
@@ -28,7 +28,7 @@ module Aethor
   module Pipeline
     module Rendering
       module Renderers
-        # Renders the platform graph into a merged Docker Compose document.
+        # Renders the platform graph into a merged Compose document.
         class ComposeRenderer < Rendering::Renderer
           class << self
             # @return [Symbol]
@@ -76,7 +76,7 @@ module Aethor
             namespace = context.view.workspace_name
             host = Networking::IngressHost.new(
               namespace:,
-              docker_socket: DockerSocket.resolve,
+              socket: Aethor::Pipeline::Runtime::PlatformStack::RuntimeProbe.adapter.socket,
               networks: Aethor::Extensions.ingress_networks,
             )
             fitted = Networking::Engine.fit_ingress(compose: merged, graph:, host:)
@@ -137,27 +137,6 @@ module Aethor
             modules.map do |document|
               YAML.safe_load_file(document.compose_path, permitted_classes: [], aliases: true) || {}
             end
-          end
-        end
-
-        # Finds the socket of the active Docker context, which the ingress adapter mounts in place of
-        # +/var/run/docker.sock+. On macOS with Docker Desktop the real socket is
-        # ~/.docker/run/docker.sock, and /var/run/docker.sock is absent on the host.
-        module DockerSocket
-          module_function
-
-          # @return [String, nil] nil when there is no Docker context to ask
-          def resolve
-            result = Support::ProcessRunner.capture("docker", "context", "inspect", "--format", "{{json .}}")
-            docker_host(result.stdout) if result.success
-          rescue StandardError
-            nil
-          end
-
-          # @param json [String]
-          # @return [String, nil]
-          def docker_host(json)
-            JSON.parse(json).dig("Endpoints", "docker", "Host")&.delete_prefix("unix://")
           end
         end
 

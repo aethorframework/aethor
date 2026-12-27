@@ -422,7 +422,6 @@ module InstalledGemAcceptance
       require "aethor/boot/community"
       require "aethor/pipeline/modules/schema"
       require "aethor/support/locale/schema"
-      require "aethor/support/host_os/catalog"
 
       gem_root = File.realpath(Gem.loaded_specs.fetch("aethor").full_gem_path)
       abort "gem root mismatch" unless gem_root == File.realpath(expected_gem_root)
@@ -452,13 +451,6 @@ module InstalledGemAcceptance
         gem_root,
         forbidden_roots,
       )
-      host_os_root = assert_inside!(
-        "HOST_OS_ROOT",
-        Aethor::Support::HostOs::Catalog::ROOT,
-        gem_root,
-        forbidden_roots,
-      )
-
       module_yml = Dir.glob(File.join(modules_root, "*/module.yml")).min
       abort "no module.yml under installed modules/" unless module_yml
       assert_inside!("module.yml", module_yml, gem_root, forbidden_roots)
@@ -472,10 +464,6 @@ module InstalledGemAcceptance
       locale = Dir.glob(File.join(locales_root, "**/*.yml")).min
       abort "no locale yml" unless locale
       assert_inside!("locale", locale, gem_root, forbidden_roots)
-
-      host = Dir.glob(File.join(host_os_root, "**/*")).find { |p| File.file?(p) }
-      abort "no host_os profiles" unless host
-      assert_inside!("host_os", host, gem_root, forbidden_roots)
 
       flow = File.join(gem_root, "vendor/interactor/flow.rb")
       abort "vendor/interactor/flow.rb missing" unless File.file?(flow)
@@ -534,14 +522,15 @@ module InstalledGemAcceptance
       require "tmpdir"
       require "fileutils"
       Dir.mktmpdir("aethor-pm-acceptance-") do |tmpdir|
-        state_path = File.join(tmpdir, "package_manager")
+        host_file = Aethor::Config::HostFile.new(path: File.join(tmpdir, "host.yml"))
         expected.each do |stem|
           path = File.join(adapters_dir, "\#{stem}.rb")
           abort "adapter missing from gem: " + stem unless File.file?(path)
           assert_inside!("adapter:" + stem, path, gem_root, forbidden_roots)
 
-          File.write(state_path, stem + "\\n")
-          adapter = Aethor::Config::PackageManager.adapter(state_path)
+          host_file.write!("package_manager", stem)
+          chosen = Aethor::Config::InstallState.package_manager(host_file:)
+          adapter = Aethor::Adapters::Registry.find(:package_managers, chosen)
           unless adapter.name == "Aethor::Adapters::Host::PackageManagers::" + stem.split("_").map(&:capitalize).join
             abort "adapter class mismatch for " + stem
           end

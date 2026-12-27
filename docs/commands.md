@@ -21,9 +21,10 @@ converges, so it is safe to repeat after editing the pack.
   its repository, and init goes on. Without them it asks for the remote of the first service on a
   terminal (blank stops); without a terminal it stops with the command to run.
 - **On an existing pack**, the remotes that are not listed yet are added.
-- `workspace.yml` is the only file a pack needs. `local.yml` (host tools, runtime, network, profiles)
-  comes from the default packaged with aethor until the pack has its own; `--eject` writes it, to edit
-  it, and stops. It never overwrites a file.
+- `workspace.yml` is the only file a pack needs: its services, domain, policy and capabilities. The
+  machine's choices (runtime, runtime manager, ingress, DNS, TLS) are in `host.yml`, outside the pack,
+  with the packaged defaults for what it does not say. `--eject` writes the example variant
+  `profiles/minimal.yml`, to start from, and stops. It never overwrites a file.
 - **The phases**: the workspace (the local profile: `--profile`, else the stored one in
   `.aethor/state/profile`, else the one named `default`; a pack without `default` and with several
   profiles shows a menu), this machine (the missing host tools, `aethor.lock`), the services (the
@@ -57,13 +58,9 @@ the stack again. Without a running container engine it removes nothing from the 
 
 - The clone stays unless `--delete`, which asks first (Enter means no). `--yes` accepts. Without a
   terminal and without `--yes`, nothing changes.
-- To leave a service out on one machine only, list it in `.aethor/local.yml` instead: it stays in the
-  `workspace.yml` every machine shares, and is not cloned, rendered, initialized or checked here.
-
-  ```yaml
-  services:
-    skip: [orders]
-  ```
+- To leave a service out on one machine only, list it in `.aethor/state/skip` instead, one name per
+  line: it stays in the `workspace.yml` every machine shares, and is not cloned, rendered, initialized
+  or checked here.
 
 ### `aethor sync`
 
@@ -75,6 +72,21 @@ it does not change the capability versions or `aethor.lock`.
   the clones, clones and initializes them again. It asks first (Enter means no); `--yes` accepts, and
   without a terminal and without `--yes` it stops with nothing deleted. The active profile and the
   locale stay; the host tools are not uninstalled.
+
+### `aethor migrate`
+
+Moves the configuration of an earlier release to the files that replace it, and says each change.
+`--dry-run` only says them.
+
+- `.aethor/local.yml`: the host's choices (`runtime`, `host.runtime_manager`, `network.ingress` with
+  the default profile's ingress version, `network.dns`, the default profile's TLS,
+  `network.static_hosting`) go to `host.yml`, those it does not make yet; `network.domain`, `policy`
+  and the default profile go to `workspace.yml`, the sections it lacks, written line by line so its
+  comments stay; each other profile becomes `profiles/<name>.yml`, a variant of the default;
+  `services.skip` goes to `.aethor/state/skip`. Then `local.yml` is removed. The tools of `host.tools`
+  are no longer installed: the plan names them.
+- In each service's `aethor.yml`: `spec.build.dockerfile` becomes `spec.build.file`. Commit it in each
+  service.
 
 ## Runtime
 
@@ -116,10 +128,13 @@ service. The stack must be running.
 
 ### `aethor profile [NAME]`
 
-Without NAME, lists the profiles of `local.yml`, the one named `default` first, then the others
-alphabetically, with the active one marked. With NAME, activates it: the choice is stored in
-`.aethor/state/profile` (ignored by git) and `aethor.lock` is written again. It does not provision the
-workspace; `aethor init` does.
+Without NAME, lists the profiles of the pack, the one named `default` first, then the others
+alphabetically, with the active one marked. `default` is what `workspace.yml`'s capabilities run and
+each `.aethor/profiles/<name>.yml` is a variant of it; the profiles of a `local.yml` of an earlier
+release are listed too, and a variant wins over one of the same name. With NAME, activates it: the choice is
+stored in `.aethor/state/profile` (ignored by git) and `aethor.lock` is written again. A variant that
+turns off a capability a service it keeps relies on (`spec.database` or `spec.requires` of its
+`aethor.yml`) is refused, naming both. It does not provision the workspace; `aethor init` does.
 
 ### `aethor plan`
 
@@ -158,7 +173,8 @@ Needs a terminal. Only Rails services are supported.
 
 ### `aethor doctor`
 
-Checks the workspace (`workspace.yml`, `local.yml`, the active profile and its modules), this machine
+Checks the workspace (`workspace.yml`, the variants, a `local.yml` of an earlier release still to
+migrate, the active profile and its modules), this machine
 (host tools, the local HTTPS CA, `aethor.lock`), the containers (engine, images) and the services (the
 ones of `workspace.yml` that are not cloned, their clones, what `aethorify` and `aethor.yml` say). One line per part, the problems under it, then the next
 steps, each once. `-v` prints every check with its id.
@@ -199,8 +215,9 @@ an extension namespace, its commands.
 Purges the platform Compose stack when it can (`compose down --rmi all --volumes`), prunes the BuildKit
 cache (informational, never stops), then deletes the per-user state directory
 (`${XDG_STATE_HOME:-~/.local/state}/aethor`: install preferences, locale, bootstrap marker and the
-installation binding) and the per-user data directory (`${XDG_DATA_HOME:-~/.local/share}/aethor`). It
-never removes the program: it ends with the command that does (`gem uninstall ...`).
+installation binding), the per-user data directory (`${XDG_DATA_HOME:-~/.local/share}/aethor`) and the
+per-user configuration directory (`${XDG_CONFIG_HOME:-~/.config}/aethor`, the host's file). It never removes the
+program: it ends with the command that does (`gem uninstall ...`).
 
 It does not uninstall host tools, delete packs or clones, purge the Compose files of the services or
 prune their build history; `aethor sync --fresh` and the other workspace and runtime commands do that

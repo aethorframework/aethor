@@ -18,6 +18,27 @@ RSpec.describe Aethor::Adapters::Host::PackageManagers::Pacman do
     end
   end
 
+  describe ".native?" do
+    before do
+      allow(Aethor::Support::HostOs).to receive(:os_key).and_return(:linux)
+    end
+
+    it "is native on a distribution like arch" do
+      allow(Aethor::Support::HostOs).to receive(:release_ids).and_return(%w[custom arch])
+      expect(described_class).to be_native
+    end
+
+    it "is not native on another distribution" do
+      allow(Aethor::Support::HostOs).to receive(:release_ids).and_return(%w[fedora])
+      expect(described_class).not_to be_native
+    end
+
+    it "is not native off Linux" do
+      allow(Aethor::Support::HostOs).to receive_messages(os_key: :macos, release_ids: %w[arch])
+      expect(described_class).not_to be_native
+    end
+  end
+
   describe ".available?" do
     it "delegates to the command check" do
       checker = instance_double(Aethor::Support::CommandCheck, passes?: true)

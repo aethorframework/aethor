@@ -3,22 +3,23 @@
 require_relative "../../adapters/hooks"
 require_relative "ingress_adapters"
 require_relative "ingress_networks"
+require_relative "ingress_plan"
 
 module Aethor
   module Pipeline
     module Networking
       # What the ingress service needs to know about this machine, and the fitting of its Compose
       # service to it: the workspace namespace (the Compose project and network), the socket of the
-      # active Docker context, and the networks made outside the workspace that it joins.
+      # active context of the runtime, and the networks made outside the workspace that it joins.
       #
-      # The adapter does the editing, through its optional hooks +join_network+ and +use_docker_socket+;
-      # an adapter without them is left as it is. Joining the outside networks is plain Compose
+      # The adapter does the editing from an ingress plan of the namespace and the socket ({IngressPlan}); an
+      # adapter that does not render is left as it is. Joining the outside networks is plain Compose
       # ({IngressNetworks}).
-      IngressHost = Data.define(:namespace, :docker_socket, :networks) do
+      IngressHost = Data.define(:namespace, :socket, :networks) do
         # @param namespace [String, nil]
-        # @param docker_socket [String, nil]
+        # @param socket [String, nil] the runtime's socket ({Runtime::HostHooks#socket})
         # @param networks [Array<String>] from +extension.ingress_networks+
-        def initialize(namespace: nil, docker_socket: nil, networks: [])
+        def initialize(namespace: nil, socket: nil, networks: [])
           super
         end
 
@@ -29,7 +30,7 @@ module Aethor
           service = self.class.ingress_service(compose, network)
           return compose unless service
 
-          hooks(IngressAdapters.fetch(network.ingress), service)
+          render(compose, network.ingress)
           namespace ? IngressNetworks.new(names: networks, namespace:).join(compose, service) : compose
         end
 
@@ -49,9 +50,9 @@ module Aethor
 
         private
 
-        def hooks(adapter, service)
-          Aethor::Adapters::Hooks.call(adapter, :join_network, service, namespace) if namespace
-          Aethor::Adapters::Hooks.call(adapter, :use_docker_socket, service, docker_socket) if docker_socket
+        def render(compose, ingress)
+          plan = IngressPlan.for(ingress, namespace:, socket:)
+          Aethor::Adapters::Hooks.call(IngressAdapters.fetch(ingress), :render, compose, plan)
         end
       end
     end

@@ -7,12 +7,13 @@ module Aethor
     module Pack
       # Resolves filesystem paths for a product-root workspace pack.
       #
-      # +workspace.yml+ is the only file a pack must have. +local.yml+, next to it, resolves to the pack's
-      # own file when it has one, and to the packaged default in +examples/workspace-pack/+ when it does not
-      # ({#example_root}).
+      # +workspace.yml+ is the only file a pack must have. The packaged example ({#example_root}) holds the
+      # defaults: the capabilities a +workspace.yml+ without them takes, and the host's choices +host.yml+ does not
+      # make ({#example_host_path}).
       module Paths
         EXAMPLE_RELATIVE = File.join("examples", "workspace-pack").freeze
         COMMUNITY_GEM_NAME = "aethor"
+        HOST_EXAMPLE = "host.yml"
 
         module_function
 
@@ -25,12 +26,9 @@ module Aethor
           candidates.find { |path| File.directory?(path) } || candidates.first
         end
 
-        # @param product_root [String]
-        # @param relative [String] a path inside the pack (+local.yml+)
-        # @return [String] the pack's file when it exists, else the packaged default
-        def pack_or_default(product_root, relative)
-          own = File.join(pack_dir(product_root), relative)
-          File.file?(own) ? own : File.join(example_root, relative)
+        # @return [String] the packaged defaults of the host's choices (+kind: Host+)
+        def example_host_path
+          File.join(File.dirname(example_root), HOST_EXAMPLE)
         end
 
         # @param product_root [String]
@@ -52,9 +50,21 @@ module Aethor
         end
 
         # @param product_root [String]
-        # @return [String] +.aethor/local.yml+, or the packaged default when the pack has none
+        # @return [String] +.aethor/profiles/+, the variants' directory
+        def profiles_dir(product_root)
+          File.join(pack_dir(product_root), Schema::PROFILES_DIR_NAME)
+        end
+
+        # @param product_root [String]
+        # @return [String] +.aethor/local.yml+, which a pack of earlier releases has ({ConfigurationMigration})
         def local_configuration_path(product_root)
-          pack_or_default(product_root, Schema::LOCAL_FILE)
+          File.join(pack_dir(product_root), Schema::LOCAL_FILE)
+        end
+
+        # @param product_root [String]
+        # @return [String] +.aethor/state/skip+: the services this machine leaves out
+        def skip_path(product_root)
+          File.join(state_dir(product_root), Schema::SKIP_FILE)
         end
 
         # @param product_root [String]

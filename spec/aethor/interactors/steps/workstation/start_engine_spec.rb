@@ -7,7 +7,12 @@ RSpec.describe Aethor::Interactors::Steps::Workstation::StartEngine do
   let(:shell) { RecordingShell.new }
 
   before do
-    allow(engine).to receive(:ensure_engine).and_return(engine::Result.new(status: :started, probe: nil))
+    allow(engine)
+      .to receive(:ensure_engine)
+      .and_return(Aethor::Pipeline::Runtime::EngineResult.new(status: :started, probe: nil))
+    allow(Aethor::Pipeline::Runtime::PlatformStack)
+      .to receive(:runtime_adapter)
+      .and_return(Aethor::Adapters::Runtime::Docker)
   end
 
   it "starts the engine when asked to" do
@@ -17,6 +22,6 @@ RSpec.describe Aethor::Interactors::Steps::Workstation::StartEngine do
 
   it "says the engine started" do
     described_class.call(shell:, start_engine: true)
-    expect(shell.lines).to eq(["          ok  #{I18n.t("interactors.concerns.docker_engine_ensure.started")}"])
+    expect(shell.lines).to eq(["          ok  The Docker engine is running."])
   end
 end

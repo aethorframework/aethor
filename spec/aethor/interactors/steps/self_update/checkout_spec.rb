@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "aethor/adapters/host/vcs/git"
+
 RSpec.describe Aethor::Interactors::Steps::SelfUpdate::Checkout do
   include_context "with self-update doubles"
 

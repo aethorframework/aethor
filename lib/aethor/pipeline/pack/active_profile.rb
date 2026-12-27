@@ -1,11 +1,10 @@
 # frozen_string_literal: true
 
-require "fileutils"
-
 require_relative "errors"
 require_relative "loader"
-require_relative "paths"
+require_relative "profile_selection"
 require_relative "schema"
+require_relative "variant_check"
 
 module Aethor
   module Pipeline
@@ -16,7 +15,7 @@ module Aethor
           # @param product_root [String]
           # @return [String, nil]
           def local_name(product_root)
-            read_local_name(product_root)
+            ProfileSelection.read(product_root)
           end
 
           # @param product_root [String]
@@ -35,33 +34,18 @@ module Aethor
           # @param profile [String]
           # @param configuration [ConfigurationDocument]
           # @return [String]
-          # @raise [ValidationError]
+          # @raise [ValidationError] when the name is not a profile, or it is a variant that turns off a
+          #   capability a service it keeps relies on
           def switch!(product_root, profile, configuration:)
             normalized = normalize!(profile, configuration:)
-            write_local_name!(product_root, normalized)
+            errors = VariantCheck.reliance_errors(product_root, normalized)
+            raise ValidationError, errors unless errors.empty?
+
+            ProfileSelection.write(product_root, normalized)
             normalized
           end
 
           private
-
-          # @param product_root [String]
-          # @return [String, nil]
-          def read_local_name(product_root)
-            path = Paths.active_profile_path(product_root)
-            return unless File.file?(path)
-
-            name = File.read(path).strip
-            name unless name.empty?
-          end
-
-          # @param product_root [String]
-          # @param profile [String]
-          # @return [void]
-          def write_local_name!(product_root, profile)
-            path = Paths.active_profile_path(product_root)
-            FileUtils.mkdir_p(File.dirname(path))
-            File.write(path, "#{profile}\n")
-          end
 
           # @param profile [String]
           # @param configuration [ConfigurationDocument]

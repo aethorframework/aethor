@@ -24,7 +24,6 @@ module Aethor
           PORTAL_DIR = "apps-portal"
           PORTAL_HOST = "apps"
           SERVICE_KEY = :aethor_apps
-          PORTAL_PORT = 80
 
           # One portal build: the Compose document, its context, the workspace apps and the static sites.
           Job = Data.define(:merged, :context, :entries, :sites) do
@@ -76,8 +75,10 @@ module Aethor
             # @param job [Job]
             # @return [void]
             def install_portal(job)
-              write_assets(page_for(job), job.context.output_path.dirname)
-              merge_portal_service(job.merged, job.domain)
+              context = job.context
+              write_assets(page_for(job), context.output_path.dirname)
+              hosting = StaticSites.hosting(context.view.static_hosting)
+              merge_portal_service(job.merged, job.domain, hosting)
             end
 
             # @param job [Job]
@@ -108,8 +109,9 @@ module Aethor
             # @param merged [Hash]
             # @param domain [String]
             # @return [void]
-            def merge_portal_service(merged, domain)
-              Rendering::DocumentSectionMerger.merge!(merged, { services: { SERVICE_KEY => service(domain) } })
+            def merge_portal_service(merged, domain, hosting)
+              Rendering::DocumentSectionMerger
+                .merge!(merged, { services: { SERVICE_KEY => service(domain, hosting) } })
             end
 
             # @param page [Page]
@@ -129,15 +131,18 @@ module Aethor
               FileUtils.cp(source, target)
             end
 
+            # The portal's page served by the static hosting adapter of the workspace.
+            #
             # @param domain [String]
+            # @param hosting [Class] the static hosting adapter
             # @return [Hash]
-            def service(domain)
+            def service(domain, hosting)
               {
-                image: "nginx:alpine",
+                image: hosting.image,
                 restart: Rendering::Schema::RESTART_POLICY,
-                volumes: ["./#{PORTAL_DIR}:/usr/share/nginx/html:ro"],
+                volumes: ["./#{PORTAL_DIR}:#{hosting.document_root}:ro"],
                 networks: [Schema::NETWORK_KEY],
-                **Networking::IngressWiring.route(host: "#{PORTAL_HOST}.#{domain}", port: PORTAL_PORT),
+                **Networking::IngressWiring.route(host: "#{PORTAL_HOST}.#{domain}", port: hosting.port),
               }
             end
           end

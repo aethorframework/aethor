@@ -20,6 +20,18 @@ module Aethor
           def load(path, kind: nil)
             new(path, kind:).load
           end
+
+          # The local configuration from its raw document ({LocalSource}).
+          #
+          # @param raw [Object]
+          # @return [ConfigurationDocument]
+          # @raise [ValidationError]
+          def parse(raw)
+            errors = LocalConfiguration.validate(raw)
+            raise ValidationError, errors unless errors.empty?
+
+            LocalConfiguration.build(raw)
+          end
         end
 
         # @param path [String]

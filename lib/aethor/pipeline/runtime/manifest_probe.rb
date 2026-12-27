@@ -14,18 +14,17 @@ module Aethor
       #
       # Sends +HEAD /v2/<repository>/manifests/<reference>+ and, when the registry answers with a
       # +Bearer+ challenge, fetches an anonymous pull token from the challenge's realm and retries.
-      # This works with every registry that follows the distribution spec (Docker Hub, GHCR, Quay,
-      # a private registry) and answers in about a second, where +docker manifest inspect+ can
+      # This works with every registry that follows the distribution spec (the public registries, GHCR, Quay,
+      # a private registry) and answers in about a second, where the runtime's +manifest inspect+ can
       # take twenty.
       class ManifestProbe
         # Seconds to wait to open a connection or read an answer.
         TIMEOUT = 5
-        ACCEPT = %w[
-          application/vnd.docker.distribution.manifest.list.v2+json
-          application/vnd.docker.distribution.manifest.v2+json
+        # The manifest types of the OCI image specification, asked for when the runtime names no others.
+        OCI_TYPES = %w[
           application/vnd.oci.image.index.v1+json
           application/vnd.oci.image.manifest.v1+json
-        ].join(", ")
+        ].freeze
         NETWORK_ERRORS = [
           IOError,
           SocketError,
@@ -57,9 +56,10 @@ module Aethor
 
         class << self
           # @param image [String]
+          # @param registry [ImageRegistry, nil] the runtime's registry ({HostHooks#image_registry})
           # @return [Answer]
-          def call(image)
-            new(ImageReference.parse(image)).answer
+          def call(image, registry: nil)
+            new(ImageReference.parse(image, registry:), accept: registry&.manifest_types || OCI_TYPES).answer
           end
 
           # @param response [Net::HTTPResponse]
@@ -96,15 +96,20 @@ module Aethor
         end
 
         # @param reference [ImageReference]
-        def initialize(reference)
+        # @param accept [Array<String>] the manifest media types to ask for
+        def initialize(reference, accept: OCI_TYPES)
           @reference = reference
+          @accept = accept.join(", ")
         end
 
         # @return [Answer]
         def answer
+          host = @reference.host
+          return Answer.new(status: :unknown, reason: "no registry for #{@reference.repository}") unless host
+
           self.class.answer_for(head_with_token)
         rescue *NETWORK_ERRORS => error
-          Answer.new(status: :unknown, reason: "#{@reference.host}: #{error.message}")
+          Answer.new(status: :unknown, reason: "#{host}: #{error.message}")
         end
 
         private
@@ -119,7 +124,7 @@ module Aethor
 
         def head(token = nil)
           reference = @reference
-          request = Net::HTTP::Head.new(reference.manifest_path, "Accept" => ACCEPT)
+          request = Net::HTTP::Head.new(reference.manifest_path, "Accept" => @accept)
           request["Authorization"] = "Bearer #{token}" if token
           self.class.send_request(URI("https://#{reference.host}"), request)
         end
