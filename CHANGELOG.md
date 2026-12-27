@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-27
+
+### Fixed
+
+- `gem install aethor` no longer stops while it documents the gem: RDoc could not parse
+  `Config::HostFile::Invalid`, a class opened under the constant that holds the `HostFile` Data class. A spec
+  runs RDoc over `lib/` as the install does.
+
 ## [0.10.0] - 2026-12-27
 
 ### Added
