@@ -4,6 +4,7 @@ require "yaml"
 
 require_relative "../../workspace/apps/service_manifest"
 require_relative "local_source"
+require_relative "machine_skip"
 require_relative "profile_selection"
 require_relative "schema"
 require_relative "variants"
@@ -18,7 +19,7 @@ module Aethor
       module VariantCheck
         KEYS = %w[apiVersion kind metadata capabilities services network policy].freeze
         NETWORK_KEYS = %w[domain].freeze
-        NO_CONTRACT = "resolves over the capabilities of workspace.yml; run aethor migrate to move local.yml there"
+        NO_CONTRACT = "resolves over the capabilities of workspace.yml, which declares none"
         POLICY_VALUES = {
           "lifecycle" => Schema::LIFECYCLES,
           "destroy" => Schema::DESTROY_EXPECTATIONS,
@@ -146,7 +147,7 @@ module Aethor
           end
 
           def kept
-            skipped = Array(LocalSource.own_local(product_root).dig("services", "skip")).map(&:to_s)
+            skipped = MachineSkip.read(product_root).map(&:to_s)
             Hash(workspace["services"]).keys.map(&:to_s) - skipped - variant.services_off
           end
 
@@ -179,7 +180,7 @@ module Aethor
         def errors(product_root)
           files = Variants.files(product_root)
           return [] if files.empty?
-          return ["#{Schema::PROFILES_DIR_NAME}/ #{NO_CONTRACT}"] unless LocalSource.from_contract?(product_root)
+          return [] unless LocalSource.from_contract?(product_root) # the pack's layout refuses it
 
           files_errors(product_root, files) + reliance_errors(product_root, ProfileSelection.read(product_root))
         end

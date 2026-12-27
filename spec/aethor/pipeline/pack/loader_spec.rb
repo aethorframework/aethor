@@ -19,28 +19,19 @@ RSpec.describe Aethor::Pipeline::Pack::Loader do
     expect(bundle.unsupported_configurations).to eq(["review"])
   end
 
-  context "with the local.yml of an earlier release" do
-    let(:example) { Aethor::Pipeline::Pack::LocalSource.raw(root) }
-
-    before do
-      example
-      make_legacy_pack
-    end
-
-    it "reads the same local configuration as the example pack" do
-      expect(Aethor::Pipeline::Pack::LocalSource.raw(root)).to eq(example)
-    end
-
-    it "reports no unsupported configuration" do
-      expect(bundle.unsupported_configurations).to be_empty
-    end
+  it "refuses a pack that still has local.yml, naming the release that moves it" do
+    make_legacy_pack
+    expect { bundle }.to raise_error(
+      Aethor::Pipeline::Pack::ValidationError,
+      /local\.yml is no longer read: install aethor 0\.10\.2 and run its aethor migrate/,
+    )
   end
 
   it "refuses a pack that still has workstation.yml, saying where its content goes" do
     File.write(File.join(pack_dir, "workstation.yml"), "kind: Workstation\n")
     expect { bundle }.to raise_error(
       Aethor::Pipeline::Pack::ValidationError,
-      %r{workstation\.yml is no longer read: move .* under host: in \.aethor/local\.yml},
+      /workstation\.yml is no longer read: install aethor 0\.10\.2/,
     )
   end
 
@@ -48,7 +39,7 @@ RSpec.describe Aethor::Pipeline::Pack::Loader do
     write_configuration("configurations/local.yml")
     expect { bundle }.to raise_error(
       Aethor::Pipeline::Pack::ValidationError,
-      %r{configurations is no longer read: move its local\.yml to \.aethor/local\.yml},
+      /configurations is no longer read: install aethor 0\.10\.2/,
     )
   end
 
@@ -84,41 +75,18 @@ RSpec.describe Aethor::Pipeline::Pack::Loader do
     end
   end
 
-  context "with the minimal profile of an earlier release's local.yml as a variant" do
+  context "when the selected variant turns off what a service relies on" do
     include_context "with a contract pack"
 
-    let(:today) { render_compose }
-
-    def render_compose
-      Aethor::Pipeline::ProductRoot.allow_temp_root do
-        Aethor::Pipeline::ProductRoot.with_explicit(root) do
-          Aethor::Pipeline::Rendering::Engine.render_defaults(tls: :skip).content
-        end
-      end
-    end
-
     before do
-      make_legacy_pack
-      select_profile("minimal")
-      today
-      restore_example_pack
+      write_service_manifest("app", {})
+      write_variant("lean", capabilities: { "database" => false })
+      select_profile("lean")
     end
 
-    it "renders the same Compose file" do
-      expect(render_compose).to eq(today)
-    end
-
-    context "when the selected variant turns off what a service relies on" do
-      before do
-        write_service_manifest("app", {})
-        write_variant("lean", capabilities: { "database" => false })
-        select_profile("lean")
-      end
-
-      it "refuses the pack" do
-        expect { bundle }
-          .to raise_error(Aethor::Pipeline::Pack::ValidationError, /lean\.yml: turns off capabilities\.database/)
-      end
+    it "refuses the pack" do
+      expect { bundle }
+        .to raise_error(Aethor::Pipeline::Pack::ValidationError, /lean\.yml: turns off capabilities\.database/)
     end
   end
 end

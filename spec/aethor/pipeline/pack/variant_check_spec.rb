@@ -98,14 +98,13 @@ RSpec.describe Aethor::Pipeline::Pack::VariantCheck do
       it { is_expected.to contain_exactly(start_with("profiles/lean.yml: ")) }
     end
 
-    context "when local.yml of an earlier release is the document" do
+    context "when workspace.yml declares no capabilities" do
       before do
         File.write(File.join(pack_dir, "workspace.yml"), YAML.dump(workspace.except("capabilities")))
-        File.write(File.join(pack_dir, "local.yml"), "kind: Configuration\n")
         write_variant("lean")
       end
 
-      it { is_expected.to eq(["profiles/ #{described_class::NO_CONTRACT}"]) }
+      it("leaves the refusal to the pack's layout") { is_expected.to be_empty }
     end
 
     context "when the selected variant turns off what a service relies on" do

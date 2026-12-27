@@ -346,6 +346,8 @@ lib/aethor/config/vcs.rb
 lib/aethor/extensions.rb
 lib/aethor/extensions/README.md
 lib/aethor/extensions/aggregates.rb
+lib/aethor/extensions/capabilities.rb
+lib/aethor/extensions/capability_kind.rb
 lib/aethor/extensions/configuration_kind.rb
 lib/aethor/extensions/contributions.rb
 lib/aethor/extensions/discovery.rb
@@ -485,6 +487,7 @@ lib/aethor/interactors/steps/workspace/rebind.rb
 lib/aethor/interactors/steps/workspace/remove_artifacts.rb
 lib/aethor/interactors/steps/workspace/seed.rb
 lib/aethor/interactors/steps/workspace/write_defaults.rb
+lib/aethor/interactors/steps/workspace/write_host_defaults.rb
 lib/aethor/interactors/steps/workstation/README.md
 lib/aethor/interactors/steps/workstation/bootstrap/README.md
 lib/aethor/interactors/steps/workstation/bootstrap/consent.rb
@@ -641,7 +644,6 @@ lib/aethor/pipeline/pack/migration.rb
 lib/aethor/pipeline/pack/migration/README.md
 lib/aethor/pipeline/pack/migration/app_rename.rb
 lib/aethor/pipeline/pack/migration/defaults.rb
-lib/aethor/pipeline/pack/migration/legacy_profile.rb
 lib/aethor/pipeline/pack/paths.rb
 lib/aethor/pipeline/pack/platform_document.rb
 lib/aethor/pipeline/pack/profile_selection.rb

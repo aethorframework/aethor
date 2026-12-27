@@ -72,10 +72,7 @@ module Aethor
         end
 
         def missing_local_errors
-          path = Paths.local_configuration_path(product_root)
-          return [] if File.file?(path) || LocalSource.from_contract?(product_root)
-
-          ["missing configuration file: #{path}"]
+          LocalSource.from_contract?(product_root) ? [] : [LocalSource.no_capabilities(product_root)]
         end
 
         def name_errors(kind)

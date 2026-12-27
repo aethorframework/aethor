@@ -31,19 +31,19 @@ module Aethor
         raise Error, "workspace section #{key} is owned by aethor" if RESERVED.include?(key)
         raise Error, "workspace section #{key.inspect} must match #{NAME.source}" unless NAME.match?(key)
 
-        super(name: key.to_sym, contract: WorkspaceSection.answering(key, contract))
+        super(name: key.to_sym, contract: WorkspaceSection.answering("workspace section #{key}", contract))
       end
 
       class << self
-        # @param key [String]
+        # @param label [String] what the contract is of, for the message
         # @param contract [Object]
         # @return [#errors] the contract
         # @raise [Error] when it does not answer +errors+
-        def answering(key, contract)
+        def answering(label, contract)
           contract.public_method(:errors)
           contract
         rescue NameError
-          raise Error, "workspace section #{key} contract must respond to errors"
+          raise Error, "#{label} contract must respond to errors"
         end
       end
 

@@ -7,7 +7,7 @@ en:
           ok_no_lock: Image check skipped (no aethor.lock yet)
           ok_no_runtime: Image check skipped (container runtime not reachable)
           missing: 'Images not found on their registry: %{images}'
-          missing_resolution: Pick a published version in .aethor/local.yml (aethor init --eject writes the file), then run aethor doctor --fix
+          missing_resolution: Pick a published version in capabilities of .aethor/workspace.yml (or a variant), then run aethor doctor --fix
           unknown: 'Could not check images: %{images}'
           unknown_reason: 'Registry answer: %{reason}'
           unknown_resolution: Check your connection and your access to the registry

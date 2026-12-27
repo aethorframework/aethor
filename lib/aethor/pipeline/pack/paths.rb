@@ -56,7 +56,8 @@ module Aethor
         end
 
         # @param product_root [String]
-        # @return [String] +.aethor/local.yml+, which a pack of earlier releases has ({ConfigurationMigration})
+        # @return [String] +.aethor/local.yml+: the name of the local configuration, built from +workspace.yml+ and
+        #   +host.yml+ ({LocalSource}); the file of earlier releases is refused, not read
         def local_configuration_path(product_root)
           File.join(pack_dir(product_root), Schema::LOCAL_FILE)
         end

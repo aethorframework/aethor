@@ -2,57 +2,36 @@
 
 require "aethor/pipeline/pack/migration"
 
-RSpec.describe Aethor::Pipeline::Pack::Migration do
+RSpec.describe Aethor::Pipeline::Pack::Migration, :without_host_file do
   subject(:plan) { described_class.plan(root) }
 
   include_context "with a seeded pack"
 
   let(:host_file) { Aethor::Config::HostFile.default }
-
-  def render_compose
-    Aethor::Pipeline::ProductRoot.allow_temp_root do
-      Aethor::Pipeline::ProductRoot.with_explicit(root) do
-        Aethor::Pipeline::Rendering::Engine.render_defaults(tls: :skip).content
-      end
-    end
-  end
+  let(:workspace_path) { File.join(pack_dir, "workspace.yml") }
 
   before do
-    make_legacy_pack
+    make_bare_pack
   end
 
   describe ".plan" do
-    let(:choices) do
-      {
-        "runtime" => "docker",
-        "runtime_manager" => "mise",
-        "ingress" => { "adapter" => "traefik", "version" => "3.7" },
-        "dns" => "docker",
-        "tls" => "mkcert",
-      }
-    end
-
-    it "takes the host's choices local.yml makes" do
-      expect(plan.host).to eq(choices)
+    it "takes the host's choices host.yml lacks" do
+      expect(plan.host.keys).to eq(%w[runtime runtime_manager ingress dns tls])
     end
 
     it "takes the sections workspace.yml lacks" do
       expect(plan.workspace.keys).to eq(%w[network policy capabilities])
     end
 
-    it "gives the database its contract" do
-      expect(plan.workspace.dig("capabilities", "database", "contract"))
-        .to eq("engine" => "postgresql", "version" => "18")
+    it "names the domain after the workspace" do
+      expect(plan.workspace.dig("network", "domain")).to eq("sample.localhost")
     end
 
-    it "makes the other profiles variants of the default" do
-      expect(plan.profiles.dig("minimal", "capabilities"))
-        .to eq("database" => { "resources" => false }, "cache" => false, "observability" => false)
+    it "notes the example's capabilities" do
+      expect(plan.notes).to eq(["capabilities are the example's (database, gateway); keep what runs"])
     end
 
-    it "is needed while local.yml is there" do
-      expect(plan).to be_needed
-    end
+    it { is_expected.to be_needed }
 
     context "when host.yml already makes a choice" do
       before do
@@ -64,69 +43,44 @@ RSpec.describe Aethor::Pipeline::Pack::Migration do
       end
     end
 
-    context "with services.skip and host.tools in local.yml" do
+    context "with the local.yml of an earlier release" do
       before do
-        local = File.join(pack_dir, "local.yml")
-        document = YAML.safe_load_file(local).merge("services" => { "skip" => %w[app] })
-        document["host"]["tools"] = { "all" => [{ "name" => "jq" }] }
-        File.write(local, YAML.dump(document))
+        make_legacy_pack
       end
 
-      it "moves the skipped services to the machine's state" do
-        expect(plan.skip).to eq(%w[app])
-      end
-
-      it "names the tools it no longer installs" do
-        expect(plan.notes).to eq(["host.tools (jq) are no longer installed"])
+      it "refuses it, naming the release that moves it" do
+        expect { plan }
+          .to raise_error(Aethor::Pipeline::Pack::ValidationError, /local\.yml is no longer read.*0\.10\.2/)
       end
     end
   end
 
   describe "Plan#apply!" do
-    let(:today) { render_compose }
-
     before do
-      Aethor::Pipeline::Pack::ProfileSelection.write(root, "minimal")
-    end
-
-    it "renders the same Compose file afterwards" do
-      expected = today
-      plan.apply!
-      expect(render_compose).to eq(expected)
-    end
-
-    it "keeps the comments of workspace.yml" do
-      path = File.join(pack_dir, "workspace.yml")
-      File.write(path, "# The sample workspace.\n#{File.read(path)}")
-      plan.apply!
-      expect(File.read(path)).to start_with("# The sample workspace.\n")
-    end
-
-    it "leaves the pack nothing to migrate" do
-      plan.apply!
-      expect(described_class.plan(root)).not_to be_needed
-    end
-  end
-
-  describe "a workspace.yml that leaves its contract to aethor's defaults" do
-    subject(:plan) { described_class.plan(root) }
-
-    before do
-      FileUtils.rm(File.join(pack_dir, "local.yml"))
       plan.apply!
     end
 
     it "writes the example's sections into workspace.yml" do
-      expect(YAML.safe_load_file(File.join(pack_dir, "workspace.yml")).keys)
-        .to include("network", "policy", "capabilities")
+      expect(YAML.safe_load_file(workspace_path).keys).to include("network", "policy", "capabilities")
     end
 
-    it "writes the host's defaults into host.yml" do
+    it "writes the host's choices into host.yml" do
       expect(host_file.read.keys).to include("runtime", "ingress", "dns", "tls")
     end
 
-    it "leaves nothing to aethor's defaults" do
+    it "leaves the pack nothing to migrate" do
       expect(described_class.plan(root)).not_to be_needed
+    end
+  end
+
+  context "with a comment in workspace.yml" do
+    before do
+      File.write(workspace_path, "# The sample workspace.\n#{File.read(workspace_path)}")
+      plan.apply!
+    end
+
+    it "keeps it" do
+      expect(File.read(workspace_path)).to start_with("# The sample workspace.\n")
     end
   end
 end

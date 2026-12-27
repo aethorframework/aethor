@@ -32,23 +32,13 @@ RSpec.describe Aethor::Pipeline::Pack::LocalSource do
       end
     end
 
-    context "without a local.yml in the pack" do
+    context "without variants" do
       before do
         write_pack
       end
 
-      it "takes no profile of the packaged default" do
+      it "has the default profile alone" do
         expect(described_class.raw(root)[:profiles].keys).to eq(%i[default])
-      end
-    end
-
-    context "with another profile still in local.yml" do
-      before do
-        write_pack(local: { "profiles" => { "minimal" => { "tls" => { "module" => "mkcert" } } } })
-      end
-
-      it "keeps it next to the default" do
-        expect(described_class.raw(root)[:profiles].keys).to eq(%i[minimal default])
       end
     end
 
@@ -69,22 +59,12 @@ RSpec.describe Aethor::Pipeline::Pack::LocalSource do
       end
     end
 
-    context "with a variant and a local.yml profile of the same name" do
-      before do
-        write_pack(local: { "profiles" => { "minimal" => { "tls" => { "module" => "mkcert" } } } })
-        write_variant("minimal", capabilities: { "cache" => false })
-      end
-
-      it "takes the variant" do
-        expect(described_class.raw(root).dig(:profiles, :minimal).keys).to eq(%i[database observability ingress tls])
-      end
-    end
-
     context "with the variant this machine selected" do
       subject(:raw) { described_class.raw(root) }
 
       before do
-        write_pack(local: { "services" => { "skip" => %w[docs] } })
+        write_pack
+        Aethor::Pipeline::Pack::MachineSkip.add(root, %w[docs])
         write_variant(
           "lean",
           services: { "app" => false },
@@ -124,8 +104,33 @@ RSpec.describe Aethor::Pipeline::Pack::LocalSource do
         File.write(File.join(pack_dir, "workspace.yml"), YAML.dump(workspace.except("capabilities")))
       end
 
-      it "binds the packaged example's default profile" do
-        expect(described_class.raw(root).dig(:profiles, :default)).to eq(example.dig(:profiles, :default))
+      it "refuses it, naming workspace.yml" do
+        expect { described_class.raw(root) }
+          .to raise_error(Aethor::Pipeline::Pack::ValidationError, /workspace\.yml says no capabilities/)
+      end
+    end
+
+    context "with no capabilities in workspace.yml" do
+      before do
+        write_pack
+        File.write(File.join(pack_dir, "workspace.yml"), YAML.dump(workspace.merge("capabilities" => {})))
+      end
+
+      it "runs only the host's ingress and TLS" do
+        expect(described_class.raw(root).dig(:profiles, :default).keys).to eq(%i[ingress tls])
+      end
+    end
+
+    context "with a host.yml that leaves choices out" do
+      before do
+        write_pack
+        Aethor::Config::HostFile.default.delete!("dns")
+        Aethor::Config::HostFile.default.delete!("tls")
+      end
+
+      it "refuses it, naming them" do
+        expect { described_class.raw(root) }
+          .to raise_error(Aethor::Pipeline::Pack::ValidationError, /host\.yml does not choose dns, tls/)
       end
     end
 
@@ -137,34 +142,6 @@ RSpec.describe Aethor::Pipeline::Pack::LocalSource do
 
       it "skips them" do
         expect(described_class.raw(root).dig(:services, :skip)).to eq(%w[app])
-      end
-    end
-
-    context "without the host's choices in its file" do
-      let(:host) { {} }
-
-      before do
-        write_pack
-      end
-
-      it "takes the packaged defaults" do
-        expect(described_class.raw(root).dig(:profiles, :default, :ingress)).to eq(module: "traefik", version: "3.7")
-      end
-    end
-
-    context "with the local.yml of an earlier release and no capabilities in workspace.yml" do
-      before do
-        FileUtils.mkdir_p(pack_dir)
-        File.write(File.join(pack_dir, "workspace.yml"), YAML.dump(workspace.except("capabilities")))
-        File.write(File.join(pack_dir, "local.yml"), YAML.dump("kind" => "Configuration"))
-      end
-
-      it "reads local.yml as it is" do
-        expect(described_class.raw(root)).to eq(kind: "Configuration")
-      end
-
-      it "is not from the contract" do
-        expect(described_class.from_contract?(root)).to be(false)
       end
     end
   end

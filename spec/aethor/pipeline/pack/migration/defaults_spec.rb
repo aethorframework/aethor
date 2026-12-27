@@ -10,27 +10,20 @@ RSpec.describe Aethor::Pipeline::Pack::Migration::Defaults do
   let(:workspace_path) { File.join(pack_dir, "workspace.yml") }
 
   before do
-    make_legacy_pack
+    make_bare_pack
   end
 
   describe "#workspace_sections" do
-    context "with a pack that still has local.yml" do
-      it { expect(defaults.workspace_sections).to eq({}) }
+    it "takes the example's sections" do
+      expect(defaults.workspace_sections.keys).to eq(%w[network policy capabilities])
     end
 
-    context "without local.yml" do
-      before do
-        FileUtils.rm(File.join(pack_dir, "local.yml"))
-      end
-
-      it "takes the example's sections" do
-        expect(defaults.workspace_sections.keys).to eq(%w[network policy capabilities])
-      end
+    it "names the domain after the workspace" do
+      expect(defaults.workspace_sections["network"]).to eq("domain" => "sample.localhost")
     end
 
     context "when workspace.yml already has its network" do
       before do
-        FileUtils.rm(File.join(pack_dir, "local.yml"))
         own = YAML.safe_load_file(workspace_path).merge("network" => { "domain" => "acme.localhost" })
         File.write(workspace_path, YAML.dump(own))
       end
@@ -42,22 +35,20 @@ RSpec.describe Aethor::Pipeline::Pack::Migration::Defaults do
   end
 
   describe "#notes" do
-    context "without local.yml" do
-      before do
-        FileUtils.rm(File.join(pack_dir, "local.yml"))
-      end
-
-      it "names the default domain" do
-        expect(defaults.notes).to eq(["network.domain is sample.localhost, aethor's default; set the workspace's own"])
-      end
+    it "names the example's capabilities" do
+      expect(defaults.notes).to eq(["capabilities are the example's (database, gateway); keep what runs"])
     end
 
-    context "with a pack that still has local.yml" do
+    context "when workspace.yml has its capabilities" do
+      before do
+        File.write(workspace_path, YAML.dump(YAML.safe_load_file(workspace_path).merge("capabilities" => {})))
+      end
+
       it { expect(defaults.notes).to be_empty }
     end
   end
 
-  describe ".host" do
+  describe ".host", :without_host_file do
     it "takes the packaged host choices" do
       expect(described_class.host.keys).to include("runtime", "ingress", "tls")
     end
@@ -69,12 +60,6 @@ RSpec.describe Aethor::Pipeline::Pack::Migration::Defaults do
 
       it "leaves it" do
         expect(described_class.host).not_to have_key("dns")
-      end
-    end
-
-    context "with choices about to be written" do
-      it "leaves them" do
-        expect(described_class.host("tls" => "none")).not_to have_key("tls")
       end
     end
   end

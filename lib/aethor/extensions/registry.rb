@@ -81,6 +81,7 @@ module Aethor
         )
         assert_free(extension.pack_file_names, pack_file_names, "pack file")
         assert_free(extension.workspace_sections.map(&:name), workspace_sections.map(&:name), "workspace section")
+        assert_free(extension.capability_kinds.map(&:name), capability_kinds.map(&:name), "capability")
       end
 
       def assert_free(wanted, taken, label)

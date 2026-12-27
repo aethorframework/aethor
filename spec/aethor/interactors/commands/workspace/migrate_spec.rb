@@ -13,8 +13,8 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Migrate do
     end
   end
 
-  context "without local.yml, and a host.yml that says nothing" do
-    it "writes the host's choices aethor took from its defaults" do
+  context "with a host.yml that says nothing", :without_host_file do
+    it "writes the host's choices" do
       migrate
       expect(Aethor::Config::HostFile.default.read).to include("runtime" => "docker", "tls" => "mkcert")
     end
@@ -31,36 +31,46 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Migrate do
     end
   end
 
+  context "with a workspace.yml without its contract" do
+    before do
+      make_bare_pack
+      migrate
+    end
+
+    it "writes the example's sections" do
+      expect(YAML.safe_load_file(File.join(pack_dir, "workspace.yml"))).to include("network", "policy", "capabilities")
+    end
+
+    it "names the file it changes" do
+      expect(shell.lines).to include(a_string_including("update", "workspace.yml"))
+    end
+  end
+
   context "with the local.yml of an earlier release" do
+    let(:result) { migrate }
+
     before do
       make_legacy_pack
     end
 
-    it "removes local.yml" do
-      migrate
-      expect(File).not_to exist(File.join(pack_dir, "local.yml"))
+    it "refuses it" do
+      expect(result.error).to include('local.yml is no longer read')
     end
 
-    it "writes the other profiles as variants" do
-      migrate
-      expect(File).to exist(File.join(pack_dir, "profiles", "minimal.yml"))
-    end
-
-    it "names each file it changes" do
-      migrate
-      expect(shell.lines)
-        .to include(a_string_including("remove", "local.yml"), a_string_including("create", "minimal.yml"))
+    it "leaves it in place" do
+      result
+      expect(File).to exist(File.join(pack_dir, "local.yml"))
     end
   end
 
   context "with --dry-run" do
     before do
-      make_legacy_pack
+      make_bare_pack
       migrate(dry_run: true)
     end
 
     it "changes nothing" do
-      expect(File).to exist(File.join(pack_dir, "local.yml"))
+      expect(YAML.safe_load_file(File.join(pack_dir, "workspace.yml"))).not_to include("capabilities")
     end
 
     it "says so" do

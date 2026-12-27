@@ -45,11 +45,12 @@ RSpec.configure do |config|
   end
 
   # Each example gets its own XDG_CONFIG_HOME, so nothing reads or writes the person's host.yml and no example sees
-  # another's.
+  # another's. It holds the host.yml aethor init writes (the packaged choices); +:without_host_file+ leaves it out.
   config.around do |example|
     Dir.mktmpdir("aethor-config-home") do |config_home|
       previous = ENV.fetch("XDG_CONFIG_HOME", nil)
       ENV["XDG_CONFIG_HOME"] = config_home
+      HostFileSeed.call(config_home) unless example.metadata[:without_host_file]
       example.run
     ensure
       ENV["XDG_CONFIG_HOME"] = previous

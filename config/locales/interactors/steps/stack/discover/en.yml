@@ -13,4 +13,4 @@ en:
           header: "%{tool} service catalog"
           empty: "No application services registered in %{tool}."
           disabled: "Service discovery is disabled for this environment."
-          disabled_resolution: "Enable capabilities.discovery and include the %{module} module (see .aethor/local.yml)."
+          disabled_resolution: "Enable capabilities.discovery and include the %{module} module (see .aethor/workspace.yml)."

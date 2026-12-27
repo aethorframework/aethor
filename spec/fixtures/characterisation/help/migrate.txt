@@ -1,7 +1,8 @@
 Usage:  aethor migrate
 
-Move local.yml to host.yml, workspace.yml and profiles/, then remove it; rename
-the key of an earlier release in each service's aethor.yml.
+Write aethor's defaults where workspace.yml and host.yml lack what a workspace
+needs to run; rename the key of an earlier release in each service's
+aethor.yml.
 
 Examples:
   aethor migrate --dry-run

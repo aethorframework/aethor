@@ -4,7 +4,7 @@ en:
       section:
         workspace:
           label: Workspace
-          all_clear: workspace.yml, local.yml and the active profile
+          all_clear: workspace.yml, host.yml and the active profile
         machine:
           label: This machine
           all_clear: host tools, HTTPS CA and aethor.lock

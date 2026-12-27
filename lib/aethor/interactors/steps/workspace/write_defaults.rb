@@ -9,17 +9,18 @@ module Aethor
   module Interactors
     module Steps
       module Workspace
-        # Writes what aethor would otherwise take from its packaged defaults (the contract of a +workspace.yml+
-        # that lacks it, the host's choices +host.yml+ does not make), so the files say what runs. A pack that still
-        # has +local.yml+ is left to +aethor migrate+.
+        # Writes what a pack and the host lack for aethor to run them, from its packaged defaults (the contract of a
+        # +workspace.yml+ that lacks it, the host's choices +host.yml+ does not make), so the files say what runs.
         class WriteDefaults < ::Aethor::Interactors::Base
           SCOPE = "interactors.steps.workspace.write_defaults"
 
           # @return [void]
           def call
             write if plan.defaults?
-          rescue Support::YamlWriter::Refused => error
-            say_status(:warn, translate(:refused, reason: error.message), :yellow)
+          rescue Support::YamlWriter::Refused => refusal
+            say_status(:warn, translate(:refused, reason: refusal.message), :yellow)
+          rescue Pipeline::Pack::ValidationError => invalid
+            context.fail!(error: invalid.message)
           end
 
           private

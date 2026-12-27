@@ -77,12 +77,12 @@ RSpec.describe Aethor::Pipeline::ProductRoot do
       expect(Aethor::Pipeline::Pack::LocalSource.contract_workspace(root)).to include("capabilities")
     end
 
-    it "writes only the workspace file" do
-      expect(Dir.children(pack_dir)).to eq(["workspace.yml"])
+    it "writes the workspace file and the example's variants" do
+      expect(Dir.children(pack_dir)).to contain_exactly("workspace.yml", "profiles")
     end
 
-    it "loads the sample workspace name" do
-      expect(bundle.workspace.metadata.name).to eq("sample")
+    it "names the workspace after its directory" do
+      expect(bundle.workspace.metadata.name).to start_with("aethor-community-boundary-")
     end
 
     it "loads only the local configuration" do
@@ -111,8 +111,8 @@ RSpec.describe Aethor::Pipeline::ProductRoot do
         nil
       end
 
-      it "still has only the workspace file" do
-        expect(Dir.children(pack_dir)).to eq(["workspace.yml"])
+      it "still has only the first pack's files" do
+        expect(Dir.children(pack_dir)).to contain_exactly("workspace.yml", "profiles")
       end
     end
   end

@@ -19,12 +19,9 @@ RSpec.describe Aethor::Interactors::Steps::Init::Workspace do
     allow(Aethor::Pipeline::Pack::ActiveProfile).to receive(:local_name).and_return("default")
   end
 
-  it "prepares the pack, writes the defaults, then selects the profile" do
-    expect(described_class.flow_steps).to eq([
-      Aethor::Interactors::Steps::Workspace::Prepare,
-      Aethor::Interactors::Steps::Workspace::WriteDefaults,
-      Aethor::Interactors::Steps::Profile::Select,
-    ])
+  it "writes the host's choices, prepares the pack, then selects the profile" do
+    expect(described_class.flow_steps.map { |step| step.name.delete_prefix("Aethor::Interactors::Steps::") })
+      .to eq(%w[Workspace::WriteHostDefaults Workspace::Prepare Workspace::WriteDefaults Profile::Select])
   end
 
   it "names the product root under the home directory and the profile" do

@@ -30,6 +30,9 @@ module Aethor
 
         attr_reader :view, :compose_modules, :output_path
 
+        # @return [Graph::Graph] the graph of the binding it renders
+        def graph = @module_binding.graph
+
         class << self
           # @param module_binding [Modules::Binder::Binding]
           # @param output [String, Pathname, nil]

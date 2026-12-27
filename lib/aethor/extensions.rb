@@ -17,6 +17,7 @@ module Aethor
     # Loaded on first use: reading services needs the pack, which itself loads this file.
     autoload :Service, File.join(__dir__, "extensions", "service")
     autoload :Services, File.join(__dir__, "extensions", "services")
+    autoload :Capabilities, File.join(__dir__, "extensions", "capabilities")
 
     # Holds the current registry (avoids module instance variables).
     class State
@@ -88,6 +89,18 @@ module Aethor
       # @return [Array<WorkspaceSection>] sections of +workspace.yml+ registered with +extension.workspace_section+
       def workspace_sections
         registry.workspace_sections
+      end
+
+      # @return [Array<CapabilityKind>] kinds of capability registered with +extension.capability_kind+
+      def capability_kinds
+        registry.capability_kinds
+      end
+
+      # @param name [Symbol, String]
+      # @return [CapabilityKind, nil] the kind of capability an extension added with that name
+      def capability_kind(name)
+        key = name.to_sym
+        capability_kinds.find { |kind| kind.name == key }
       end
 
       # @return [Array<#entries>] providers registered with +extension.static_sites+

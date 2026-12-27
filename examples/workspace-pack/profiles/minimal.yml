@@ -4,9 +4,9 @@ kind: Profile
 metadata:
   name: minimal
 
-# The database alone, without the default profile's memory limit; `aethor profile minimal` selects it.
+# The database alone, without the default profile's memory limit, for work on one service; `aethor profile minimal`
+# selects it.
 capabilities:
   database:
     resources: false
-  cache: false
-  observability: false
+  gateway: false

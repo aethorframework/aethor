@@ -3,6 +3,6 @@ en:
     commands:
       workspace:
         migrate:
-          nothing: Nothing to migrate; the pack has no local.yml
+          nothing: Nothing to migrate; the files say what runs
           dry_run: Nothing changed (--dry-run)
           migrated: Migrated; run aethor doctor to check the pack

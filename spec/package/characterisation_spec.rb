@@ -67,9 +67,9 @@ RSpec.describe Characterisation do
       expect(actual).to eq(described_class.expected("render/platform.compose.yml", actual))
     end
 
-    it "renders the Prometheus configuration" do
-      actual = rendered.text("observability/prometheus.yml")
-      expect(actual).to eq(described_class.expected("render/prometheus.yml", actual))
+    it "renders the API gateway's table" do
+      actual = rendered.text("gateway/table.json")
+      expect(actual).to eq(described_class.expected("render/gateway-table.json", actual))
     end
 
     it "renders the same files, byte for byte" do

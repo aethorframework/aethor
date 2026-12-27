@@ -4,7 +4,7 @@ require "fileutils"
 require "yaml"
 
 # A temporary product root whose +workspace.yml+ declares the example pack's default profile as capabilities, and
-# whose host's file holds the example's host choices, plus helpers to write a +local.yml+, a variant in
+# whose host's file holds the example's host choices, plus helpers to write a variant in
 # +profiles/+ and a service's +aethor.yml+. Needs +TmpRoot+ (or another +root+).
 RSpec.shared_context "with a contract pack" do
   let(:pack_dir) { File.join(root, ".aethor") }
@@ -48,10 +48,9 @@ RSpec.shared_context "with a contract pack" do
     }
   end
 
-  def write_pack(local: nil)
+  def write_pack
     FileUtils.mkdir_p(pack_dir)
     File.write(File.join(pack_dir, "workspace.yml"), YAML.dump(workspace))
-    File.write(File.join(pack_dir, "local.yml"), YAML.dump(local)) if local
     host.each { |key, value| Aethor::Config::HostFile.default.write!(key, value) }
   end
 

@@ -8,6 +8,7 @@ require_relative "stack_declarations"
 require_relative "errors"
 require_relative "pack_files"
 require_relative "target"
+require_relative "capability_kind"
 require_relative "workspace_section"
 require_relative "policies"
 
@@ -91,6 +92,19 @@ module Aethor
         workspace_sections << WorkspaceSection.new(name:, contract:)
       end
 
+      # Declares a kind of capability under +capabilities:+ of +.aethor/workspace.yml+: aethor accepts the key,
+      # reports the problems the contract finds in its value, lets a variant change it or turn it off, and gives
+      # the extension what the selected profile resolves ({Aethor::Extensions.capability}). It binds no module.
+      #
+      # @param name [Symbol, String] the key, such as +docs+
+      # @param contract [#errors] answers +errors(value)+ with an array of messages
+      # @return [void]
+      # @raise [Error] when the name is not valid or is a capability aethor has, or the contract does not answer
+      #   +errors+
+      def capability_kind(name, contract)
+        capability_kinds << CapabilityKind.new(name:, contract:)
+      end
+
       # Declares a provider of static sites: a directory of files that aethor serves in the stack at its own
       # subdomain. When the stack is rendered, aethor asks the provider for its sites; one whose directory
       # does not exist is left out.
@@ -147,6 +161,7 @@ module Aethor
           package_names,
           pack_file_names,
           workspace_sections,
+          capability_kinds,
           static_site_providers,
           ingress_network_names,
           stack_listeners,

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative "../adapters/registry"
-require "yaml"
 
 require_relative "../pipeline/pack/workspace/parser"
 require_relative "../pipeline/product_root"
@@ -104,13 +103,10 @@ module Aethor
           )
         end
 
-        # The local configuration the path stands for: built from the workspace's contract and the host's file
-        # when +workspace.yml+ declares one ({Pipeline::Pack::LocalSource}), else the file itself.
+        # The local configuration the path stands for (+.aethor/local.yml+, which is not read): built from the
+        # workspace's contract and the host's file ({Pipeline::Pack::LocalSource}).
         def raw(config_path)
-          root = File.dirname(config_path, 2)
-          return Pipeline::Pack::LocalSource.raw(root) if Pipeline::Pack::LocalSource.from_contract?(root)
-
-          YAML.safe_load_file(config_path, symbolize_names: true) || {}
+          Pipeline::Pack::LocalSource.raw(File.dirname(config_path, 2))
         end
       end
     end

@@ -10,8 +10,8 @@ module Aethor
   module Interactors
     module Commands
       module Workspace
-        # Moves the pack's +local.yml+ to +host.yml+, +workspace.yml+, +profiles/+ and +.aethor/state/skip+
-        # (`aethor migrate`), or only says what it would do (+--dry-run+).
+        # Writes aethor's packaged defaults where the files lack them and renames the names of an earlier release in
+        # the services (`aethor migrate`), or only says what it would do (+--dry-run+).
         class Migrate < Base
           SCOPE = "interactors.commands.workspace.migrate"
 

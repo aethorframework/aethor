@@ -31,9 +31,9 @@ RSpec.describe Aethor::Pipeline::Networking::Validator do
 
   describe "with ingress and no tls capability" do
     before do
-      make_legacy_pack
-      local = File.join(pack_dir, "local.yml")
-      File.write(local, File.read(local).gsub(/^    tls:\n      module: mkcert\n/, ""))
+      allow(Aethor::Pipeline::Pack::LocalSource)
+        .to receive(:host_choices)
+        .and_wrap_original { |original| original.call.except("tls") }
     end
 
     it "asks for a tls capability" do
