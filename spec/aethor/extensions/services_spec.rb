@@ -23,6 +23,7 @@ RSpec.describe Aethor::Extensions::Services do
         "kind" => "Workspace",
         "metadata" => { "name" => "sample" },
         "services" => entries,
+        "capabilities" => {},
       }
       File.write(File.join(pack_dir, "workspace.yml"), workspace.to_yaml)
     end

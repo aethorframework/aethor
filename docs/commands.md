@@ -16,15 +16,21 @@ and the logo off, and `AETHOR_LOGO=truecolor` draws the logo in 24-bit color.
 Brings the workspace in the product root to the state its pack (`.aethor/`) declares. Every run
 converges, so it is safe to repeat after editing the pack.
 
-- **Without a pack**, it creates `.aethor/workspace.yml` from the sample. With REMOTE arguments
+- **First**, it writes into `host.yml` the machine's choices it lacks, from the packaged defaults.
+- **Without a pack**, it creates `.aethor/workspace.yml` from the sample, named after the product
+  root's directory (`metadata.name`, and `<name>.localhost` as its domain), with the database and the
+  API gateway on (the cache and the observability commented out), and `profiles/minimal.yml` (the
+  database alone). With REMOTE arguments
   (`git@host:org/repo.git`), the sample's services are replaced by those repositories, each named after
   its repository, and init goes on. Without them it asks for the remote of the first service on a
   terminal (blank stops); without a terminal it stops with the command to run.
 - **On an existing pack**, the remotes that are not listed yet are added.
 - `workspace.yml` is the only file a pack needs: its services, domain, policy and capabilities. The
-  machine's choices (runtime, runtime manager, ingress, DNS, TLS) are in `host.yml`, outside the pack,
-  with the packaged defaults for what it does not say. `--eject` writes the example variant
-  `profiles/minimal.yml`, to start from, and stops. It never overwrites a file.
+  machine's choices (runtime, runtime manager, ingress, DNS, TLS) are in `host.yml`, outside the pack.
+  aethor runs nothing these files do not say: a `workspace.yml` without `capabilities` is refused
+  (`capabilities: {}` runs none), and so is a `host.yml` that leaves one of those choices out.
+  `--eject` writes the example variants the pack lacks, to start from, and stops. It never overwrites
+  a file.
 - **The phases**: the workspace (the local profile: `--profile`, else the stored one in
   `.aethor/state/profile`, else the one named `default`; a pack without `default` and with several
   profiles shows a menu), this machine (the missing host tools, `aethor.lock`), the services (the
@@ -75,20 +81,20 @@ it does not change the capability versions or `aethor.lock`.
 
 ### `aethor migrate`
 
-Moves the configuration of an earlier release to the files that replace it, and writes what aethor
-would otherwise take from its packaged defaults (the `network`, `policy` and `capabilities` a
-`workspace.yml` lacks, the host's choices `host.yml` does not make), so the files say what runs. It
+Writes aethor's packaged defaults where the files lack what a workspace needs to run, since aethor
+refuses to run without them, and renames what the services still name as an earlier release did. It
 says each change; `--dry-run` only says them. `aethor init` writes those defaults too.
 
-- `.aethor/local.yml`: the host's choices (`runtime`, `host.runtime_manager`, `network.ingress` with
-  the default profile's ingress version, `network.dns`, the default profile's TLS,
-  `network.static_hosting`) go to `host.yml`, those it does not make yet; `network.domain`, `policy`
-  and the default profile go to `workspace.yml`, the sections it lacks, written line by line so its
-  comments stay; each other profile becomes `profiles/<name>.yml`, a variant of the default;
-  `services.skip` goes to `.aethor/state/skip`. Then `local.yml` is removed. The tools of `host.tools`
-  are no longer installed: the plan names them.
+- `workspace.yml`: the sections it lacks, written line by line so its comments stay: `network`
+  (`<metadata.name>.localhost` as its domain), `policy` and the example's `capabilities`, which it
+  names, to keep what runs.
+- `host.yml`: the host's choices it does not make (`runtime`, `runtime_manager`, `ingress`, `dns`,
+  `tls`).
 - In each service's `aethor.yml`: `spec.build.dockerfile` becomes `spec.build.file`. Commit it in each
   service.
+
+A pack that still has the `.aethor/local.yml` of an earlier release is refused: the `aethor migrate`
+of aethor 0.10.2 moves it to `host.yml`, `workspace.yml`, `profiles/` and `.aethor/state/skip`.
 
 ## Runtime
 
@@ -132,8 +138,7 @@ service. The stack must be running.
 
 Without NAME, lists the profiles of the pack, the one named `default` first, then the others
 alphabetically, with the active one marked. `default` is what `workspace.yml`'s capabilities run and
-each `.aethor/profiles/<name>.yml` is a variant of it; the profiles of a `local.yml` of an earlier
-release are listed too, and a variant wins over one of the same name. With NAME, activates it: the choice is
+each `.aethor/profiles/<name>.yml` is a variant of it. With NAME, activates it: the choice is
 stored in `.aethor/state/profile` (ignored by git) and `aethor.lock` is written again. A variant that
 turns off a capability a service it keeps relies on (`spec.database` or `spec.requires` of its
 `aethor.yml`) is refused, naming both. It does not provision the workspace; `aethor init` does.
@@ -175,8 +180,8 @@ Needs a terminal. Only Rails services are supported.
 
 ### `aethor doctor`
 
-Checks the workspace (`workspace.yml`, the variants, a `local.yml` of an earlier release still to
-migrate, the active profile and its modules), this machine
+Checks the workspace (`workspace.yml`, the variants, what the files lack, a `local.yml` of an earlier
+release, the active profile and its modules), this machine
 (host tools, the local HTTPS CA, `aethor.lock`), the containers (engine, images) and the services (the
 ones of `workspace.yml` that are not cloned, their clones, what `aethorify` and `aethor.yml` say). One line per part, the problems under it, then the next
 steps, each once. `-v` prints every check with its id.

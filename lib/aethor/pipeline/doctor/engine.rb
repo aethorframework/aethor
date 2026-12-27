@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "../../extensions"
+require_relative "../pack/errors"
+require_relative "../pack/loader"
 require_relative "../product_root"
 require_relative "finding"
 require_relative "next_step"
@@ -126,6 +128,14 @@ module Aethor
             built_in_checks + Extensions.doctor_check_classes
           end
 
+          # @return [Boolean] whether the current pack still has a retired entry (a +local.yml+)
+          def retired?
+            Pack::Loader.refuse_retired_files(ProductRoot.current)
+            false
+          rescue Pack::ValidationError
+            true
+          end
+
           # @return [Report]
           def missing_pack_report
             Report.new(
@@ -156,13 +166,16 @@ module Aethor
         def run(observer = SilentObserver)
           return missing_pack(observer) unless ProductRoot.pack?
 
-          Report.new(findings: checks.map { |check| CheckInvoker.observed(check, observer) })
+          Report.new(findings: runnable.map { |check| CheckInvoker.observed(check, observer) })
         end
 
         private
 
-        def checks
-          self.class.checks
+        # Every check, but on a pack with a retired entry (a +local.yml+): the one that names it, since every
+        # other would fail on the same refusal.
+        def runnable
+          klass = self.class
+          klass.retired? ? [Checks::LocalConfiguration] : klass.checks
         end
 
         # The observer is told about the finding too, so the report shows it.

@@ -9,6 +9,7 @@ require_relative "../../networking/engine"
 require_relative "../../networking/ingress_tcp"
 require_relative "../../runtime/platform_stack/runtime_probe"
 require_relative "../../observability/engine"
+require_relative "../../lock/image_catalog"
 require_relative "../../lock/parser"
 require_relative "../../lock/schema"
 require_relative "../../../workspace/repositories/repository_catalog"
@@ -114,7 +115,7 @@ module Aethor
           def call(context)
             compose_modules = context.compose_modules
             merged = merge(compose_modules, context.view.workspace_name)
-            LockImagePatcher.patch!(merged, compose_modules)
+            LockImagePatcher.patch!(merged, compose_modules, context.graph)
             WorkspaceApps::ComposeMerge.apply(merged, context)
             HostPorts.apply(merged)
           end
@@ -140,18 +141,34 @@ module Aethor
           end
         end
 
-        # Replaces bare module image names in the merged compose with the locked image tags.
+        # Gives each module's service its image: the one +aethor.lock+ pins, else the one the lock would pin (the
+        # module's image with the version the profile resolves, as {Lock::Generator} writes it), so a render before
+        # the lock exists has the same tags.
         module LockImagePatcher
           module_function
 
           # @param merged [Hash]
           # @param compose_modules [Array<Modules::Document>]
+          # @param graph [Graph::Graph]
           # @return [Hash]
-          def patch!(merged, compose_modules)
-            lock = load_lock
-            services = lock && services_hash(merged)
-            compose_modules.each { |document| patch_service!(services, document, lock) } if services
+          def patch!(merged, compose_modules, graph)
+            services = services_hash(merged)
+            return merged unless services
+
+            patch_services!(services, compose_modules, graph)
             merged
+          end
+
+          # @param services [Hash]
+          # @param compose_modules [Array<Modules::Document>]
+          # @param graph [Graph::Graph]
+          # @return [void]
+          def patch_services!(services, compose_modules, graph)
+            lock = load_lock
+            compose_modules.each do |document|
+              name = document.metadata.name
+              apply_image!(services[name.to_sym] || services[name], image(document, lock, graph))
+            end
           end
 
           # @return [Lock::Document, nil]
@@ -168,24 +185,33 @@ module Aethor
             services if services.is_a?(Hash)
           end
 
-          # @param services [Hash]
           # @param document [Modules::Document]
-          # @param lock [Lock::Document]
-          # @return [void]
-          def patch_service!(services, document, lock)
-            name = document.metadata.name
-            entry = lock.modules[name]
-            return unless entry&.image
+          # @param lock [Lock::Document, nil]
+          # @param graph [Graph::Graph]
+          # @return [String, nil]
+          def image(document, lock, graph)
+            metadata = document.metadata
+            name = metadata.name
+            locked = lock&.modules&.[](name)&.image
+            locked || Lock::ImageCatalog.image_for(document, version: version(name, graph) || metadata.version)
+          end
 
-            service = services[name.to_sym] || services[name]
-            apply_image!(service, entry.image)
+          # @param name [String] a module
+          # @param graph [Graph::Graph]
+          # @return [String, nil] the version the profile resolves for the capability the module provides
+          def version(name, graph)
+            graph
+              .nodes_by_kind(:capability)
+              .map(&:payload)
+              .find { |payload| payload.modules.include?(name) }
+              &.version
           end
 
           # @param service [Object]
-          # @param image [String]
+          # @param image [String, nil]
           # @return [void]
           def apply_image!(service, image)
-            return unless service.is_a?(Hash)
+            return unless image && service.is_a?(Hash)
 
             key = service.key?(:image) ? :image : "image"
             service[key] = image if service.key?(key)

@@ -3,5 +3,8 @@ en:
     pack:
       errors:
         unsupported_configuration: configuration %{name} is not supported by this installation
-        retired_workstation: "%{path} is no longer read: move its host tools and runtime_manager under host: in .aethor/local.yml (aethor init --eject writes that file first when the pack has none), then delete it"
-        retired_configurations: "%{path} is no longer read: move its local.yml to .aethor/local.yml, next to workspace.yml, and each directory in it to .aethor/, then delete it"
+        retired_local: "%{path} is no longer read: install aethor 0.10.2 and run its aethor migrate, which moves it to host.yml, workspace.yml and profiles/, then this release"
+        retired_workstation: "%{path} is no longer read: install aethor 0.10.2, which says where it goes, and run its aethor migrate, then this release"
+        retired_configurations: "%{path} is no longer read: install aethor 0.10.2, which says where it goes, and run its aethor migrate, then this release"
+        no_capabilities: "%{path} says no capabilities: write what the workspace runs under capabilities (capabilities: {} runs none), or run aethor migrate, which writes aethor's defaults there"
+        host_choices: "%{path} does not choose %{keys}: run aethor init or aethor migrate, which write aethor's defaults there"

@@ -7,7 +7,7 @@ en:
           long_desc: |-
             Remove NAME from .aethor/workspace.yml, stop and remove its container and render the
             stack again. The clone stays unless --delete. To leave a service out on one machine
-            only, list it in services.skip of local.yml.
+            only, list it in .aethor/state/skip.
           examples:
             - aethor remove orders
             - aethor remove orders --delete

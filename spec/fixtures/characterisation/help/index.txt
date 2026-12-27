@@ -5,7 +5,7 @@ Workspace:
   add          Add an existing repository or a new workspace microservice
   remove       Take a service out of the workspace
   sync         Pull the services and initialize their projects again
-  migrate      Move the configuration of an earlier release to the files that replace it
+  migrate      Write what the files lack and rename the names of an earlier release
 
 Runtime:
   up           Start applications

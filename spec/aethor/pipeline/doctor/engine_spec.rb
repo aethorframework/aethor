@@ -56,6 +56,26 @@ RSpec.describe Aethor::Pipeline::Doctor::Engine do
     end
   end
 
+  describe "#run on a pack with a retired entry" do
+    subject(:report) { described_class.run }
+
+    include_context "with a seeded pack"
+
+    before do
+      make_legacy_pack
+    end
+
+    around do |example|
+      Aethor::Pipeline::ProductRoot.allow_temp_root do
+        Aethor::Pipeline::ProductRoot.with_explicit(root) { example.run }
+      end
+    end
+
+    it "runs only the check that names it" do
+      expect(report.findings.map(&:id)).to eq(%i[local_configuration])
+    end
+  end
+
   describe "#run without a pack" do
     subject(:report) { described_class.run(DoctorEvents.new(events)) }
 

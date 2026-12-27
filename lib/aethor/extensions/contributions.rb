@@ -45,6 +45,11 @@ module Aethor
         @lists[:workspace_sections]
       end
 
+      # @return [Array<CapabilityKind>] the kinds of capability that the extension adds
+      def capability_kinds
+        @lists[:capability_kinds]
+      end
+
       # @return [Array<#entries>] the providers of static sites
       def static_site_providers
         @lists[:static_site_providers]

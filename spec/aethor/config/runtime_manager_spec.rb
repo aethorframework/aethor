@@ -9,14 +9,14 @@ RSpec.describe Aethor::Config::RuntimeManager do
       expect(described_class.host_choice).to eq("mise")
     end
 
-    it "is the one local.yml names while the host's file does not say" do
+    it "is the one local.yml names while the host's file does not say", :without_host_file do
       allow(Aethor::Config::PackSources).to receive(:runtime_manager).with("/w/local.yml").and_return("asdf")
       expect(described_class.name("/w/local.yml")).to eq("asdf")
     end
   end
 
   describe ".host_adapter" do
-    it "is the default outside a workspace while the host's file does not say" do
+    it "is the default outside a workspace while the host's file does not say", :without_host_file do
       expect(described_class.host_adapter).to eq(Aethor::Adapters::Host::RuntimeManagers::Mise)
     end
 

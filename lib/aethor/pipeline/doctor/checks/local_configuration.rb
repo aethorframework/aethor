@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../pack/errors"
 require_relative "../../pack/migration"
 require_relative "../../pack/paths"
 require_relative "../../product_root"
@@ -9,8 +10,9 @@ module Aethor
   module Pipeline
     module Doctor
       module Checks
-        # Notes a pack that still has the +local.yml+ of an earlier release (read for one more minor release), and a
-        # pack or host that leaves part of what runs to aethor's packaged defaults: +aethor migrate+ writes them.
+        # Refuses a pack that still has the +local.yml+ of an earlier release, and a pack or host that leaves out
+        # part of what runs (a +workspace.yml+ without +capabilities+, a choice +host.yml+ does not make): aethor no
+        # longer takes it from its packaged defaults, and +aethor migrate+ writes them.
         class LocalConfiguration
           SCOPE = "pipeline.doctor.checks.local_configuration"
 
@@ -23,9 +25,11 @@ module Aethor
             # @return [Finding]
             def call
               return Base.ok(id, I18n.t("#{SCOPE}.ok_skipped")) unless ProductRoot.pack?
-              return Base.warning(id, I18n.t("#{SCOPE}.legacy"), I18n.t("#{SCOPE}.migrate")) if File.file?(path)
+              return Base.error(id, Pack::ValidationError.retired_message(:retired_local, path)) if File.file?(path)
 
               defaults(Pack::Migration.plan(ProductRoot.current))
+            rescue Pack::ValidationError => error
+              Base.error(id, error.message)
             end
 
             private
@@ -37,7 +41,7 @@ module Aethor
                 *plan.workspace.keys.map { |key| "workspace.yml #{key}" },
                 *plan.host.keys.map { |key| "host.yml #{key}" },
               ]
-              Base.warning(id, I18n.t("#{SCOPE}.defaults", taken: taken.join(", ")), I18n.t("#{SCOPE}.write_defaults"))
+              Base.error(id, I18n.t("#{SCOPE}.defaults", taken: taken.join(", ")), I18n.t("#{SCOPE}.write_defaults"))
             end
 
             def path

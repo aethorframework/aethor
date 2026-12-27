@@ -3,4 +3,4 @@ en:
     steps:
       workspace:
         write_defaults:
-          refused: "Left aethor's defaults in place: %{reason}"
+          refused: "Could not write aethor's defaults: %{reason}; write them by hand"

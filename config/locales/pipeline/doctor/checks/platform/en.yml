@@ -5,5 +5,5 @@ en:
         platform:
           ok: Platform configuration is valid
           ok_pack: Product pack configuration is valid
-          resolution: Fix .aethor/ pack YAML (workspace.yml, local.yml)
-          resolution_pack: Fix .aethor/ pack YAML (workspace.yml, local.yml)
+          resolution: Fix .aethor/ pack YAML (workspace.yml, profiles/)
+          resolution_pack: Fix .aethor/ pack YAML (workspace.yml, profiles/)

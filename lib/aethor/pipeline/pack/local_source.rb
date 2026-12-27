@@ -4,8 +4,9 @@ require "json"
 require "yaml"
 
 require_relative "../../adapters/registry"
+require_relative "../../extensions"
 require_relative "../../config/host_file"
-require_relative "../../support/validation/yaml_loader"
+require_relative "errors"
 require_relative "machine_skip"
 require_relative "paths"
 require_relative "profile_selection"
@@ -20,31 +21,31 @@ module Aethor
       #
       # The document is built from +workspace.yml+ (the contract) and from the host's file ({Config::HostFile}): the
       # workspace says its domain, its policy and what each capability runs (+module+, +version+, +resources+); the
-      # host says its runtime, runtime manager, ingress, DNS, TLS and static hosting, each taken from the packaged
-      # defaults when it does not say. Each variant in +profiles/+ ({Variants}) is a profile resolved over the
-      # capabilities; the one this machine selected also sets the domain and the policy, and the services it turns
-      # off are skipped with those of +.aethor/state/skip+ ({MachineSkip}). A +workspace.yml+ without
-      # +capabilities+ takes the packaged example's.
-      #
-      # A pack of an earlier release still has +local.yml+ until +aethor migrate+ moves it: its profiles and
-      # skipped services are kept beside the contract (a variant wins over a profile of the same name), and without
-      # +capabilities+ in +workspace.yml+ it is the document, as before.
+      # host says its runtime, runtime manager, ingress, DNS and TLS ({HOST_KEYS}), and its static hosting. Nothing
+      # comes from aethor's packaged defaults: a +workspace.yml+ without +capabilities+ is refused
+      # (+capabilities: {}+ runs none), and so is a +host.yml+ that leaves one of {HOST_KEYS} out; +aethor init+ and
+      # +aethor migrate+ write the defaults into the files. Each variant in +profiles/+ ({Variants}) is a profile
+      # resolved over the capabilities; the one this machine selected also sets the domain and the policy, and the
+      # services it turns off are skipped with those of +.aethor/state/skip+ ({MachineSkip}). The +local.yml+ of an
+      # earlier release is not read: the pack's loader refuses it ({Schema::RETIRED_ENTRIES}).
       module LocalSource
         # What a capability of the contract carries besides what the profile binds.
         CONTRACT_KEYS = %w[contract resources].freeze
-        # What a +workspace.yml+ without capabilities takes from the packaged example.
+        # What +aethor migrate+ writes from the packaged example into a +workspace.yml+ that lacks it.
         EXAMPLE_KEYS = %w[network policy capabilities].freeze
+        # The host's choices +host.yml+ must make (its static hosting is the kind's default when it names none).
+        HOST_KEYS = %w[runtime runtime_manager ingress dns tls].freeze
 
-        # The document built from the contract, the host's choices, the variants (+active+ is the selected one,
-        # or nil) and what +local.yml+ still holds.
-        Synthesis = Data.define(:workspace, :host, :legacy, :variants, :active, :skipped) do
+        # The document built from the contract, the host's choices and the variants (+active+ is the selected one,
+        # or nil), with the services this machine skips.
+        Synthesis = Data.define(:workspace, :host, :variants, :active, :skipped) do
           # @return [Hash] string keys
           def raw
             {
               "apiVersion" => Schema::API_VERSION,
               "kind" => Schema::CONFIGURATION_KIND,
               "metadata" => { "name" => Schema::LOCAL_CONFIGURATION },
-              "runtime" => { "implementation" => host.fetch("runtime") { LocalSource.default_id(:runtime) } },
+              "runtime" => { "implementation" => host.fetch("runtime") },
               "host" => host_section,
               "network" => network,
               "policy" => policy,
@@ -58,12 +59,16 @@ module Aethor
           def profiles
             base = workspace.fetch("capabilities")
             own = variants.to_h { |variant| [variant.name, profile(Variants.resolve(base, variant.capabilities))] }
-            legacy.fetch("profiles", {}).merge(own, Schema::DEFAULT_PROFILE_NAME => profile(base))
+            own.merge(Schema::DEFAULT_PROFILE_NAME => profile(base))
           end
 
-          # @return [Hash] each capability as it runs, then the host's ingress and TLS modules
+          # @return [Hash] each capability as it runs, then the host's ingress and TLS modules; the kinds extensions
+          #   add bind no module ({Extensions::Capabilities} gives them to the extension)
           def profile(capabilities)
-            capabilities.transform_values { |entry| LocalSource.binding(entry) }.merge(platform)
+            capabilities
+              .reject { |kind, _entry| Extensions.capability_kind(kind) }
+              .transform_values { |entry| LocalSource.binding(entry) }
+              .merge(platform)
           end
 
           def policy
@@ -73,14 +78,8 @@ module Aethor
           end
 
           def services
-            old = legacy["services"]
-            listed = Hash(old).fetch("skip", [])
-            listed.is_a?(Array) ? with_skip(old, listed) : old # the contract names what is wrong
-          end
-
-          def with_skip(old, listed)
-            skip = listed | skipped | Array(active&.services_off)
-            skip.empty? ? old : Hash(old).merge("skip" => skip)
+            skip = skipped | Array(active&.services_off)
+            { "skip" => skip } unless skip.empty?
           end
 
           def ingress
@@ -103,18 +102,16 @@ module Aethor
           end
 
           def network
-            old = legacy.fetch("network", {})
             {
-              "domain" => active&.domain || workspace.dig("network", "domain") || old["domain"],
-              "ingress" => ingress["adapter"] || old["ingress"] || LocalSource.default_id(:ingress),
-              "dns" => host["dns"] || old["dns"],
-              "static_hosting" => host["static_hosting"] || old["static_hosting"],
+              "domain" => active&.domain || workspace.dig("network", "domain"),
+              "ingress" => ingress["adapter"],
+              "dns" => host["dns"],
+              "static_hosting" => host["static_hosting"],
             }.compact
           end
 
           def host_section
-            section = legacy.fetch("host", {}).merge("runtime_manager" => host["runtime_manager"]).compact
-            section unless section.empty?
+            { "runtime_manager" => host.fetch("runtime_manager") }
           end
         end
 
@@ -122,31 +119,41 @@ module Aethor
 
         # @param product_root [String]
         # @return [Hash] the raw document, with symbol keys as the configuration contract reads it
-        # @raise [Errno::ENOENT] when +local.yml+ is needed and missing
+        # @raise [ValidationError] when +workspace.yml+ says no capabilities, or +host.yml+ leaves one of
+        #   {HOST_KEYS} out
         def raw(product_root)
           workspace = contract_workspace(product_root)
-          return Support::Validation::YamlLoader.read(Paths.local_configuration_path(product_root)) unless workspace
+          raise ValidationError, [no_capabilities(product_root)] unless workspace
 
           symbolized(synthesis(product_root, workspace).raw)
         end
 
         # @param product_root [String]
-        # @return [Boolean] whether the document comes from the contract: always, but for a pack of an earlier
-        #   release whose +local.yml+ is the document
+        # @return [String] the refusal of a +workspace.yml+ that says no capabilities
+        def no_capabilities(product_root)
+          I18n.t("pipeline.pack.errors.no_capabilities", path: Paths.workspace_path(product_root))
+        end
+
+        # @param product_root [String]
+        # @return [Boolean] whether +workspace.yml+ declares its capabilities, so the document can be built
         def from_contract?(product_root)
           contract_workspace(product_root).is_a?(Hash)
         end
 
         # @param product_root [String]
-        # @return [Hash, nil] +workspace.yml+ (string keys) with its contract, the packaged example's when it
-        #   declares none; nil when +local.yml+ is the document
+        # @return [Hash, nil] +workspace.yml+ (string keys) when it declares its capabilities; nil otherwise
         def contract_workspace(product_root)
           own = workspace_raw(product_root)
-          return own if contract?(own)
-          return if File.file?(Paths.local_configuration_path(product_root))
+          own if contract?(own)
+        end
 
-          example = YAML.safe_load_file(File.join(Paths.example_root, Schema::WORKSPACE_FILE))
-          example.slice(*EXAMPLE_KEYS).merge(Hash(own).except("capabilities"))
+        # @param product_root [String]
+        # @return [Hash] +capabilities+ of +workspace.yml+ with the variant this machine selected applied (string
+        #   keys); empty when it declares none
+        def active_capabilities(product_root)
+          base = contract_workspace(product_root)&.fetch("capabilities") || {}
+          variant = Variants.find(product_root, ProfileSelection.read(product_root))
+          variant ? Variants.resolve(base, variant.capabilities) : base
         end
 
         # @param kind [Symbol, String]
@@ -156,14 +163,24 @@ module Aethor
           contract_workspace(product_root)&.dig("capabilities", kind.to_s, "contract", "engine")
         end
 
-        # @return [Hash] the host's choices: those of its file, then the packaged defaults
+        # @return [Hash] the host's choices, as its file makes them
+        # @raise [ValidationError] when the file leaves one of {HOST_KEYS} out
         def host_choices
-          Config::HostFile.new(path: Paths.example_host_path).read.merge(Config::HostFile.default.read)
+          file = Config::HostFile.default
+          choices = file.read
+          missing = HOST_KEYS - choices.keys
+          return choices if missing.empty?
+
+          raise ValidationError, [
+            I18n.t("pipeline.pack.errors.host_choices", path: file.path, keys: missing.join(", ")),
+          ]
         end
 
-        # @param entry [Hash] a capability of the contract, or a kind with facets (+observability+)
-        # @return [Hash] the profile's binding: +module+, +version+ and the resources
+        # @param entry [Hash, Object] a capability of the contract, or a kind with facets (+observability+); what a
+        #   variant says of a capability the workspace lacks is left as it is, for the profile's check to name
+        # @return [Hash, Object] the profile's binding: +module+, +version+ and the resources
         def binding(entry)
+          return entry unless entry.is_a?(Hash)
           return entry.transform_values { |facet| binding(facet) } unless entry.key?("module")
 
           entry.except(*CONTRACT_KEYS).merge(entry.fetch("resources", {}))
@@ -192,20 +209,11 @@ module Aethor
           nil
         end
 
-        # @param product_root [String]
-        # @return [Hash] the pack's +local.yml+ (string keys); empty when there is none
-        def own_local(product_root)
-          path = Paths.local_configuration_path(product_root)
-          legacy = File.file?(path) ? YAML.safe_load_file(path) : {}
-          legacy.is_a?(Hash) ? legacy : {}
-        end
-
         def synthesis(product_root, workspace)
           variants = Variants.read(product_root)
           Synthesis.new(
             workspace:,
             host: host_choices,
-            legacy: own_local(product_root),
             variants:,
             active: variants.find { |variant| variant.name == ProfileSelection.read(product_root) },
             skipped: MachineSkip.read(product_root),

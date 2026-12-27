@@ -12,10 +12,10 @@ module Aethor
           API_VERSION = "aethorframework.org/v1alpha1"
           PACK_DIR_NAME = ".aethor"
           # Retired pack entries, with the error key that says where their content goes. A pack that still
-          # has one fails to load, so what it holds is not silently ignored. +workstation.yml+ is the +host:+
-          # section of +local.yml+; +configurations/+ held +local.yml+ and the directories of extension kinds,
-          # which now sit in +.aethor/+.
+          # has one fails to load, so what it holds is not silently ignored: +local.yml+ (moved by the +aethor
+          # migrate+ of 0.10) and what came before it, +workstation.yml+ and +configurations/+.
           RETIRED_ENTRIES = {
+            "local.yml" => :retired_local,
             "workstation.yml" => :retired_workstation,
             "configurations" => :retired_configurations,
           }.freeze

@@ -18,20 +18,17 @@ RSpec.shared_context "with a seeded pack" do
     end
   end
 
-  # Turns the pack into one of an earlier release: workspace.yml without its contract, and local.yml.
-  def make_legacy_pack
+  # Leaves workspace.yml without its network, policy and capabilities, and the pack without variants.
+  def make_bare_pack
     workspace = File.join(pack_dir, "workspace.yml")
     File.write(workspace, YAML.dump(YAML.safe_load_file(workspace).except("network", "policy", "capabilities")))
     FileUtils.rm_rf(File.join(pack_dir, "profiles"))
-    FileUtils.cp(File.join(REPO_ROOT, "spec", "fixtures", "legacy_pack", "local.yml"), pack_dir)
   end
 
-  # Puts the example pack back (workspace.yml with its contract, the variants) and removes local.yml.
-  def restore_example_pack
-    example = Aethor::Pipeline::Pack::Initializer.example_root
-    FileUtils.cp(File.join(example, "workspace.yml"), pack_dir)
-    FileUtils.cp_r(File.join(example, "profiles"), pack_dir)
-    FileUtils.rm_f(File.join(pack_dir, "local.yml"))
+  # Turns the pack into one of an earlier release: workspace.yml without its contract, and local.yml.
+  def make_legacy_pack
+    make_bare_pack
+    FileUtils.cp(File.join(REPO_ROOT, "spec", "fixtures", "legacy_pack", "local.yml"), pack_dir)
   end
 
   def write_configuration(relative, content = "name: sample\n")

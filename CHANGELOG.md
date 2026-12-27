@@ -1,5 +1,44 @@
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-27
+
+### Added
+
+- `extension.capability_kind(name, contract)`: an extension adds a kind of capability under `capabilities:` of
+  `workspace.yml`. Aethor hands its value to the extension's contract (problems reported as
+  `capabilities.<name>.<message>`), lets a variant change it or turn it off with `false`, binds no module for it,
+  and gives the extension what the selected profile resolves (`Aethor::Extensions::Capabilities.for(product_root,
+  name)`). A kind neither aethor nor an installed extension has is refused.
+- The request a configuration kind's resolver receives carries the `product_root` of the pack.
+
+### Changed
+
+- `.aethor/local.yml` is no longer read. A pack that still has it is refused, as `workstation.yml` and
+  `configurations/` already were, with the step: install aethor 0.10.2 and run its `aethor migrate`, which moves it
+  to `host.yml`, `workspace.yml` and `profiles/`. `aethor migrate` now writes aethor's defaults where the files lack
+  them (the network, with `<metadata.name>.localhost` as its domain; the policy; the example's capabilities, which
+  it names) and renames the names of an earlier release in the services.
+
+- aethor runs nothing its files do not say. A `workspace.yml` without `capabilities` (and no `local.yml`) is
+  refused instead of running the example pack's, and `capabilities: {}` runs none; a `host.yml` that does not choose
+  the `runtime`, `runtime_manager`, `ingress`, `dns` or `tls` is refused instead of taking `examples/host.yml`'s.
+  Each refusal names the file and what it lacks; `aethor migrate` writes aethor's defaults there, and `aethor
+  doctor` (`local_configuration`) reports them as an error. Upgrade through 0.10.2 and run its `aethor migrate`
+  first to keep what an earlier release ran: from 0.11 it writes the new example's sections.
+- `aethor init` writes the host's choices `host.yml` lacks before it seeds the pack, and seeds the workspace named
+  after the product root's directory (`metadata.name`, `metadata.displayName` and `network.domain`
+  `<name>.localhost`, instead of `sample`) with the example's variants in `profiles/`.
+- The example pack runs only what a workspace needs: the database and the API gateway. The cache and the
+  observability are written commented out. The database's version is its major (`"18"`, the image's tag that
+  follows its fixes; a full version pins one). `profiles/minimal.yml` runs the database alone (`gateway: false`).
+
+### Fixed
+
+- A render before `aethor.lock` exists gives each module's image the tag the lock would pin (`postgres:18`, not
+  `postgres`).
+- A variant that changes a capability the workspace does not declare (`database: { resources: false }` with no
+  `database`) no longer stops the resolution with a `NoMethodError`.
+
 ## [0.10.2] - 2026-12-27
 
 ### Fixed

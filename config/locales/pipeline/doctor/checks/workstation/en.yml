@@ -3,7 +3,7 @@ en:
     doctor:
       checks:
         workstation:
-          schema_resolution: Move the host tools under host in .aethor/local.yml
+          schema_resolution: Fix the choices of host.yml; the adapters it chooses name the host tools
           ok: Workstation host tools and runtime manager are present
           missing: 'Missing host tools: %{tools}'
           needed_by: "%{tool} (for %{adapter})"

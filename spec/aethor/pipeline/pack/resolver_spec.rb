@@ -25,4 +25,10 @@ RSpec.describe Aethor::Pipeline::Pack::Resolver do
     write_configuration("extra/one.yml")
     expect(described_class.resolve(root, configuration: "one")).to eq([:resolved, "one"])
   end
+
+  it "gives the kind's resolver the product root" do
+    register_fake_kind.call(resolver: ->(request) { request.product_root })
+    write_configuration("extra/one.yml")
+    expect(described_class.resolve(root, configuration: "one")).to eq(root)
+  end
 end

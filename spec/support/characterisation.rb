@@ -61,6 +61,7 @@ module Characterisation
   module InitRun
     # Step class name under Interactors::Steps => what it says and sets.
     STEPS = {
+      "Workspace::WriteHostDefaults" => ->(context) {},
       "Workspace::Prepare" => ->(context) {},
       "Workspace::WriteDefaults" => ->(context) {},
       "Profile::Select" => ->(context) { context.shell.say_status(:ok, "Switched to profile default", :green) },

@@ -102,8 +102,8 @@ RSpec.describe Aethor::Cli::Commands::Workspace::Add do
     end
 
     context "when the ProductRoot is bound" do
-      it "returns the workspace metadata name" do
-        expect(described_class.default_project_name).to eq("sample")
+      it "returns the workspace metadata name, its directory's" do
+        expect(described_class.default_project_name).to eq("primary")
       end
     end
   end

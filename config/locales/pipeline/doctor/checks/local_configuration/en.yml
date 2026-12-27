@@ -5,10 +5,5 @@ en:
         local_configuration:
           ok: The pack and the host's file say everything that runs
           ok_skipped: Local configuration check skipped (no product pack)
-          legacy: 'The pack still has local.yml, which this release reads for the last time'
-          defaults: "aethor takes these from its defaults, not from your files: %{taken}"
-          write_defaults: aethor migrate (or aethor init) writes them as they run, to edit them there
-          migrate: >-
-            aethor migrate moves it: the runtime, the runtime manager, the ingress, the DNS, the TLS and the
-            static hosting to host.yml; network.domain, policy and the default profile to workspace.yml; each other
-            profile to profiles/<name>.yml; services.skip to .aethor/state/skip
+          defaults: "Your files leave these out, so aethor does not run the workspace: %{taken}"
+          write_defaults: aethor migrate (or aethor init) writes aethor's defaults there, to edit them

@@ -27,12 +27,11 @@ unsupported_configurations:
 - ok
 - No unsupported configurations declared
 local_configuration:
-- warning
-- 'aethor takes these from its defaults, not from your files: host.yml runtime, host.yml
-  runtime_manager, host.yml ingress, host.yml dns, host.yml tls'
+- ok
+- The pack and the host's file say everything that runs
 host_file:
-- warning
-- This machine has no host file yet
+- ok
+- The host's file holds this machine's choices
 lock:
 - warning
 - aethor.lock does not exist yet
@@ -68,4 +67,4 @@ discovery:
 - Discovery is disabled for this profile
 gateway:
 - ok
-- No API gateway in this profile
+- The API gateway at api routes 0 paths

@@ -63,9 +63,9 @@ module Aethor
         # @return [Array<String>]
         def modules = graph.modules
 
-        # Inputs to build a Resolved from a loaded configuration document and profile.
-        # Extension resolvers receive the same request (with an empty profile name).
-        Request = Data.define(:workspace, :configuration_document, :configuration_name, :profile_name)
+        # Inputs to build a Resolved from a loaded configuration document and profile, with the product root the
+        # pack is in. Extension resolvers receive the same request (with an empty profile name).
+        Request = Data.define(:workspace, :configuration_document, :configuration_name, :profile_name, :product_root)
 
         class << self
           # @param request [Request]
@@ -148,6 +148,7 @@ module Aethor
             configuration_document:,
             configuration_name:,
             profile_name:,
+            product_root: bundle.product_root,
           )
         end
 

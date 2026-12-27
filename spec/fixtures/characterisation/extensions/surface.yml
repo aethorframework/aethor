@@ -2,6 +2,8 @@
 registration:
 - adapter_registrations
 - adapters
+- capability_kind
+- capability_kinds
 - commands_path
 - commands_paths
 - configuration_kind
@@ -39,6 +41,8 @@ adapter_kinds:
 - static_hosting
 module:
 - adapters
+- capability_kind
+- capability_kinds
 - commands_paths
 - configuration_kind
 - configuration_kinds

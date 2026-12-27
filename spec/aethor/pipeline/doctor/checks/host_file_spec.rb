@@ -13,7 +13,7 @@ RSpec.describe Aethor::Pipeline::Doctor::Checks::HostFile do
   end
 
   describe ".call" do
-    it "warns while the machine has no host file" do
+    it "warns while the machine has no host file", :without_host_file do
       expect(described_class.call)
         .to have_attributes(status: schema::STATUS_WARNING, resolution: /aethor init writes it \(host.yml/)
     end

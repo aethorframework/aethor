@@ -1,10 +1,10 @@
 apiVersion: aethorframework.org/v1alpha1
 kind: Workspace
 
+# aethor init names the workspace and its domain after the product root's directory.
 metadata:
   name: sample
-  displayName: Sample Workspace
-  description: Generic product workspace pack template
+  displayName: sample
 
 services:
   # The name and description of a service come from metadata.displayName and metadata.description of
@@ -22,28 +22,32 @@ policy:
   destroy: expected
 
 # What the workspace needs (each capability's contract: its engine and major version) and what the default
-# profile runs for it (module, version, resources). A variant in profiles/<name>.yml names only what differs.
-# The ingress, the TLS and the DNS are the host's (host.yml), not the workspace's.
+# profile runs for it (module, version, resources). Only what runs is here: aethor runs nothing these lines do not
+# say, and `capabilities: {}` runs none. A version is the image's tag; the major follows its fixes, a full version
+# (such as "18.6") pins one. A variant in profiles/<name>.yml names only what differs. The ingress, the TLS and the
+# DNS are the host's (host.yml), not the workspace's.
 capabilities:
   database:
     contract:
       engine: postgresql
       version: "18"
     module: postgres
-    version: "18.6"
+    version: "18"
     resources:
       memory: 512Mi
-  cache:
-    contract:
-      engine: redis
-      version: "8"
-    module: redis
-    version: "8.8"
-  # The API gateway at api.<domain>, routing each path of the services' OpenAPI documents (optional):
-  # gateway:
-  #   module: traefik-gateway
-  #   version: "3.7"
-  observability:
-    metrics:
-      module: prometheus
-      version: "3.16.0"
+  # The API gateway at api.<domain>, routing each path of the services' OpenAPI documents.
+  gateway:
+    module: traefik-gateway
+    version: "3.7"
+  # A cache, when a service needs one:
+  # cache:
+  #   contract:
+  #     engine: redis
+  #     version: "8"
+  #   module: redis
+  #   version: "8"
+  # Metrics of the workspace's services:
+  # observability:
+  #   metrics:
+  #     module: prometheus
+  #     version: "3.16.0"

@@ -7,10 +7,10 @@ RSpec.describe Aethor::Pipeline::Doctor::Checks::LocalConfiguration do
 
   let(:finding) { Aethor::Pipeline::ProductRoot.with_explicit(root) { described_class.call } }
 
-  context "with a host.yml that says nothing" do
-    it "names what aethor takes from its defaults" do
+  context "without a host.yml", :without_host_file do
+    it "is an error naming what the files leave out" do
       expect(finding).to have_attributes(
-        status: Aethor::Pipeline::Doctor::Schema::STATUS_WARNING,
+        status: Aethor::Pipeline::Doctor::Schema::STATUS_ERROR,
         message: a_string_including("host.yml runtime"),
       )
     end
@@ -31,13 +31,11 @@ RSpec.describe Aethor::Pipeline::Doctor::Checks::LocalConfiguration do
       make_legacy_pack
     end
 
-    it "warns that it is read for the last time" do
-      expect(finding)
-        .to have_attributes(status: Aethor::Pipeline::Doctor::Schema::STATUS_WARNING, message: /local\.yml/)
-    end
-
-    it "names the migration and where each part goes" do
-      expect(finding.resolution).to include("aethor migrate", "host.yml", "profiles/<name>.yml")
+    it "is an error naming the release that moves it" do
+      expect(finding).to have_attributes(
+        status: Aethor::Pipeline::Doctor::Schema::STATUS_ERROR,
+        message: /local\.yml is no longer read: install aethor 0\.10\.2/,
+      )
     end
   end
 end

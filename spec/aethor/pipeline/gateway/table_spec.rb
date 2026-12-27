@@ -15,6 +15,7 @@ RSpec.describe Aethor::Pipeline::Gateway::Table do
         "kind" => "Workspace",
         "metadata" => { "name" => "sample" },
         "services" => %w[cart pay].to_h { |name| [name, remote.call(name)] },
+        "capabilities" => {},
       }
     end
 

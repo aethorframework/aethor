@@ -3,11 +3,11 @@
 # workspace: sample
 # platform: pack
 # profile: default
-# modules: mkcert, postgres, prometheus, redis, traefik
+# modules: mkcert, postgres, traefik, traefik-gateway
 
 services:
   postgres:
-    image: postgres
+    image: postgres:18
     restart: unless-stopped
     environment:
       POSTGRES_DB: aethor
@@ -27,37 +27,8 @@ services:
       timeout: 3s
       retries: 12
       start_period: 10s
-  prometheus:
-    image: prom/prometheus:v3.0.0
-    restart: unless-stopped
-    command:
-    - "--config.file=/etc/prometheus/prometheus.yml"
-    - "--storage.tsdb.path=/prometheus"
-    volumes:
-    - prometheus:/prometheus
-    - "<root>/render/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro"
-    networks:
-    - platform
-    healthcheck:
-      test:
-      - CMD
-      - wget
-      - "-q"
-      - "--spider"
-      - http://localhost:9090/-/ready
-    labels:
-      traefik.enable: 'true'
-      traefik.http.routers.prometheus.rule: Host(`prometheus.sample.localhost`)
-      traefik.http.routers.prometheus.entrypoints: websecure
-      traefik.http.routers.prometheus.tls: 'true'
-      traefik.http.services.prometheus.loadbalancer.server.port: '9090'
-  redis:
-    image: redis
-    restart: unless-stopped
-    networks:
-    - platform
   traefik:
-    image: traefik:v3
+    image: traefik:v3.7
     restart: unless-stopped
     ports:
     - 80:80
@@ -86,6 +57,24 @@ services:
       traefik.http.routers.dashboard.entrypoints: websecure
       traefik.http.routers.dashboard.tls: 'true'
       traefik.http.routers.dashboard.service: api@internal
+  traefik-gateway:
+    image: traefik:v3.7
+    restart: unless-stopped
+    command:
+    - "--entrypoints.web.address=:80"
+    - "--ping=true"
+    - "--providers.file.directory=/etc/traefik/gateway"
+    - "--providers.file.watch=true"
+    volumes:
+    - "./gateway:/etc/traefik/gateway:ro"
+    networks:
+    - platform
+    labels:
+      traefik.enable: 'true'
+      traefik.http.routers.traefik-gateway.rule: Host(`api.sample.localhost`)
+      traefik.http.routers.traefik-gateway.entrypoints: websecure
+      traefik.http.routers.traefik-gateway.tls: 'true'
+      traefik.http.services.traefik-gateway.loadbalancer.server.port: '80'
   app:
     build:
       context: "<root>/app"
@@ -135,7 +124,6 @@ services:
       traefik.http.services.aethor_apps.loadbalancer.server.port: '80'
 volumes:
   postgres:
-  prometheus:
 networks:
   platform:
     name: sample

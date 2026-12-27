@@ -30,6 +30,11 @@ module Aethor
         @extensions.flat_map(&:workspace_sections)
       end
 
+      # @return [Array<CapabilityKind>] the kinds of capability that extensions add
+      def capability_kinds
+        @extensions.flat_map(&:capability_kinds)
+      end
+
       # @return [Array<#entries>] the providers of static sites
       def static_site_providers
         @extensions.flat_map(&:static_site_providers)

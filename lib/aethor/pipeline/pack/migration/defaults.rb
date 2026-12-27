@@ -11,31 +11,46 @@ module Aethor
   module Pipeline
     module Pack
       module Migration
-        # What aethor runs from its packaged defaults because the pack and the host do not say it: the sections a
-        # +workspace.yml+ without a +local.yml+ lacks (+network+, +policy+, +capabilities+, from the example pack)
-        # and the host's choices +host.yml+ does not make (from +examples/host.yml+). Writing them makes the files
-        # say what runs, with nothing changed.
+        # What the files lack for aethor to run a workspace, from its packaged defaults: the sections of the example
+        # pack a +workspace.yml+ lacks (+network+, with the domain +<metadata.name>.localhost+; +policy+;
+        # +capabilities+) and the host's choices +host.yml+ does not make (from +examples/host.yml+).
         Defaults = Data.define(:product_root) do
-          # @return [Hash] the example's sections the pack's +workspace.yml+ lacks, when it has no +local.yml+
+          # @return [Hash] the example's sections the pack's +workspace.yml+ lacks
           def workspace_sections
-            return {} if File.file?(Paths.local_configuration_path(product_root))
-
-            own = Hash(LocalSource.workspace_raw(product_root))
-            Defaults.example.slice(*LocalSource::EXAMPLE_KEYS).reject { |key, _value| own.key?(key) }
+            sections = Defaults.example.slice(*LocalSource::EXAMPLE_KEYS).reject { |key, _value| own.key?(key) }
+            sections.key?("network") ? sections.merge("network" => { "domain" => domain }) : sections
           end
 
           # @return [Array<String>] what the plan says of them
           def notes
-            domain = workspace_sections.dig("network", "domain")
-            domain ? ["network.domain is #{domain}, aethor's default; set the workspace's own"] : []
+            return [] unless workspace_sections.key?("capabilities")
+
+            ["capabilities are the example's (#{workspace_sections["capabilities"].keys.join(", ")}); keep what runs"]
+          end
+
+          private
+
+          def own = Hash(LocalSource.workspace_raw(product_root))
+
+          def domain
+            "#{own.dig("metadata", "name")}.localhost"
           end
 
           class << self
-            # @param choices [Hash] the host's choices about to be written from elsewhere (a +local.yml+)
-            # @return [Hash] the packaged host choices that neither +host.yml+ nor +choices+ make
-            def host(choices = {})
-              made = Config::HostFile.default.read.merge(choices)
+            # @return [Hash] the packaged host choices +host.yml+ does not make
+            def host
+              made = Config::HostFile.default.read
               Config::HostFile.new(path: Paths.example_host_path).read.reject { |key, _value| made.key?(key) }
+            end
+
+            # Writes into +host.yml+ the packaged host choices it does not make.
+            #
+            # @return [Array<String>] the choices written
+            def write_host!
+              choices = host
+              file = Config::HostFile.default
+              choices.each { |key, value| file.write!(key, value) }
+              choices.keys
             end
 
             # @return [Hash] the example pack's +workspace.yml+
