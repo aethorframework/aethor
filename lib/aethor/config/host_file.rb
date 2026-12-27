@@ -113,8 +113,8 @@ module Aethor
       vcs
     ].freeze
 
-    # Raised when the host's file is not one aethor can read.
-    class HostFile::Invalid < StandardError
-    end
+    # Raised when the host's file is not one aethor can read. Assigned rather than opened with +class+: RDoc cannot
+    # nest a class under a constant that holds a Data class, and stops the gem's install there.
+    HostFile::Invalid = Class.new(StandardError)
   end
 end
