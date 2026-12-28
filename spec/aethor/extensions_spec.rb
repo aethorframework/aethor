@@ -145,6 +145,21 @@ RSpec.describe Aethor::Extensions do
     end
   end
 
+  describe ".portal_url" do
+    let(:silent) { Class.new { def url(**) = nil }.new }
+    let(:console) { Class.new { def url(domain:) = "https://console.#{domain}" }.new }
+
+    it "is nil with no provider, without asking for the domain" do
+      expect(described_class.portal_url { raise "asked" }).to be_nil
+    end
+
+    it "takes the first provider that has a portal" do
+      providers = [silent, console]
+      described_class.register("sample") { |extension| providers.each { |each| extension.portal(each) } }
+      expect(described_class.portal_url { "acme.localhost" }).to eq("https://console.acme.localhost")
+    end
+  end
+
   describe ".policy" do
     it "defaults installation_binding to true" do
       expect(described_class.policy(:installation_binding)).to be(true)

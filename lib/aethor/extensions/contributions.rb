@@ -75,6 +75,11 @@ module Aethor
         @lists[:host_access_providers]
       end
 
+      # @return [Array<#url>] who serves the apps portal in place of the static one
+      def portal_providers
+        @lists[:portal_providers]
+      end
+
       # @return [Array<String>] the container networks the workspace's ingress joins
       def ingress_network_names
         @lists[:ingress_network_names]

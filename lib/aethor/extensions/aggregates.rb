@@ -60,6 +60,11 @@ module Aethor
         @extensions.flat_map(&:host_access_providers)
       end
 
+      # @return [Array<#url>] the portal providers, in registration order
+      def portal_providers
+        @extensions.flat_map(&:portal_providers)
+      end
+
       # @return [Array<String>] the container networks the workspace's ingress joins, each once
       def ingress_networks
         @extensions.flat_map(&:ingress_network_names).uniq

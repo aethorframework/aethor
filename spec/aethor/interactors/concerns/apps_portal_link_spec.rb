@@ -82,6 +82,20 @@ RSpec.describe Aethor::Interactors::Concerns::AppsPortalLink do
       expect(described_class.sites).to eq([])
     end
 
+    context "when an extension serves the portal" do
+      before do
+        allow(apps).to receive(:default_domain).and_return("acme.localhost")
+        allow(Aethor::Extensions).to receive(:portal_url).and_yield.and_return("https://console.acme.localhost")
+      end
+
+      it "is the URL the extension gives, even without the ingress module" do
+        allow(Aethor::Pipeline::Resolution::Engine)
+          .to receive(:resolve_defaults)
+          .and_return(instance_double(Aethor::Pipeline::Resolution::ResolvedDefinition, modules: []))
+        expect(described_class.url).to eq("https://console.acme.localhost")
+      end
+    end
+
     it "is nil without the ingress module" do
       allow(Aethor::Pipeline::Resolution::Engine)
         .to receive(:resolve_defaults)

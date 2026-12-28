@@ -76,6 +76,24 @@ RSpec.describe Aethor::Extensions::StackDeclarations do
     end
   end
 
+  describe "#portal" do
+    let(:provider) { Class.new { def url(domain:) = "https://console.#{domain}" }.new }
+
+    it "records the provider" do
+      extension.portal(provider)
+      expect(extension.portal_providers).to eq([provider])
+    end
+
+    it "refuses one that does not answer url" do
+      expect { extension.portal(Object.new) }.to raise_error(Aethor::Extensions::Error, /must respond to url/)
+    end
+
+    it "freezes the providers with the extension" do
+      extension.portal(provider)
+      expect(extension.finish.portal_providers).to be_frozen
+    end
+  end
+
   describe "#host_access" do
     let(:provider) { Class.new { def endpoint(name) = { command: "forward #{name}" } }.new }
 

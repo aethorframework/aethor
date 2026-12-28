@@ -139,6 +139,17 @@ module Aethor
           .first
       end
 
+      # @yieldreturn [String, nil] the workspace's network domain; asked only when a provider is registered
+      # @return [String, nil] the URL of the portal an extension serves in place of the static one, from the first
+      #   provider that has one
+      def portal_url
+        providers = registry.portal_providers
+        return if providers.empty?
+
+        domain = yield
+        providers.lazy.filter_map { |provider| provider.url(domain:) }.first
+      end
+
       # @return [Array<String>] networks registered with +extension.ingress_networks+
       def ingress_networks
         registry.ingress_networks

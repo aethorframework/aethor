@@ -167,6 +167,7 @@ module Aethor
           stack_listeners,
           target_list,
           host_access_providers,
+          portal_providers,
           ingress_tcp_list,
           configuration_kinds,
           adapter_registrations,
