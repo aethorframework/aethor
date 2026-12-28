@@ -26,6 +26,8 @@ registration:
 - packages
 - policies
 - policy
+- portal
+- portal_providers
 - stack_listener
 - stack_listeners
 - static_site_providers
@@ -55,6 +57,7 @@ module:
 - pack_file_names
 - packages
 - policy
+- portal_url
 - register
 - reset!
 - stack_listeners

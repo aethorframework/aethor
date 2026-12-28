@@ -29,6 +29,21 @@ module Aethor
         host_access_providers << provider
       end
 
+      # Declares who serves the apps portal in place of the static one: the provider answers +url(domain:)+ with the
+      # portal's URL for the workspace's network domain, or nil to leave the static portal. The commands that show
+      # the portal print that URL, and the stack does not render the static portal while a provider answers one.
+      #
+      # @param provider [#url]
+      # @return [void]
+      # @raise [Error] when the provider does not answer +url+
+      def portal(provider)
+        unless Aethor::Adapters::Hooks.answers?(provider, :url)
+          raise Error, "portal provider must respond to url"
+        end
+
+        portal_providers << provider
+      end
+
       # Declares a target of +aethor status+ and +aethor rebuild+ besides the stack's services (see {Target}).
       #
       # @param target [#name, #report]

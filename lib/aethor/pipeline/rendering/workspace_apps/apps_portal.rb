@@ -60,7 +60,7 @@ module Aethor
             # @return [void]
             def apply(merged, context, sites: [])
               entries = repository_entries
-              return if entries.empty?
+              return if entries.empty? || Aethor::Extensions.portal_url { context.view.network_domain }
 
               install_portal(Job.new(merged:, context:, entries:, sites:))
             end

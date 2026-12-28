@@ -1,5 +1,14 @@
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-28
+
+### Added
+
+- `extension.portal(provider)`: an extension serves the apps portal in place of the static one. The provider answers
+  `url(domain:)` with the portal's URL for the workspace's network domain, or nil to leave the static portal. While
+  a provider answers one, the stack renders no static portal and `aethor init`, `up`, `restart` and `status` print
+  that URL (even when the stack has no ingress module). Without a provider nothing changes.
+
 ## [0.11.0] - 2026-12-27
 
 ### Added

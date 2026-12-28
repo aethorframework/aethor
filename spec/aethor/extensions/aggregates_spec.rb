@@ -22,6 +22,7 @@ RSpec.describe Aethor::Extensions::Aggregates do
       locale_globs
       pack_file_names
       static_site_providers
+      portal_providers
       stack_listeners
       configuration_kinds
     ]
@@ -33,6 +34,7 @@ RSpec.describe Aethor::Extensions::Aggregates do
     locale_globs
     pack_file_names
     static_site_providers
+    portal_providers
     stack_listeners
     configuration_kinds
   ].each do |list|

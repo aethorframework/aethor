@@ -25,7 +25,9 @@ module Aethor
           #   workspace does not resolve (`aethor doctor` says why)
           def url
             apps = Pipeline::Rendering::WorkspaceApps::AppsPortal
-            apps.url if apps.enabled? && ingress?
+            return unless apps.enabled?
+
+            Extensions.portal_url { apps.default_domain } || (apps.url if ingress?)
           rescue Pipeline::Resolution::ResolutionError
             nil
           end

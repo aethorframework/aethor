@@ -434,6 +434,16 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       end
     end
 
+    context "when an extension serves the portal" do
+      let(:entries) { [instance_double(Aethor::Config::Entries::Repository, name: "cart")] }
+
+      it "renders no static portal" do
+        allow(Aethor::Extensions).to receive(:portal_url).and_return("https://console.acme.localhost")
+        described_class.apply(merged, context)
+        expect(merged[:services]).to be_empty
+      end
+    end
+
     context "when no repositories are configured" do
       let(:entries) { [] }
 
