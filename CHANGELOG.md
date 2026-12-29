@@ -1,5 +1,21 @@
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-29
+
+### Added
+
+- `AppsPortal.model(product_root:)`: the data of the apps portal (apps, capabilities, static sites, texts, the
+  graph and its layouts) with no markup, built without writing a file and whichever provider serves the portal, for
+  a page of another process to show. It carries a `schema_version`. The static page is rendered from it.
+- `Support::YamlWriter#delete(path)`: removes a key with what is under it, keeping the comments around. It refuses
+  what `#set` refuses: a flow collection, an anchor, an alias, a tag, a block scalar or a list.
+
+### Changed
+
+- The styles and scripts of the apps portal, and its fonts and logo, come from `aethor-design-system` 0.3
+  (`~> 0.3`). The rendered portal keeps them under `css/`, `components/`, `fonts/` and `logo/`, so the logo is at
+  `logo/aethor-logo.svg` and no longer at the root of the portal.
+
 ## [0.12.0] - 2026-12-28
 
 ### Added

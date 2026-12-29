@@ -3,10 +3,16 @@
 require "cgi"
 require "erb"
 require "fileutils"
+require "json"
 
 require_relative "../compose_merger"
 require_relative "../../networking/ingress_wiring"
+require_relative "../../graph/builder"
+require_relative "../../modules/binder"
+require_relative "../../modules/registry"
 require_relative "../../pack/workspace/parser"
+require_relative "../../product_root"
+require_relative "../compose_context"
 require_relative "schema"
 require_relative "portal_architecture"
 require_relative "portal_capabilities"
@@ -14,6 +20,7 @@ require_relative "portal_helpers"
 require_relative "portal_lanes"
 require_relative "portal_layouts"
 require_relative "portal_logo"
+require_relative "portal_model"
 
 module Aethor
   module Pipeline
@@ -25,6 +32,9 @@ module Aethor
           PORTAL_HOST = "apps"
           SERVICE_KEY = :aethor_apps
 
+          # What the portal says and lists, with no markup (see {PortalModel}).
+          Model = PortalModel::Model
+
           # One portal build: the Compose document, its context, the workspace apps and the static sites.
           Job = Data.define(:merged, :context, :entries, :sites) do
             # @return [String]
@@ -32,6 +42,58 @@ module Aethor
 
             # @return [Array<String>] active module names
             def modules = Array(context.view.modules).map(&:to_s)
+
+            # @return [Page]
+            def page
+              view = context.view
+              Page.new(
+                listing: Page::Listing.new(entries:, graph: architecture, sites:),
+                modules:,
+                project_name: view.workspace_name,
+                site: PortalCapabilities::Site.new(domain:, credentials: view.credentials),
+              )
+            end
+
+            private
+
+            # @return [PortalArchitecture::Graph]
+            def architecture
+              PortalArchitecture.build(
+                PortalArchitecture::Source.new(
+                  services: merged.fetch(:services, {}),
+                  apps: entries,
+                  modules:,
+                  registry: Modules::Registry.load,
+                ),
+              )
+            end
+          end
+
+          # The model of the portal of a workspace: the Compose document of its modules and apps, as the render
+          # builds it, with no portal service and no file written.
+          class ModelBuild
+            # @param entries [Array] the repositories of the workspace
+            def initialize(entries)
+              @entries = entries
+            end
+
+            # @return [Model, nil] nil when no app has a service
+            def call
+              merged = Renderers::ModuleComposer.merged_document(context)
+              sites = StaticSites.placements(context)
+              return unless ComposeMerge.merge_apps(merged, context)
+
+              Job.new(merged:, context:, entries: @entries, sites:).page.model
+            end
+
+            private
+
+            # @return [ComposeContext] the context of the workspace the product root names
+            def context
+              @context ||= Pipeline::Rendering::ComposeContext.build(
+                Modules::Binder.bind(graph: Graph::Builder.build_defaults, registry: Modules::Registry.load),
+              )
+            end
           end
 
           class << self
@@ -65,6 +127,18 @@ module Aethor
               install_portal(Job.new(merged:, context:, entries:, sites:))
             end
 
+            # The data of the portal of a workspace, built without writing a file and whichever provider serves the
+            # portal: what {apply} renders, for a page of another process to show.
+            #
+            # @param product_root [String, Pathname] the workspace
+            # @return [Model, nil] nil when the workspace has no apps to list
+            def model(product_root:)
+              Pipeline::ProductRoot.with_explicit(product_root) do
+                entries = repository_entries
+                ModelBuild.new(entries).call unless entries.empty?
+              end
+            end
+
             private
 
             # @return [Array]
@@ -76,34 +150,9 @@ module Aethor
             # @return [void]
             def install_portal(job)
               context = job.context
-              write_assets(page_for(job), context.output_path.dirname)
+              write_assets(job.page, context.output_path.dirname)
               hosting = StaticSites.hosting(context.view.static_hosting)
               merge_portal_service(job.merged, job.domain, hosting)
-            end
-
-            # @param job [Job]
-            # @return [Page]
-            def page_for(job)
-              view = job.context.view
-              Page.new(
-                listing: Page::Listing.new(entries: job.entries, graph: architecture(job), sites: job.sites),
-                modules: job.modules,
-                project_name: view.workspace_name,
-                site: PortalCapabilities::Site.new(domain: job.domain, credentials: view.credentials),
-              )
-            end
-
-            # @param job [Job]
-            # @return [PortalArchitecture::Graph]
-            def architecture(job)
-              PortalArchitecture.build(
-                PortalArchitecture::Source.new(
-                  services: job.merged.fetch(:services, {}),
-                  apps: job.entries,
-                  modules: job.modules,
-                  registry: Modules::Registry.load,
-                ),
-              )
             end
 
             # @param merged [Hash]
@@ -186,6 +235,10 @@ module Aethor
                 CGI.escapeHTML(adapter ? adapter.display_name : module_name.capitalize)
               end
 
+              # @param lane [PortalLanes::Lane]
+              # @return [Hash] its +name+ and escaped +label+
+              def legend_role(lane) = { name: lane.name, label: escape(lane.label) }
+
               # @param text [String]
               # @return [String] HTML-escaped text
               def escape(text)
@@ -202,21 +255,19 @@ module Aethor
                   blueprint_toggle_label: fetch(:blueprint_toggle),
                   layout_reset_label: fetch(:layout_reset),
                   layout_menu_label: fetch(:layout_menu),
-                  layout_choices:,
                 }
               end
 
-              # @return [Array<PortalHelpers::LayoutChoice>] an entry of the layout menu for each preset, the
-              #   first chosen
+              # @return [Array<Hash>] an entry of the layout menu for each preset, the first chosen
               def layout_choices
                 PortalLayouts.all.each_with_index.map do |preset, index|
                   name = preset.name
-                  PortalHelpers::LayoutChoice.new(
-                    preset:,
+                  {
+                    name:,
                     label: fetch(:"layouts.#{name}.name"),
                     hint: fetch(:"layouts.#{name}.hint"),
                     pressed: index.zero?,
-                  )
+                  }
                 end
               end
 
@@ -327,8 +378,33 @@ module Aethor
               @project_name = project_name.to_s
             end
 
+            class << self
+              # @param model [PortalModel::Model]
+              # @return [String] the static page of the model
+              def html(model) = Renderer.new(PortalModel::Locals.build(model)).render(Schema::PORTAL_HTML_TEMPLATE)
+            end
+
             # @return [String]
-            def to_html = Renderer.new(template_locals).render(Schema::PORTAL_HTML_TEMPLATE)
+            def to_html = self.class.html(model)
+
+            # @return [PortalModel::Model] what the page lists and says
+            def model
+              apps = applications
+              cards = capabilities
+              running = cards.reject { |card| card.fetch(:state) == :inactive }
+              PortalModel::Model.new(
+                schema_version: PortalModel::SCHEMA_VERSION,
+                texts:,
+                applications: apps,
+                capabilities: cards,
+                sites: static_sites,
+                section_titles: section_titles(apps.size, running.size, cards.size),
+                legend_roles: legend_roles(running),
+                labels: { **Copy.zoom_labels, **Copy.legend_labels, **Copy.sidebar_labels },
+                layout_choices: Copy.layout_choices,
+                graph: JSON.parse(graph.to_json_script),
+              )
+            end
 
             private
 
@@ -343,25 +419,14 @@ module Aethor
             # @return [String]
             def domain = site.domain
 
-            # @return [Hash]
-            def template_locals
-              apps = applications
-              running, available = capabilities.partition { |card| card.fetch(:state) != :inactive }
-              texts.merge(
-                architecture_data: graph.to_json_script,
-                stylesheets: Schema::Templates.stylesheets,
-                head_scripts: Schema::Scripts::HEAD,
-                graph_scripts: Schema::Scripts::GRAPH,
-                applications: apps,
-                helpers: PortalHelpers::Helpers.new(apps, running, available, sites: static_sites),
-                section_titles: Copy.section_titles(apps.size, running.size, available.size).merge(
-                  sites: Copy.sites_title(listing.sites.count(&:served?)),
-                ),
-                legend_roles: legend_roles(running),
-                **Copy.zoom_labels,
-                **Copy.legend_labels,
-                **Copy.sidebar_labels,
-              )
+            # @param apps [Integer] the workspace apps
+            # @param running [Integer] the capabilities that run
+            # @param cards [Integer] every capability
+            # @return [Hash{Symbol => Array(String, String)}] title and count label of each section
+            def section_titles(apps, running, cards)
+              Copy
+                .section_titles(apps, running, cards - running)
+                .merge(sites: Copy.sites_title(listing.sites.count(&:served?)))
             end
 
             # @return [Hash] the words of the page, escaped
@@ -418,10 +483,12 @@ module Aethor
             end
 
             # @param running [Array<Hash>] the capability cards of the graph
-            # @return [Array<PortalLanes::Lane>] the roles of the cards of the graph, from the top
+            # @return [Array<Hash>] the +name+ and escaped +label+ of the roles of the cards of the graph, from the top
             def legend_roles(running)
               roles = running.map { |card| card.fetch(:role) }
-              PortalLanes.legend(entries.empty? ? roles : [SERVICES_ROLE, *roles])
+              PortalLanes
+                .legend(entries.empty? ? roles : [SERVICES_ROLE, *roles])
+                .map { |lane| Copy.legend_role(lane) }
             end
           end
         end

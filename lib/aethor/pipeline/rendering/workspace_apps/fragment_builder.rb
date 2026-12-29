@@ -305,15 +305,16 @@ module Aethor
           # @return [void]
           def apply(merged, context)
             sites = StaticSites.placements(context)
-            apply_apps(merged, context, sites)
+            AppsPortal.apply(merged, context, sites:) if merge_apps(merged, context)
             StaticSites.render(merged, sites, StaticSites.hosting(context.view.static_hosting))
           end
 
+          # Merges the services of the workspace apps, with no portal.
+          #
           # @param merged [Hash]
           # @param context [ComposeContext]
-          # @param sites [Array<StaticSites::Placement>] every static site, for the portal
-          # @return [void]
-          def apply_apps(merged, context, sites = [])
+          # @return [Boolean] whether there were services to merge
+          def merge_apps(merged, context)
             view = context.view
             result = FragmentBuilder.build(
               FragmentBuilder::BuildConfig.new(
@@ -324,10 +325,10 @@ module Aethor
                 discovery_enabled: view.modules.include?(Schema::Discovery.service_name),
               ),
             )
-            return if result.services.empty?
+            return false if result.services.empty?
 
             DocumentSectionMerger.merge!(merged, result.compose_document)
-            AppsPortal.apply(merged, context, sites:)
+            true
           end
         end
       end

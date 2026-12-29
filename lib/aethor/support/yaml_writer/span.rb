@@ -54,6 +54,12 @@ module Aethor
           lines.dup.insert(at, *separator(at), *texts)
         end
 
+        # @return [Range] the lines of the head and of what is under it, up to the last one that holds content
+        def block
+          last = (head...to).reverse_each.find { |index| lines.fetch(index).content? }
+          head..last
+        end
+
         # @return [Boolean] whether its first entry is a list item
         def list?
           first = entries.first
