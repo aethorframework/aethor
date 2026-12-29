@@ -3,8 +3,8 @@
   <h4 class="legend-heading"><%= legend_roles_label %></h4>
   <ul class="legend-list">
     <% legend_roles.each do |lane| -%>
-      <li data-role="<%= lane.name %>" data-legend-cards="[data-role=<%= lane.name %>]">
-        <span class="legend-swatch" aria-hidden="true"></span><%= lane.label %>
+      <li data-role="<%= lane.fetch(:name) %>" data-legend-cards="[data-role=<%= lane.fetch(:name) %>]">
+        <span class="legend-swatch" aria-hidden="true"></span><%= lane.fetch(:label) %>
       </li>
     <% end -%>
   </ul>

@@ -36,20 +36,18 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       expect(rendered - partials).to be_empty
     end
 
-    it "lists every style sheet of the templates, and no other" do
-      files = Dir[File.join(templates::TEMPLATES_DIR, "styles", "*.css")].map { |path| "styles/#{File.basename(path)}" }
-      expect(templates::STYLES).to match_array(files)
+    it "links the style sheets of the components of aethor-design-system" do
+      expect(templates.stylesheets.drop(1)).to eq(AethorDesign::Components.styles)
     end
 
-    it "lists every script of the templates, and no other" do
-      dir = File.join(templates::TEMPLATES_DIR, "scripts")
-      files = Dir[File.join(dir, "**", "*.js")].map { |path| path.delete_prefix("#{templates::TEMPLATES_DIR}/") }
-      scripts = Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Scripts
-      expect(scripts::HEAD + scripts::GRAPH).to match_array(files)
+    it "loads the scripts of the head from aethor-design-system" do
+      expect(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Scripts::HEAD)
+        .to eq(AethorDesign::Components.head_scripts)
     end
 
     it "loads the parts of the graph before the graph" do
-      expect(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Scripts::GRAPH.last).to eq("scripts/architecture.js")
+      expect(Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Scripts::GRAPH.last)
+        .to eq("components/scripts/architecture.js")
     end
 
     it "keeps no partial that nothing renders" do
@@ -62,14 +60,13 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       expect(own & AethorDesign.files.map { |name| digest.call(AethorDesign.path(name)) }).to be_empty
     end
 
-    it "takes each file of the identity from aethor-design-system, byte for byte" do
+    it "takes each file of the portal from aethor-design-system, at the path it has there" do
       portal = Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Portal
-      sources = portal::PORTAL_ASSETS.to_h.invert.slice(*portal::BRAND_ASSETS.keys)
-      expect(sources).to eq(portal::BRAND_ASSETS.transform_values { |asset| AethorDesign.path(asset) })
+      expect(portal::PORTAL_ASSETS).to all(satisfy { |source, name| source == AethorDesign.path(name) })
     end
 
-    it "links the variables of the identity before the portal's own styles" do
-      expect(templates.stylesheets.first(2)).to eq(%w[styles/aethor-tokens.css styles/tokens.css])
+    it "links the variables of the identity before the styles of the components" do
+      expect(templates.stylesheets.first).to eq("css/tokens.css")
     end
   end
 
@@ -121,6 +118,72 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       templates = Aethor::Pipeline::Rendering::WorkspaceApps::Schema::Templates
       partial = File.join(templates::PARTIALS_DIR, "_close_button.html.erb")
       expect(renderer.render(partial)).to include("flyout-close")
+    end
+  end
+
+  describe ".model" do
+    it "has nothing to list for a workspace with no apps" do
+      allow(Aethor::Workspace::Repositories::RepositoryCatalog).to receive(:entries).and_return([])
+      expect(described_class.model(product_root: Dir.tmpdir)).to be_nil
+    end
+  end
+
+  describe described_class::Page do
+    let(:workspace_apps) { Aethor::Pipeline::Rendering::WorkspaceApps }
+    let(:model) { page.model }
+
+    let(:entries) do
+      [
+        instance_double(
+          Aethor::Config::Entries::Repository,
+          name: "cart",
+          presentation: Aethor::Config::Entries::Repository::Presentation.new(
+            display_name: "Cart <API>",
+            description: "Cart service of the workspace."
+          ),
+        )
+      ]
+    end
+
+    let(:page) do
+      described_class.new(
+        listing: described_class::Listing.new(entries:, graph: workspace_apps::PortalArchitecture::EMPTY),
+        modules: %w[traefik postgres],
+        project_name: "acme",
+        site: workspace_apps::PortalCapabilities::Site.new(domain: "acme.localhost", credentials: nil),
+      )
+    end
+
+    it "names the version of the shape of its model" do
+      expect(model.schema_version).to eq(workspace_apps::PortalModel::SCHEMA_VERSION)
+    end
+
+    it "escapes the name of an app" do
+      expect(model.applications.first.fetch(:name)).to eq("Cart &lt;API&gt;")
+    end
+
+    it "gives the host of an app under the domain of the workspace" do
+      expect(model.applications.first.fetch(:host)).to eq("cart.acme.localhost")
+    end
+
+    it "gives the graph as parsed data" do
+      expect(model.graph).to include("nodes" => [], "edges" => [], "layouts" => an_instance_of(Array))
+    end
+
+    it "gives one layout choice for each preset, the first pressed" do
+      expect(model.layout_choices.map { |choice| choice.fetch(:pressed) }).to eq([true, false, false])
+    end
+
+    it "splits the capabilities by whether an adapter is active" do
+      expect(model.running + model.available).to match_array(model.capabilities)
+    end
+
+    it "renders the page from its model" do
+      expect(page.to_html).to eq(described_class.html(model))
+    end
+
+    it "links the logo of the identity from the components' directory" do
+      expect(page.to_html).to include('src="logo/aethor-logo.svg"')
     end
   end
 
@@ -177,11 +240,11 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
       def assets
         %w[
-          styles/aethor-tokens.css
-          styles/tokens.css
-          styles/graph.css
-          scripts/theme.js
-          aethor-logo.svg
+          css/tokens.css
+          components/styles/tokens.css
+          components/styles/graph.css
+          components/scripts/theme.js
+          logo/aethor-logo.svg
           fonts/exo-2-latin-400.woff2
           fonts/exo-2-latin-600.woff2
           fonts/OFL-Exo2.txt
@@ -231,7 +294,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
           .to eq([scripts::HEAD, scripts::GRAPH])
       end
 
-      it "copies the brand assets next to the page" do
+      it "copies the files of the portal next to the page" do
         expect(assets.reject { |name| portal_file(name).file? }).to be_empty
       end
 
@@ -338,7 +401,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
       it "draws the architecture graph from its data" do
         expect(portal_file("index.html").read)
-          .to include('id="architecture-graph"', '"id":"app:cart"', 'src="scripts/architecture.js"')
+          .to include('id="architecture-graph"', '"id":"app:cart"', 'src="components/scripts/architecture.js"')
       end
 
       it "gives the graph laid out with every preset, in order, each with a place for every card" do

@@ -113,11 +113,17 @@ module Aethor
           # @param context [ComposeContext]
           # @return [Hash]
           def call(context)
+            merged = merged_document(context)
+            WorkspaceApps::ComposeMerge.apply(merged, context)
+            HostPorts.apply(merged)
+          end
+
+          # @param context [ComposeContext]
+          # @return [Hash] the documents of the modules merged, with the images the lock pins
+          def merged_document(context)
             compose_modules = context.compose_modules
             merged = merge(compose_modules, context.view.workspace_name)
             LockImagePatcher.patch!(merged, compose_modules, context.graph)
-            WorkspaceApps::ComposeMerge.apply(merged, context)
-            HostPorts.apply(merged)
           end
 
           # @param compose_modules [Array<Modules::Document>]

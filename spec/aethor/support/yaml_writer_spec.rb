@@ -111,6 +111,54 @@ RSpec.describe Aethor::Support::YamlWriter do
     end
   end
 
+  describe "#delete" do
+    it "removes a scalar with its comment" do
+      expect(writer.delete(%w[metadata name]).text).not_to include("name: sample")
+    end
+
+    it "removes a mapping with what is under it" do
+      expect(writer.delete(%w[services app repository]).text).to end_with("  app:\n")
+    end
+
+    it "keeps the comments and the keys around it" do
+      expect(writer.delete(%w[metadata name]).text).to start_with("# The workspace.\nmetadata:\n\nservices:\n")
+    end
+
+    it "leaves a missing path unchanged" do
+      expect(writer.delete(%w[services app branch]).text).to eq(source)
+    end
+
+    it "leaves the writer it was called on unchanged" do
+      writer.delete(%w[metadata name])
+      expect(writer.text).to eq(source)
+    end
+
+    context "with a flow mapping as the value" do
+      let(:source) { "network: {domain: sample.localhost}\n" }
+
+      it "refuses it, naming the key" do
+        expect { writer.delete(%w[network]) }
+          .to raise_error(described_class::Refused, /\Anetwork holds \{domain: sample\.localhost\}/)
+      end
+    end
+
+    context "with a list as the value" do
+      let(:source) { "services:\n  - app\n" }
+
+      it "refuses it" do
+        expect { writer.delete(%w[services]) }.to raise_error(described_class::Refused, /services is a list/)
+      end
+    end
+
+    context "with an anchor in place of the value" do
+      let(:source) { "name: &name sample\n" }
+
+      it "refuses it" do
+        expect { writer.delete(%w[name]) }.to raise_error(described_class::Refused, /name holds &name sample/)
+      end
+    end
+  end
+
   describe ".update" do
     include TmpRoot
 

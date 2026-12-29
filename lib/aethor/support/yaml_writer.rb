@@ -4,10 +4,11 @@ module Aethor
   module Support
     # Changes a block-style YAML document line by line, so its comments, blank lines and layout stay as they are:
     # {#set} writes a value at a key path (a scalar in place, keeping a trailing comment; a mapping key by key; the
-    # missing keys at the end of the deepest mapping of the path that exists), and {#rename} renames the last key of
-    # a path. A path it cannot place (under a flow collection, an anchor, an alias or a list; a scalar where a
-    # mapping is, or the reverse) is refused with the key named, so the file is edited by hand. Each change returns
-    # a new writer; {.update} writes a file atomically. Extensions use it for the files they change.
+    # missing keys at the end of the deepest mapping of the path that exists), {#rename} renames the last key of
+    # a path and {#delete} removes a key with what is under it. A path it cannot place (under a flow collection, an
+    # anchor, an alias or a list; a scalar where a mapping is, or the reverse) is refused with the key named, so the
+    # file is edited by hand. Each change returns a new writer; {.update} writes a file atomically. Extensions use
+    # it for the files they change.
     class YamlWriter
       # A change the writer does not make, with the path it is about.
       class Refused < StandardError; end
@@ -69,6 +70,17 @@ module Aethor
       # @raise [Refused] when +name+ is already a key beside it
       def rename(path, name)
         with(Placement.new(lines:, path:).rename(name))
+      end
+
+      # Removes a key and what is under it (a scalar, or a mapping with its comments); the comments and blank lines
+      # around it stay. A mapping left with no key stays as an empty key.
+      #
+      # @param path [Array<String>]
+      # @return [YamlWriter] unchanged when the path is missing
+      # @raise [Refused] when the key holds a flow collection, an anchor, an alias, a tag or a block scalar, or is
+      #   a list or under one
+      def delete(path)
+        with(Placement.new(lines:, path:).delete)
       end
 
       private

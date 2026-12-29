@@ -70,77 +70,48 @@ module Aethor
 
           # Portal template file locations.
           module Templates
+            # The variables of the identity (aethor-design-system), linked before the components' styles.
+            BRAND_STYLES = %w[css/tokens.css].freeze
+            PARTIALS_DIR = File.expand_path("templates/partials", __dir__)
+            PORTAL_HTML_TEMPLATE = File.expand_path("templates/index.html.erb", __dir__)
             TEMPLATES_DIR = File.expand_path("templates", __dir__)
-            PARTIALS_DIR = File.join(TEMPLATES_DIR, "partials")
-            PORTAL_HTML_TEMPLATE = File.join(TEMPLATES_DIR, "index.html.erb")
-            # The style sheets of the page, one per component, in the order the page links them: later ones win.
-            STYLES = %w[
-              tokens
-              fonts
-              base
-              hero
-              page
-              card
-              capability
-              flyout
-              footer
-              motion
-              graph
-              blueprint
-              links
-              toolbar
-              legend
-              sidebar
-              chips
-            ].map { |name| "styles/#{name}.css" }.freeze
-            # The variables of the identity (aethor-design-system), linked before the portal's own styles.
-            BRAND_STYLES = %w[styles/aethor-tokens.css].freeze
 
             module_function
 
             # @return [Array<String>] every style sheet the page links, in order
-            def stylesheets = [*BRAND_STYLES, *STYLES]
+            def stylesheets = [*BRAND_STYLES, *AethorDesign::Components.styles]
 
             # @param name [String] the section, as the page names it (+"sidebar"+)
             # @return [String] path of its partial, +partials/_sidebar.html.erb+
             def partial(name) = File.join(PARTIALS_DIR, "_#{name}.html.erb")
           end
 
-          # The scripts of the page, one per component, relative to the templates directory.
+          # The scripts of the page: the components of aethor-design-system, relative to its assets directory.
           module Scripts
             # In the head: the theme runs before first paint, the others wait for the page.
-            HEAD = %w[theme sidebar flyout copy footer].map { |name| "scripts/#{name}.js" }.freeze
+            HEAD = AethorDesign::Components.head_scripts
             # At the end of the page: the parts of the graph, then the graph, which joins them.
-            GRAPH = %w[
-              architecture/links
-              architecture/view
-              architecture/pointer
-              architecture/toolbar
-              architecture/legend
-              architecture
-            ].map { |name| "scripts/#{name}.js" }.freeze
+            GRAPH = AethorDesign::Components.graph_scripts
           end
 
           # Portal static assets and the remediation contract message.
           module Portal
-            # The files of the Aethor identity, from aethor-design-system, at the paths the templates link: the
-            # palette and the effects as CSS variables, the logo, and Exo 2 with its licence (SIL Open Font
-            # License 1.1). aethor keeps no copy of them.
-            BRAND_ASSETS = {
-              "styles/aethor-tokens.css" => "css/tokens.css",
-              "aethor-logo.svg" => "logo/aethor-logo.svg",
-              "fonts/exo-2-latin-400.woff2" => "fonts/exo-2-latin-400.woff2",
-              "fonts/exo-2-latin-600.woff2" => "fonts/exo-2-latin-600.woff2",
-              "fonts/OFL-Exo2.txt" => "fonts/OFL-Exo2.txt",
-            }.freeze
-            # Source and path in the rendered portal of each file: the portal's own styles and scripts (relative
-            # to the templates directory), then the files of the identity.
-            PORTAL_ASSETS = [
-              *[*Templates::STYLES, *Scripts::HEAD, *Scripts::GRAPH].map do |name|
-                [File.join(Templates::TEMPLATES_DIR, name), name]
-              end,
-              *BRAND_ASSETS.map { |name, asset| [AethorDesign.path(asset), name] },
+            # The fonts of the identity: Exo 2 with its licence (SIL Open Font License 1.1).
+            FONT_ASSETS = %w[
+              fonts/exo-2-latin-400.woff2
+              fonts/exo-2-latin-600.woff2
+              fonts/OFL-Exo2.txt
             ].freeze
+            # Every file of the rendered portal, relative to its directory and to aethor-design-system's
+            # +assets+: the palette, the components, the fonts and the logo. aethor keeps no copy of them.
+            ASSETS = [
+              *Templates::BRAND_STYLES,
+              *AethorDesign::Components.files,
+              *FONT_ASSETS,
+              "logo/aethor-logo.svg",
+            ].freeze
+            # Source and path in the rendered portal of each file.
+            PORTAL_ASSETS = ASSETS.map { |name| [AethorDesign.path(name), name] }.freeze
             REMEDIATION_CONTRACT =
               "Apply the aethor/ms/aethor-ms-init skill (see Aethor::Workspace::Apps::Contract::Contract)"
           end

@@ -1,7 +1,7 @@
 # Workspace apps rendering
 
 The Compose services of the workspace applications and the apps portal: its capability cards,
-architecture graph, connection details and assets in `templates/`.
+architecture graph and connection details, in `templates/`.
 
 The page is `templates/index.html.erb`: its sections in order. Each section is a partial in
 `templates/partials/` (`_hero`, `_sidebar`, `_graph`, `_flyout`...), rendered with
@@ -11,14 +11,10 @@ renders a partial per item. Partials hold markup only: what they ask of the page
 group lists, the partial of a card, the tag of a chip) is in `portal_helpers.rb`, as `helpers` and as
 each capability (`cap.flyout_id`, `cap.chip`).
 
-The styles are one sheet per component in `templates/styles/` (`tokens`, `hero`, `graph`, `sidebar`...),
-linked in the order `Schema::Templates::STYLES` lists them. A new sheet goes in that list.
-
-The scripts are one per component in `templates/scripts/`, listed in `Schema::Scripts`:
-`HEAD` (`theme`, `sidebar`, `flyout`, `copy`, `footer`) load in the head, and `GRAPH` at the end
-of the page. The graph is `scripts/architecture.js`, which holds its state (`g`) and loads last; each
-part in `scripts/architecture/` (`links`, `view`, `pointer`, `toolbar`, `legend`) adds what it does to `g`.
-A new script goes in one of those lists.
+The styles, the scripts and the files of the identity (palette, fonts, logo) come from `aethor-design-system`
+(`AethorDesign::Components`, contract in its `docs/components.md`); aethor keeps no copy. `Schema::Templates`,
+`Schema::Scripts` and `Schema::Portal::PORTAL_ASSETS` list what the page links and what the render copies, at the
+paths they have in the layer (`css/`, `components/`, `fonts/`, `logo/`). A new style or script is added to the layer.
 
 The graph is laid out here, when the portal is rendered, once per layout preset of `portal_layouts`;
 the page gets them all, starts with the first and lists them in the layout menu. The scripts know no
@@ -46,6 +42,15 @@ roles shown, the kinds of link and the symbols of the cards.
 A new preset is a placement or a routing (or neither, to join two that exist), an entry in
 `PortalLayouts::PRESETS` with its style, a label under `layouts.<name>` in the locale and an icon
 partial `_layout_icon_<name>.html.erb`; `portal_layouts_spec.rb` checks each preset against that.
+
+## The model
+
+`AppsPortal.model(product_root:)` returns what the portal says and lists (`PortalModel::Model`), with no markup
+and no file written, or nil when the workspace has no apps. The static page is rendered from the same model
+(`Page.html(model)`), so another page can show the same things with its own markup. The model has a
+`schema_version` (`PortalModel::SCHEMA_VERSION`), bumped when its shape changes. Every string in it is
+HTML-escaped and ready to insert, the logo of a capability is inline SVG, and the graph is parsed JSON (nodes,
+edges and the layouts of every preset). It names no asset, CSS class or DOM structure.
 
 - **Goes here:** what the workspace apps add to the rendered stack.
 - **Not here:** detecting or initializing an app (`workspace/apps/`).

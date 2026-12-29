@@ -34,6 +34,17 @@ module Aethor
           index ? renamed(span, index, name) : lines
         end
 
+        # @return [Array<Line>] without the key of the path and what is under it; unchanged when the path is missing
+        # @raise [Refused] when the key holds a flow collection, an anchor, an alias, a tag or a block scalar, or
+        #   is a list
+        def delete
+          target = span
+          return lines unless target&.head
+
+          check_deletable(target)
+          lines.dup.tap { |all| all.slice!(target.block) }
+        end
+
         # @return [Span, nil] the lines under the whole path, nil when a key of it is missing
         def span
           deepest, depth = reach
@@ -81,6 +92,12 @@ module Aethor
           check_replaceable(line, Span.document(lines).under(index), value)
           scalar = YAML.dump(value).delete_prefix("--- ").sub(/\n(\.\.\.\n)?\z/, "")
           lines.dup.tap { |all| all[index] = line.with_value(scalar) }
+        end
+
+        def check_deletable(target)
+          inline = lines.fetch(target.head).value
+          raise YamlWriter.refusal(path, "holds #{inline}") if UNPLACEABLE.match?(inline)
+          raise YamlWriter.refusal(path, "is a list in the file") if target.list?
         end
 
         def check_replaceable(line, children, value)

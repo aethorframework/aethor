@@ -185,6 +185,31 @@ volumes of the name `aethor.lock` still records. Only the first two are deleted 
 asking: volumes carry no owner, and in a multi-workspace installation another workspace may still have
 that name, so doctor only gives the command.
 
+## Configuration
+
+Three kinds of file say what runs, and nothing runs that they do not say:
+
+| File | What it holds | Read by |
+|---|---|---|
+| `${XDG_CONFIG_HOME:-~/.config}/aethor/host.yml` | The machine's choices: runtime, runtime manager, ingress, DNS, TLS. It is the host's, outside every pack; a file that leaves one out is refused | `Pipeline::Pack::LocalSource` and the host's adapters (`adapters/`) |
+| `.aethor/workspace.yml` | The workspace and its contract: services, `network.domain`, `policy`, and `capabilities` (each with its `contract`, `module`, `version` and `resources`). `capabilities: {}` runs none; a file without `capabilities` is refused | `Pipeline::Pack::Workspace::Contract`, `CapabilitiesSchema` |
+| `.aethor/profiles/<name>.yml` | A variant: only what differs. It inherits what it does not name, changes the keys of a map it names, turns a service or a capability off with `false`, and may set `network.domain` and `policy` | `Pipeline::Pack::Variants` (`.resolve` is the rule), checked by `VariantCheck` |
+
+A variant is checked against the contract (the version within the contract's major, the extensions, no running
+service that relies on a capability the variant turns off) by `aethor doctor`, before `aethor up`, and when
+`aethor profile NAME` selects it. The selected name is `.aethor/state/profile`; `ActiveProfile` checks it.
+
+`Support::YamlWriter` is the one writer of these files: it changes a key path line by line, so comments, order and
+layout stay as they are, and refuses what it cannot place (a flow collection, an anchor, a list) with the key
+named. `aethor migrate` uses it, and it is public to extensions, which use it for the files they change. A file
+the writer wrote is read back by the same contract that reads it at the next command.
+
+Ingress, TLS and DNS are the host's platform and are not in the contract or the variants. Static hosting and the
+gateway are capabilities aethor owns: the gateway merges the services' OpenAPI documents into one route table
+(`Pipeline::Gateway::Table`) that `aethor up` renders, and static hosting serves a directory at a subdomain (see
+`extension.static_sites` below). Each is an adapter behind the same registry as the others, so nothing outside an
+adapter names a tool.
+
 ## Extensions
 
 A gem that sets `spec.metadata["aethor_extension"]` to a require path is loaded after boot. Its file
@@ -194,7 +219,7 @@ policies. The registry is frozen after loading. A configuration file that no ins
 reported as not supported by this installation, unless an extension declared it with `pack_files`.
 `lib/aethor/extensions/` is the API; see the README ("Extensions") for how a user sees it.
 
-Three points let an extension work with the workspace without private names:
+These points let an extension work with the workspace without private names. The others (stack listeners, targets, host access, the portal, the ingress's networks and TCP routes, policies and capability kinds) are in the table of the extensions README:
 
 | Point | What aethor does |
 |---|---|
