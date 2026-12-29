@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-29
+
+### Added
+
+- `PlatformStack::NodeCatalogue`: the verbs `aethor` runs on a workspace and on each of its services, the states of a
+  node (`running`, `unhealthy`, `stopped`, `missing`) and the states each service verb is offered in, as plain data
+  (`to_h`, `json`) with a `schema_version`, for a page or a tool to read instead of keeping its own list. It also
+  classifies a container of `compose ps` into one of those states (`state_of`).
+
+### Changed
+
+- The apps portal is built with `aethor-design-system` 0.4.0, whose graph script can take fresh data while a page is
+  open. The static page looks and behaves as before. The gem still accepts `~> 0.3`.
+
 ## [0.13.0] - 2026-12-29
 
 ### Added

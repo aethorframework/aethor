@@ -798,6 +798,7 @@ lib/aethor/pipeline/runtime/platform_stack/compose_purge.rb
 lib/aethor/pipeline/runtime/platform_stack/detached_containers.rb
 lib/aethor/pipeline/runtime/platform_stack/image_digest.rb
 lib/aethor/pipeline/runtime/platform_stack/leftovers.rb
+lib/aethor/pipeline/runtime/platform_stack/node_catalogue.rb
 lib/aethor/pipeline/runtime/platform_stack/renamed_stacks.rb
 lib/aethor/pipeline/runtime/platform_stack/runtime_probe.rb
 lib/aethor/pipeline/runtime/platform_stack/stack_lifecycle.rb
