@@ -31,7 +31,8 @@ pre-commit:
       run: bundle exec rspec spec/package/forbidden_terms_spec.rb
 
 pre-push:
-  parallel: false
+  # The checks run at the same time, so the hook takes as long as the specs; each one still runs on the whole project.
+  parallel: true
   commands:
     tests:
       run: bundle exec rspec --fail-fast --tag '~slow'

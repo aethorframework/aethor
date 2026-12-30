@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../support/built_gem"
+
 require "digest"
 require "fileutils"
 require "open3"
@@ -141,39 +143,27 @@ RSpec.describe InstalledGemAcceptance do
   end
 
   describe ".build_gem!" do
-    let(:tmp) { Dir.mktmpdir("aethor-b41-build-spec-") }
-    let(:stage) { File.join(tmp, "stage") }
-    let(:build) { File.join(tmp, "build") }
-    let(:gem_path) { described_class.build_gem!(stage, build) }
-    let!(:checkout_before) { checkout_state }
+    # One build for the four examples: each reads the same gem and the state of the checkout around its build.
+    let(:built) { built_gem.result }
 
-    def checkout_state
-      digest_tree(%w[MANIFEST]) + Dir.glob(File.join(community_root, "*.gem"))
-    end
+    def built_gem = BuiltGem.for(described_class, checkout_state: method(:checkout_state))
 
-    before do
-      FileUtils.mkdir_p([stage, build])
-    end
-
-    after do
-      FileUtils.remove_entry(tmp) if File.directory?(tmp)
-    end
+    def checkout_state = digest_tree(%w[MANIFEST]) + Dir.glob(File.join(community_root, "*.gem"))
 
     it "builds a gem file" do
-      expect(File).to be_file(gem_path)
+      expect(File).to be_file(built.path)
     end
 
     it "builds outside the Community checkout" do
-      expect(gem_path).to start_with(build)
+      expect(built.path).to start_with(built.build_dir)
     end
 
     it "leaves the Community checkout untouched" do
-      gem_path
-      expect(checkout_state).to eq(checkout_before)
+      expect(built.checkout_after).to eq(built.checkout_before)
     end
 
     it "produces a package matching the MANIFEST" do
-      expect { described_class.assert_manifest_matches_package!(gem_path) }.not_to raise_error
+      expect { described_class.assert_manifest_matches_package!(built.path) }.not_to raise_error
     end
   end
 
