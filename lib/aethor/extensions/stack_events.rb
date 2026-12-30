@@ -28,8 +28,9 @@ module Aethor
     # Tells the stack listeners about the runtime actions on the workspace's own stack: +starting(event)+ before an
     # action that starts containers, so that what they need outside the stack (a network made elsewhere) exists;
     # +started(event)+ after it succeeded, for what can only start once the stack's own containers have been
-    # recreated (a port they held); and +stopped(event)+ after the whole stack stopped. All three are optional. A
-    # listener that cannot do its part raises {Pipeline::Networking::NetworkingError}, and the action fails as a
+    # recreated (a port they held); +stopped(event)+ after the whole stack stopped; and +changed(event)+ after any
+    # action succeeded, a service of its own included, for what shows the state of the stack. All four are optional.
+    # A listener that cannot do its part raises {Pipeline::Networking::NetworkingError}, and the action fails as a
     # render does.
     module StackEvents
       STARTING = %i[up restart].freeze
@@ -48,7 +49,7 @@ module Aethor
         yield.tap { |result| after(listeners, event) if result.success }
       end
 
-      # +started+ after an action that started containers, +stopped+ after the whole stack stopped.
+      # +started+ after an action that started containers, +stopped+ after the whole stack stopped, then +changed+.
       def after(listeners, event)
         name = if event.starting?
           :started
@@ -56,6 +57,7 @@ module Aethor
           :stopped
         end
         notify(listeners, name, event) if name
+        notify(listeners, :changed, event)
       end
 
       def notify(listeners, name, event)

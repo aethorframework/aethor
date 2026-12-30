@@ -12,6 +12,7 @@ RSpec.describe Aethor::Extensions::StackEvents do
       define_method(:starting) { |event| log << [:starting, event.action] }
       define_method(:started) { |event| log << [:started, event.action] }
       define_method(:stopped) { |event| log << [:stopped, event.action] }
+      define_method(:changed) { |event| log << [:changed, event.action] }
     end.new
   end
 
@@ -29,12 +30,12 @@ RSpec.describe Aethor::Extensions::StackEvents do
 
     it "tells the listener before and after a start" do
       run(:up)
-      expect(heard).to eq([[:starting, :up], [:ran, :up], [:started, :up]])
+      expect(heard).to eq([[:starting, :up], [:ran, :up], [:started, :up], [:changed, :up]])
     end
 
     it "says started after a restart too" do
       run(:restart)
-      expect(heard.last).to eq([:started, :restart])
+      expect(heard).to include([:started, :restart])
     end
 
     it "tells the listener before a restart" do
@@ -44,23 +45,30 @@ RSpec.describe Aethor::Extensions::StackEvents do
 
     it "tells the listener after the stack stopped" do
       run(:stop)
-      expect(heard).to eq([[:ran, :stop], [:stopped, :stop]])
+      expect(heard).to eq([[:ran, :stop], [:stopped, :stop], [:changed, :stop]])
     end
 
     it "tells the listener after the stack was removed" do
       run(:down)
-      expect(heard.last).to eq([:stopped, :down])
+      expect(heard).to include([:stopped, :down])
     end
 
-    it "says nothing for an action that neither starts nor stops" do
+    it "only says it changed after an action that neither starts nor stops" do
       run(:build)
-      expect(heard).to eq([[:ran, :build]])
+      expect(heard).to eq([[:ran, :build], [:changed, :build]])
     end
 
     context "when only some services stop" do
-      it "says nothing after" do
+      it "only says it changed" do
         run(:stop, %w[web])
-        expect(heard).to eq([[:ran, :stop]])
+        expect(heard).to eq([[:ran, :stop], [:changed, :stop]])
+      end
+
+      it "names the services that stopped" do
+        events = []
+        listener.define_singleton_method(:changed) { |event| events << event.services }
+        run(:stop, %w[web])
+        expect(events).to eq([%w[web]])
       end
     end
 

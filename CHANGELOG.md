@@ -1,5 +1,13 @@
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-29
+
+### Added
+
+- A stack listener (`extension.stack_listener`) may answer `changed(event)`: aethor calls it after any action on the
+  workspace's stack succeeded, one service's included (`aethor down cart`), so what shows the state of the stack
+  learns that it moved. `starting`, `started` and `stopped` are called as before.
+
 ## [0.14.0] - 2026-12-29
 
 ### Added
