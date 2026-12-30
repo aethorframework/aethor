@@ -21,6 +21,7 @@ require_relative "portal_lanes"
 require_relative "portal_layouts"
 require_relative "portal_logo"
 require_relative "portal_model"
+require_relative "portal_services"
 
 module Aethor
   module Pipeline
@@ -245,6 +246,18 @@ module Aethor
                 CGI.escapeHTML(text.to_s)
               end
 
+              # @return [Hash] the +actions+ of the header: the theme switch, which the page draws itself
+              def header
+                { actions: [{ id: "theme", label: fetch(:theme_toggle) }] }
+              end
+
+              # @return [Hash] the words of a flyout: the kind of a microservice, its buttons and its sections
+              def flyout_labels
+                %i[microservice open connection details address].to_h do |key|
+                  [:"flyout_#{key}_label", fetch(:"flyout.#{key}")]
+                end
+              end
+
               # @return [Hash] the labels of the controls of the graph: zoom, fit, blueprint, layout menu and restore
               def zoom_labels
                 {
@@ -402,6 +415,7 @@ module Aethor
                 legend_roles: legend_roles(running),
                 labels: { **Copy.zoom_labels, **Copy.legend_labels, **Copy.sidebar_labels },
                 layout_choices: Copy.layout_choices,
+                header: Copy.header,
                 graph: JSON.parse(graph.to_json_script),
               )
             end
@@ -443,6 +457,7 @@ module Aethor
                 copied_label: Copy.fetch(:copied),
                 details_label: Copy.fetch(:details),
                 close_label: Copy.fetch(:close),
+                **Copy.flyout_labels,
                 theme_toggle_label: Copy.fetch(:theme_toggle),
                 site_link_label: Copy.fetch(:site_link),
                 footer: Copy.fetch(:footer),
@@ -462,6 +477,7 @@ module Aethor
                   display_host: Copy.breakable(host),
                   description: Copy.escape(presentation.description),
                   role: SERVICES_ROLE,
+                  **PortalServices.fields(entry, host, copy: Copy),
                 }
               end
             end

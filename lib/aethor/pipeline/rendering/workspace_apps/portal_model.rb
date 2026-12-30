@@ -3,6 +3,7 @@
 require "json"
 
 require_relative "portal_helpers"
+require_relative "portal_icon"
 require_relative "portal_layouts"
 require_relative "schema"
 
@@ -17,15 +18,20 @@ module Aethor
         # links an asset, a CSS class or a DOM structure. A change to its shape bumps {SCHEMA_VERSION}.
         module PortalModel
           # The version of the shape of {Model}.
-          SCHEMA_VERSION = 1
+          SCHEMA_VERSION = 2
 
           # What the portal says and lists.
           #
           # - +texts+: the words of the page by name (+title+, +tagline+, +footer+, ...)
-          # - +applications+: the workspace apps, each with +key+, +name+, +host+, +display_host+, +description+
-          #   and +role+
+          # - +applications+: the workspace apps, each with +key+, +name+, +host+, +display_host+, +description+,
+          #   +role+ and what a page says of any node: +kind+ (+"service"+), +icon+ (a key of the icons of
+          #   aethor-design-system), +language+ (its +name+, +version+ or nil, and +icon+), +url+, +check+ (what its
+          #   health check asks) and +details+ (label and value pairs)
           # - +capabilities+: the capability cards, each with +id+, +capability+, +adapter+, +logo+, +description+,
-          #   +state+ (+:link+, +:copy+, +:active+ or +:inactive+), +href+, +fields+ and +role+
+          #   +state+ (+:link+, +:copy+, +:active+ or +:inactive+), +href+, +fields+ and +role+, and the same
+          #   +kind+ (the capability), +icon+, +url+ (the +href+ of a card that opens), +check+ and +details+
+          # - +header+: the +actions+ of the header, each with an +id+ and a +label+; the page draws the ones it knows
+          #   (+"theme"+) and a consumer adds its own
           # - +sites+: the static sites the extensions offer, each with +name+, +url+, +host+, +description+,
           #   +status+ (nil when served), +command+ and +role+
           # - +section_titles+: the title and the count label of each section, by +:apps+, +:running+,
@@ -44,6 +50,7 @@ module Aethor
             :legend_roles,
             :labels,
             :layout_choices,
+            :header,
             :graph,
           ) do
             # @return [Array<Hash>] the capabilities with an active adapter
@@ -67,6 +74,8 @@ module Aethor
                 graph_scripts: Schema::Scripts::GRAPH,
                 applications: model.applications,
                 helpers: helpers(model),
+                header: model.header,
+                icon_svg: PortalIcon.method(:svg),
                 section_titles: model.section_titles,
                 legend_roles: model.legend_roles,
                 layout_choices: layout_choices(model),

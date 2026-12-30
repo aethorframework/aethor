@@ -4,6 +4,7 @@
 # Files whose SCOPE is not their own path, because the strings are shared with the file that owns them.
 shared_scopes:
   lib/aethor/cli/concerns/resolves_apps_application.rb: Prints the errors of the app verbs, kept in cli/commands/app.
+  lib/aethor/cli/concerns/node_refusal.rb: Prints the errors of the node verbs, kept with the errors of the app verbs in cli/commands/app.
   lib/aethor/cli/concerns/resolves_consent_band.rb: Asks the questions of init, kept with the init strings.
   lib/aethor/cli/concerns/resolves_services.rb: Asks the first remote of init, the clone of remove and sync --fresh, kept with their verbs.
   lib/aethor/cli/consent.rb: Asks the questions of init, kept with the init strings.
@@ -116,7 +117,6 @@ unmirrored:
   - lib/aethor/pipeline/modules/capability_tokens.rb
   - lib/aethor/pipeline/modules/contract.rb
   - lib/aethor/pipeline/modules/discovery.rb
-  - lib/aethor/pipeline/modules/document.rb
   - lib/aethor/pipeline/modules/document_builder.rb
   - lib/aethor/pipeline/modules/errors.rb
   - lib/aethor/pipeline/modules/lifecycle.rb

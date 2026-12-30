@@ -1,10 +1,12 @@
 Usage:  aethor logs [APP]
 
-Follow the logs of every running service, or of APP.
+Follow the logs of every running service, or of APP (a service or a
+capability).
 
 Examples:
   aethor logs
   aethor logs cart --no-follow
+  aethor logs database
 
 Options:
       --no-follow       Print the logs once instead of following them

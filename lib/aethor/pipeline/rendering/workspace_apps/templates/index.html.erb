@@ -5,7 +5,7 @@
   <%= render.call("head") -%>
 </head>
 <body>
-<%= render.call("hero") -%>
+<%= render.call("topbar") -%>
 <div class="workspace" id="workspace">
   <%= render.call("sidebar") -%>
   <main class="portal">
@@ -16,7 +16,7 @@
   <script src="<%= script %>"></script>
 <% end -%>
 <div class="flyout-backdrop" data-flyout-close></div>
-<%= render.collection("flyout", helpers.detailed, as: :cap) -%>
+<%= render.collection("flyout", helpers.nodes, as: :node) -%>
 <%= render.call("footer") -%>
 </body>
 </html>

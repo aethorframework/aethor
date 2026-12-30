@@ -7,6 +7,7 @@ require_relative "../../concerns/staged_stack_start"
 require_relative "../../concerns/engine_ensure"
 require_relative "../../concerns/apps_portal_link"
 require_relative "../../concerns/renamed_stack_retire"
+require_relative "../../concerns/port_conflict_report"
 require_relative "../../../pipeline/runtime/platform_stack"
 
 module Aethor
@@ -21,6 +22,7 @@ module Aethor
           include Interactors::Concerns::EngineEnsure
           include Interactors::Concerns::AppsPortalLink
           include Interactors::Concerns::RenamedStackRetire
+          include Interactors::Concerns::PortConflictReport
 
           ACTION = :start
           SCOPE = "interactors.steps.stack.start"
@@ -40,7 +42,12 @@ module Aethor
             result = spin_start
             announce_left_out_services
             announce_apps_portal if result == :started
-            fail_reported(failure_error) if result == :failed
+            fail_start if result == :failed
+          end
+
+          def fail_start
+            report_port_conflicts
+            fail_reported(failure_error)
           end
 
           def spin_start

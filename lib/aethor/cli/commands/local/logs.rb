@@ -20,7 +20,7 @@ module Aethor
           def logs(app = nil)
             run_interactor(
               Interactors::Commands::Local::Logs,
-              service: named_application(app),
+              service: named_node(app),
               follow: options[:follow],
             )
           end

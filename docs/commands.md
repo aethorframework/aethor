@@ -100,6 +100,12 @@ of aethor 0.10.2 moves it to `host.yml`, `workspace.yml`, `profiles/` and `.aeth
 
 ### `aethor up [APP]`
 
+`up`, `down`, `restart` and `logs` take as APP a service of `workspace.yml` or a capability the stack runs: by its
+Compose service (`postgres`) or by what it provides (`database`). A capability several modules provide
+(`tracing`) asks for one of them by name, and a service of `workspace.yml` wins over a capability of the same name.
+A name that is neither is refused with the services of `workspace.yml` and those of the stack. `rebuild`, `shell`,
+`test` and the other commands that act on the code of a service take only a service.
+
 Renders the Compose stack and starts every service, then applies the reconcile plan (`aethor plan`):
 pending migrations and image roll-outs. With APP, starts only that service, without the plan. Without
 APP, inside a service checkout, that service is started instead of the whole stack. It starts only the

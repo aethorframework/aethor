@@ -16,6 +16,10 @@ RSpec.describe Aethor::Cli::Concerns::ResolvesAppsApplication do
       def optional(app) = optional_application(app)
 
       def required(app) = required_application(app)
+
+      def optional_target(node) = optional_node(node)
+
+      def named_target(node) = named_node(node)
     end
   end
 
@@ -39,6 +43,47 @@ RSpec.describe Aethor::Cli::Concerns::ResolvesAppsApplication do
   describe "#optional_application" do
     it "targets the whole stack outside every checkout" do
       expect(host.optional(nil)).to be_nil
+    end
+  end
+
+  describe "#optional_node" do
+    let(:nodes) { Aethor::Workspace::Apps::NodeResolver }
+
+    before do
+      allow(nodes).to receive_messages(resolve: :outside, services: %w[postgres redis], providers: %w[jaeger otel])
+    end
+
+    it "targets the whole stack outside every checkout" do
+      expect(host.optional_target(nil)).to be_nil
+    end
+
+    it "targets a capability of the stack" do
+      allow(nodes).to receive(:resolve).with(name: "database").and_return([:ok, "postgres"])
+      expect(host.optional_target("database")).to eq("postgres")
+    end
+
+    it "lists what the stack runs when nothing answers to the name" do
+      allow(nodes).to receive(:resolve).with(name: "databse").and_return(:unknown)
+      expect { host.optional_target("databse") }
+        .to raise_error(Thor::Error, /Unknown application or capability databse.*cart, orders.*postgres, redis/)
+    end
+
+    it "names the modules when several provide the capability" do
+      allow(nodes).to receive(:resolve).with(name: "tracing").and_return(:ambiguous_capability)
+      expect { host.optional_target("tracing") }.to raise_error(Thor::Error, /name one of: jaeger, otel/)
+    end
+  end
+
+  describe "#named_node" do
+    let(:nodes) { Aethor::Workspace::Apps::NodeResolver }
+
+    it "targets every service without a name" do
+      expect(host.named_target(" ")).to be_nil
+    end
+
+    it "targets a capability of the stack" do
+      allow(nodes).to receive(:resolve).with(name: "redis").and_return([:ok, "redis"])
+      expect(host.named_target("redis")).to eq("redis")
     end
   end
 

@@ -23,6 +23,9 @@ module Aethor
 
             # @return [String]
             def description = document.metadata.description
+
+            # @return [String, nil] what its health check asks, +GET /ping+ for a route or the command it runs
+            def check = document.health_probe
           end
 
           # What a running adapter offers: an address to open and settings to copy.
@@ -43,7 +46,7 @@ module Aethor
           # nothing to open) or +:inactive+ (available, not in the profile). +description+ is the
           # one-line summary the adapter's own manifest declares; +fields+ are the connection
           # settings of a +:copy+ card.
-          Card = Data.define(:capability, :module_name, :description, :state, :fields, :href) do
+          Card = Data.define(:capability, :module_name, :description, :state, :fields, :href, :check) do
             class << self
               # @param offer [Offer]
               # @return [Card] an available adapter the profile does not use
@@ -68,6 +71,7 @@ module Aethor
                   state:,
                   fields: reach.fields,
                   href: reach.href,
+                  check: offer.check,
                 )
               end
             end
@@ -82,7 +86,24 @@ module Aethor
                 description: copy.escape(description),
                 adapter: copy.tool_name(module_name),
                 logo: logo.html(module_name),
-                state:, fields:, href:
+                state:, fields:, href:,
+                **node(copy)
+              }
+            end
+
+            private
+
+            # @param copy [#escape, #fetch]
+            # @return [Hash] what a page says besides the card: its +kind+, +icon+, +url+ (the +href+ of a card that
+            #   opens), +check+ and +details+
+            def node(copy)
+              probe = check && copy.escape(check)
+              {
+                kind: copy.escape(capability),
+                icon: AethorDesign::Components.kind_icon(capability),
+                url: href,
+                check: probe,
+                details: probe ? [[copy.fetch(:detail_health), probe]] : [],
               }
             end
           end

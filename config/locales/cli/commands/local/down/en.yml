@@ -5,12 +5,13 @@ en:
         down:
           desc: Stop applications
           long_desc: |-
-            Stop every service. With APP, or inside its checkout, stop only that service.
-            With --remove, also remove the containers (and the network of the stack); the
-            volumes stay.
+            Stop every service, or only APP (a service or a capability), or the one of the
+            checkout you are in. With --remove, also remove the containers (and the network
+            of the stack); the volumes stay.
           examples:
             - aethor down
             - aethor down cart
+            - aethor down database
             - aethor down --remove
           options:
             remove: Also remove the containers; the volumes stay

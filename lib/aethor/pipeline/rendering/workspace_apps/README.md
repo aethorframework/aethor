@@ -4,12 +4,13 @@ The Compose services of the workspace applications and the apps portal: its capa
 architecture graph and connection details, in `templates/`.
 
 The page is `templates/index.html.erb`: its sections in order. Each section is a partial in
-`templates/partials/` (`_hero`, `_sidebar`, `_graph`, `_flyout`...), rendered with
+`templates/partials/` (`_topbar`, `_sidebar`, `_graph`, `_flyout`...), rendered with
 `render.call("name", key: value)`; a partial sees every local of the page plus the keywords it is given.
-A new section is a new `_name.html.erb` and one `render.call` line; `render.collection("chip", caps, as: :cap)`
-renders a partial per item. Partials hold markup only: what they ask of the page (which capabilities a
-group lists, the partial of a card, the tag of a chip) is in `portal_helpers.rb`, as `helpers` and as
-each capability (`cap.flyout_id`, `cap.chip`).
+A new section is a new `_name.html.erb` and one `render.call` line; `render.collection("chip", nodes, as: :node)`
+renders a partial per item. Partials hold markup only: what they ask of the page (which nodes a
+group lists, the partial of a card, the icon of a node) is in `portal_helpers.rb`, as `helpers` and as
+each node, a microservice or a capability (`node.flyout_id`, `node.line`, `node.connection`). Every node has a chip
+in the sidebar and a flyout; a chip opens its flyout through its name, and its buttons sit beside it.
 
 The styles, the scripts and the files of the identity (palette, fonts, logo) come from `aethor-design-system`
 (`AethorDesign::Components`, contract in its `docs/components.md`); aethor keeps no copy. `Schema::Templates`,

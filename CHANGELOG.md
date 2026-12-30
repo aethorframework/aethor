@@ -1,5 +1,52 @@
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-30
+
+### Added
+
+- When `aethor up` fails to start the stack, it names the container that holds a host port the stack publishes (for
+  example `Port 80 of this machine is in use by the container workspace-traefik-1.`) and says how to free it, instead
+  of leaving only the runtime's "port is already allocated" lines. The ports come from the rendered Compose file and
+  the holders from the runtime's own CLI, so it works the same on any runtime adapter.
+- `aethor up`, `down`, `restart` and `logs` take a capability the stack runs as APP, by its Compose service
+  (`aethor restart postgres`) or by what it provides (`aethor restart database`). A capability that several modules
+  provide (`tracing`) asks for one of them by name; a service of `workspace.yml` wins over a capability of the same
+  name; a name that is neither lists the services of `workspace.yml` and of the stack. `rebuild`, `shell`, `test` and
+  the other commands that act on the code of a service still take only a service.
+- `NodeCatalogue` lists the verbs of a capability (`capability_up`, `capability_down`, `capability_restart` and
+  `capability_logs`), which take a `capability` and are offered in the states a service's are.
+- `Pipeline::Runtime::PortConflicts.of(compose_file, cli_name:)` returns those conflicts for any Compose file, so an
+  extension that starts a Compose project of its own can report them the same way.
+
+### Changed
+
+- The header of the apps portal is one row of 3.4rem, a panel like the sidebar and the graph, in place of the tall
+  centred hero: the brand on the left, the theme switch on the right (it moves from the sidebar's head), and a free slot
+  in the middle. The three panels share one corner radius and the same space to the edges of the page and between them.
+- Every node of the sidebar, a microservice or a capability, has the same chip and opens a flyout: a chip has the led
+  of its state, the icon of its kind (the language of a microservice), its name (the button that opens the flyout), a
+  button to open its address when it has one, and a line with its description or else its address. The chips are as
+  tall as each other, with or without a description. The adapter's logo and name move to the flyout.
+- The flyout is the same for every node: its kind, its name and the adapter or the language it is made with, a
+  description of two lines, an Open button (disabled when the node opens nothing), a `Connection` section with the
+  address first and then the settings to copy, and its `Details` (the port and the health check). A microservice
+  and a capability that is not active have one too.
+- The led of a running node is green; the colours of the other states are the CLI's. This needs
+  `aethor-design-system` 0.5 (the gemspec asks for `~> 0.5`), which also gives the sidebar chips their fixed height.
+- `PortalModel::SCHEMA_VERSION` is 2. Each node of the model says its `kind`, the `icon` of its kind (a key of
+  aethor-design-system's icons), its `url`, the `check` of its health (`GET /up`, `pg_isready`) and its `details`; a
+  microservice also its `language`. The model has a `header` with the `actions` the page draws (`theme`), and a page
+  of another process adds its own.
+- `NodeCatalogue` has a `starting` state (a container that runs and whose health check has not passed) and offers a
+  service that starts what it offers one that runs. Its verbs have an `interactive` flag, and `app_shell`, `app_test`
+  and `app_debug` (`aethor shell`, `test` and `debug`) are the ones that need a terminal, so a client shows them as a
+  command to copy and does not run them.
+
+### Documentation
+
+- `docs/architecture.md` lists `WorkspaceApps::AppsPortal.model` and `PlatformStack::NodeCatalogue` among the data an
+  extension can read.
+
 ## [0.16.0] - 2026-12-29
 
 ### Added

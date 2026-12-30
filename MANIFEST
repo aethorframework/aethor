@@ -69,6 +69,7 @@ config/locales/interactors/commands/root/self_update/en.yml
 config/locales/interactors/commands/workspace/migrate/en.yml
 config/locales/interactors/concerns/compose_artifact/en.yml
 config/locales/interactors/concerns/engine_ensure/en.yml
+config/locales/interactors/concerns/port_conflict_report/en.yml
 config/locales/interactors/concerns/previous_stack_retire/en.yml
 config/locales/interactors/concerns/renamed_stack_retire/en.yml
 config/locales/interactors/concerns/staged_stack_start/en.yml
@@ -313,6 +314,7 @@ lib/aethor/cli/commands/workspace/sync.rb
 lib/aethor/cli/concerns/README.md
 lib/aethor/cli/concerns/execution.rb
 lib/aethor/cli/concerns/interaction.rb
+lib/aethor/cli/concerns/node_refusal.rb
 lib/aethor/cli/concerns/presentation.rb
 lib/aethor/cli/concerns/reconcile_mode.rb
 lib/aethor/cli/concerns/reconcile_options.rb
@@ -408,6 +410,7 @@ lib/aethor/interactors/concerns/compose_artifact.rb
 lib/aethor/interactors/concerns/compose_exec.rb
 lib/aethor/interactors/concerns/discovery_gate.rb
 lib/aethor/interactors/concerns/engine_ensure.rb
+lib/aethor/interactors/concerns/port_conflict_report.rb
 lib/aethor/interactors/concerns/previous_stack_retire.rb
 lib/aethor/interactors/concerns/reconcile_support.rb
 lib/aethor/interactors/concerns/renamed_stack_retire.rb
@@ -713,6 +716,7 @@ lib/aethor/pipeline/rendering/workspace_apps/portal_architecture.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_capabilities.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_connection.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_helpers.rb
+lib/aethor/pipeline/rendering/workspace_apps/portal_icon.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_lanes.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_layered.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_layering.rb
@@ -722,6 +726,7 @@ lib/aethor/pipeline/rendering/workspace_apps/portal_model.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_ordering.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_positioning.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_routes.rb
+lib/aethor/pipeline/rendering/workspace_apps/portal_services.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_utilities.rb
 lib/aethor/pipeline/rendering/workspace_apps/schema.rb
 lib/aethor/pipeline/rendering/workspace_apps/static_sites.rb
@@ -738,7 +743,6 @@ lib/aethor/pipeline/rendering/workspace_apps/templates/icons/traefik-gateway.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/icons/traefik.svg
 lib/aethor/pipeline/rendering/workspace_apps/templates/index.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_app_card.html.erb
-lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_app_chip.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_capability_card_active.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_capability_card_body.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_capability_card_copy.html.erb
@@ -750,7 +754,6 @@ lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_flyout.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_footer.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_graph.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_head.html.erb
-lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_hero.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_layout_button.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_layout_icon_lanes.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_layout_icon_layered.html.erb
@@ -760,6 +763,7 @@ lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_legend.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_sidebar.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_site_chip.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_theme_toggle.html.erb
+lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_topbar.html.erb
 lib/aethor/pipeline/rendering/workspace_apps/templates/partials/_zoom.html.erb
 lib/aethor/pipeline/resolution/README.md
 lib/aethor/pipeline/resolution/active_modules.rb
@@ -802,6 +806,7 @@ lib/aethor/pipeline/runtime/platform_stack/node_catalogue.rb
 lib/aethor/pipeline/runtime/platform_stack/renamed_stacks.rb
 lib/aethor/pipeline/runtime/platform_stack/runtime_probe.rb
 lib/aethor/pipeline/runtime/platform_stack/stack_lifecycle.rb
+lib/aethor/pipeline/runtime/port_conflicts.rb
 lib/aethor/pipeline/runtime/registry.rb
 lib/aethor/pipeline/runtime/render_plan.rb
 lib/aethor/pipeline/runtime/requests.rb
@@ -885,6 +890,7 @@ lib/aethor/workspace/apps/init_steps/init_step.rb
 lib/aethor/workspace/apps/init_steps/runtime.rb
 lib/aethor/workspace/apps/init_steps/shell_command.rb
 lib/aethor/workspace/apps/manifest.rb
+lib/aethor/workspace/apps/node_resolver.rb
 lib/aethor/workspace/apps/pipeline_builder.rb
 lib/aethor/workspace/apps/project_initializer.rb
 lib/aethor/workspace/apps/project_initializer/README.md

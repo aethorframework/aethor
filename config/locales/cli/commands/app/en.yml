@@ -8,5 +8,7 @@ en:
           unknown: 'Unknown application %{name}; workspace.yml lists: %{names}.'
           outside: 'Not inside an application checkout; name one of: %{names}.'
           ambiguous: 'Ambiguous application for this directory; name one of: %{names}.'
+          unknown_node: 'Unknown application or capability %{name}; workspace.yml lists: %{names}; the stack runs: %{services}.'
+          ambiguous_capability: '%{name} is provided by several services; name one of: %{choices}.'
           none: No application is cloned yet; run aethor init.
           not_workspace: "%{name} is not cloned yet; run aethor init."

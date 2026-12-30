@@ -14,6 +14,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalModel do
       legend_roles: [],
       labels: { zoom_label: "Zoom" },
       layout_choices: [{ name: "layered", label: "Layers", hint: "Rows", pressed: true }],
+      header: { actions: [{ id: "theme", label: "Dark mode" }] },
       graph: { "nodes" => [], "edges" => ["<b>"] },
     )
   end
@@ -28,6 +29,12 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalModel do
     end
   end
 
+  describe "::SCHEMA_VERSION" do
+    it "is the version of the shape with the header and the fields of a node" do
+      expect(described_class::SCHEMA_VERSION).to eq(2)
+    end
+  end
+
   describe "::Locals.build" do
     let(:locals) { described_class::Locals.build(model) }
 
@@ -37,6 +44,14 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalModel do
 
     it "keeps the labels of the model" do
       expect(locals).to include(zoom_label: "Zoom")
+    end
+
+    it "keeps the header of the model" do
+      expect(locals.fetch(:header)).to eq(actions: [{ id: "theme", label: "Dark mode" }])
+    end
+
+    it "gives the page the way to draw an icon" do
+      expect(locals.fetch(:icon_svg).call("open")).to start_with("<svg")
     end
 
     it "writes the graph as JSON that is safe inside a script element" do
