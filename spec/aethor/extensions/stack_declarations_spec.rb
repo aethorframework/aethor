@@ -33,7 +33,7 @@ RSpec.describe Aethor::Extensions::StackDeclarations do
 
     it "refuses a listener that answers neither hook" do
       expect { extension.stack_listener(Object.new) }
-        .to raise_error(Aethor::Extensions::Error, /must respond to starting, started or stopped/)
+        .to raise_error(Aethor::Extensions::Error, /must respond to starting, started, stopped or changed/)
     end
 
     it "freezes the listeners with the extension" do

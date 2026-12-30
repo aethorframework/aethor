@@ -81,15 +81,15 @@ module Aethor
       end
 
       # Declares a listener of the workspace's stack: aethor calls its +starting(event)+ before an action that
-      # starts containers, its +started(event)+ after that action succeeded, and its +stopped(event)+ after the whole
-      # stack stopped (see {StackEvents}).
+      # starts containers, its +started(event)+ after that action succeeded, its +stopped(event)+ after the whole
+      # stack stopped, and its +changed(event)+ after any action succeeded (see {StackEvents}).
       #
-      # @param listener [#starting, #started, #stopped] answers one of them or more
+      # @param listener [#starting, #started, #stopped, #changed] answers one of them or more
       # @return [void]
       # @raise [Error] when the listener answers none
       def stack_listener(listener)
-        unless %i[starting started stopped].any? { |name| Aethor::Adapters::Hooks.answers?(listener, name) }
-          raise Error, "stack listener must respond to starting, started or stopped"
+        unless %i[starting started stopped changed].any? { |name| Aethor::Adapters::Hooks.answers?(listener, name) }
+          raise Error, "stack listener must respond to starting, started, stopped or changed"
         end
 
         stack_listeners << listener
