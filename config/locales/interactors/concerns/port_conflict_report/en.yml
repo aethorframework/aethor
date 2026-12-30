@@ -1,0 +1,6 @@
+en:
+  interactors:
+    concerns:
+      port_conflict_report:
+        held: "Port %{port} of this machine is in use by the container %{container}."
+        resolution: "Stop the workspace that owns it (aethor down in its directory) or the container, then run aethor up again."

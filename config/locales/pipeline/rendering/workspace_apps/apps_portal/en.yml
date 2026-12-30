@@ -15,6 +15,14 @@ en:
           copy_doctor: Copy aethor doctor, then run it in the workspace
           details: Show connection details
           close: Close
+          detail_port: Port
+          detail_health: Health check
+          flyout:
+            microservice: Microservice
+            open: Open
+            connection: Connection
+            details: Details
+            address: Address
           sidebar:
             title: Workspace
             toggle: Show or hide the sidebar

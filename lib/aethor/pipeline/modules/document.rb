@@ -19,7 +19,10 @@ module Aethor
         # Runtime asset references owned by the module.
         Assets = Data.define(:compose)
         # Health probe metadata for lifecycle checks.
-        Health = Data.define(:type, :test)
+        Health = Data.define(:type, :test) do
+          # @return [String] what the check asks: +GET /ping+ for a route, or the command it runs
+          def probe = type == "http" ? "GET #{test}" : test
+        end
         # Document identity and filesystem root.
         Identity = Data.define(:api_version, :metadata, :root_path)
         # Manifest sections describing capabilities and assets.
@@ -55,6 +58,11 @@ module Aethor
 
         # @return [Health, nil]
         def health = manifest.health
+
+        # @return [String, nil] what its health check asks (see {Health#probe}), nil when it declares none
+        def health_probe
+          health.probe if health
+        end
 
         # @param token [String]
         # @return [Boolean]

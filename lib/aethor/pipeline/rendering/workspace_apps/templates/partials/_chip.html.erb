@@ -1,13 +1,26 @@
-<% chip = cap.chip -%>
-<li data-role="<%= cap.fetch(:role) %>">
-  <%= chip.opening %>
+<%# A node of the sidebar, a microservice or a capability: the led, the icon of its kind, its name (the one button, which
+    opens its flyout), the buttons that act on it, and a line with its description or else its address. -%>
+<li data-role="<%= node.fetch(:role) %>">
+  <div class="chip<%= " chip-inactive" if node.led_state == "available" %>" data-state="<%= node.led_state %>">
     <span class="chip-top">
       <span class="chip-led" aria-hidden="true"></span>
-      <span class="chip-name"><%= cap.fetch(:capability) %></span>
-      <span class="chip-adapter"><%= cap.fetch(:logo) %>
-        <span class="chip-adapter-name"><%= cap.fetch(:adapter) %></span>
-      </span>
+      <span class="chip-kind" aria-hidden="true"><%= icon_svg.call(node.fetch(:icon)) %></span>
+      <button class="chip-name chip-main"
+              type="button"
+              data-flyout="<%= node.flyout_id %>"
+              aria-haspopup="dialog"
+              aria-controls="<%= node.flyout_id %>"><%= node.title %></button>
+      <% if node.url -%>
+        <span class="chip-actions">
+          <a class="act"
+             href="<%= node.url %>"
+             target="_blank"
+             rel="noopener noreferrer"
+             title="<%= flyout_open_label %>"
+             aria-label="<%= flyout_open_label %>"><%= icon_svg.call("open") %></a>
+        </span>
+      <% end -%>
     </span>
-    <span class="chip-desc"><%= cap.fetch(:description) %></span>
-  <%= chip.closing %>
+    <span class="chip-line<%= " is-url" if node.address_line? %>"><%= node.line %></span>
+  </div>
 </li>

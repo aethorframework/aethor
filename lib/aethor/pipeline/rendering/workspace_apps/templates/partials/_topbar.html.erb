@@ -1,0 +1,27 @@
+<%# The header: the brand on the left, a slot in the middle for a page that has something to put there, and the actions
+    of the model on the right. The page draws the ones it knows (the theme switch). -%>
+<header class="topbar">
+  <div class="brand">
+    <a class="crystal"
+       href="https://aethorframework.org/"
+       target="_blank"
+       rel="noopener noreferrer"
+       title="<%= site_link_label %>"
+       aria-label="<%= site_link_label %>">
+      <span class="glow" aria-hidden="true"></span>
+      <img class="float" src="logo/aethor-logo.svg" width="216" height="302" alt="">
+    </a>
+    <h1 class="wordmark">
+      <span class="name"><%= title %></span>
+      <span class="sub"><%= project_name %></span>
+    </h1>
+  </div>
+  <div class="topbar-center"></div>
+  <div class="topbar-actions">
+    <% header.fetch(:actions).each do |action| -%>
+      <% if action.fetch(:id) == "theme" -%>
+        <%= render.call("theme_toggle") -%>
+      <% end -%>
+    <% end -%>
+  </div>
+</header>

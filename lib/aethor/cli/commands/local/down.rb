@@ -17,7 +17,7 @@ module Aethor
             desc: I18n.t("cli.commands.local.down.options.remove")
           long_desc long_help("cli.commands.local.down")
           def down(app = nil)
-            run_interactor(Interactors::Commands::Local::Down, service: optional_application(app))
+            run_interactor(Interactors::Commands::Local::Down, service: optional_node(app))
           end
 
           default_task :down

@@ -1,21 +1,41 @@
+<%# The flyout of a node: its kind, its name and what it is made with, its description (two lines), Open, the settings
+    to copy (the address first) and its details. -%>
 <aside class="flyout"
-       id="<%= cap.flyout_id %>"
+       id="<%= node.flyout_id %>"
        role="dialog"
        aria-modal="true"
-       aria-labelledby="<%= cap.flyout_id %>-title">
-  <header class="flyout-header">
-    <div>
-      <h3 class="cap-name" id="<%= cap.flyout_id %>-title">
-        <%= cap.fetch(:capability) %>
-      </h3>
-      <h4 class="cap-adapter"><%= cap.fetch(:logo) %>
-        <span><%= cap.fetch(:adapter) %></span>
-      </h4>
-    </div>
+       aria-labelledby="<%= node.flyout_id %>-title">
+  <header class="flyout-header fly-head">
+    <span class="fly-tile" aria-hidden="true"><%= node.tile %></span>
+    <p class="fly-kicker"><%= node.service? ? flyout_microservice_label : node.fetch(:capability) %></p>
     <%= render.call("close_button") -%>
+    <h3 class="cap-name" id="<%= node.flyout_id %>-title"><%= node.title %></h3>
+    <p class="fly-meta"><%= node.who %></p>
   </header>
-  <p class="cap-description"><%= cap.fetch(:description) %></p>
-  <dl class="cap-fields">
-    <%= render.collection("copy_field", cap.fetch(:fields), as: :field) -%>
-  </dl>
+  <p class="cap-description"><%= node.fetch(:description) %></p>
+  <div class="fly-actions">
+    <% if node.url -%>
+      <a class="btn" href="<%= node.url %>" target="_blank" rel="noopener noreferrer">
+        <%= icon_svg.call("open") %><%= flyout_open_label %>
+      </a>
+    <% else -%>
+      <button class="btn" type="button" disabled><%= icon_svg.call("open") %><%= flyout_open_label %></button>
+    <% end -%>
+  </div>
+  <% rows = node.connection(flyout_address_label) -%>
+  <% unless rows.empty? -%>
+    <h4 class="fly-section"><%= flyout_connection_label %></h4>
+    <dl class="cap-fields">
+      <%= render.collection("copy_field", rows, as: :field) -%>
+    </dl>
+  <% end -%>
+  <% unless node.fetch(:details).empty? -%>
+    <h4 class="fly-section"><%= flyout_details_label %></h4>
+    <dl class="fly-details">
+      <% node.fetch(:details).each do |label, value| -%>
+        <dt><%= label %></dt>
+        <dd><%= value %></dd>
+      <% end -%>
+    </dl>
+  <% end -%>
 </aside>

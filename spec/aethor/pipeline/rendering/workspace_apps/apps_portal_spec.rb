@@ -16,7 +16,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       workspace_apps = Aethor::Pipeline::Rendering::WorkspaceApps
       (
         named +
-          workspace_apps::PortalHelpers::CARD_PARTIALS.values +
+          workspace_apps::PortalHelpers::Capability::CARD_PARTIALS.values +
           workspace_apps::PortalHelpers::SECTIONS.map(&:partial) +
           workspace_apps::PortalLayouts.all.map(&:icon_partial)
       ).uniq
@@ -137,6 +137,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
         instance_double(
           Aethor::Config::Entries::Repository,
           name: "cart",
+          absolute_path: "/workspace/cart",
           presentation: Aethor::Config::Entries::Repository::Presentation.new(
             display_name: "Cart <API>",
             description: "Cart service of the workspace."
@@ -180,6 +181,40 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
     it "renders the page from its model" do
       expect(page.to_html).to eq(described_class.html(model))
+    end
+
+    it "offers the theme switch in the header" do
+      expect(model.header).to eq(actions: [{ id: "theme", label: "Dark mode" }])
+    end
+
+    it "says an app is a service, with the icon of its language" do
+      expect(model.applications.first).to include(kind: "service", icon: "lang-ruby")
+    end
+
+    it "gives an app the address it opens" do
+      expect(model.applications.first.fetch(:url)).to eq("https://cart.acme.localhost")
+    end
+
+    it "gives an app what its health check asks" do
+      expect(model.applications.first.fetch(:check)).to eq("GET /up")
+    end
+
+    it "lists the port and the health check of an app as its details" do
+      expect(model.applications.first.fetch(:details)).to eq([%w[Port 3000], ["Health check", "GET /up"]])
+    end
+
+    it "gives a capability the kind and the icon of its capability" do
+      postgres = model.capabilities.find { |card| card.fetch(:id) == "postgres" }
+      expect(postgres).to include(kind: "database", icon: "database")
+    end
+
+    it "gives a capability that opens its address as its url" do
+      expect(model.capabilities.find { |card| card.fetch(:id) == "traefik" }.fetch(:url))
+        .to eq("https://traefik.acme.localhost")
+    end
+
+    it "gives a capability what its health check asks" do
+      expect(model.capabilities.find { |card| card.fetch(:id) == "postgres" }.fetch(:check)).to eq("pg_isready")
     end
 
     it "links the logo of the identity from the components' directory" do
@@ -230,6 +265,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
           instance_double(
             Aethor::Config::Entries::Repository,
             name: "cart",
+            absolute_path: "/workspace/cart",
             presentation: Aethor::Config::Entries::Repository::Presentation.new(
               display_name: "Cart API",
               description: "Cart service of the workspace."
@@ -323,8 +359,20 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
           .to eq([["Microservices", "1 active"], ["Capabilities", "2 active"], ["Capabilities", "10 available"]])
       end
 
-      it "links each microservice from the sidebar" do
-        expect(page_parts.last).to match(%r{<a class="chip chip-active"\s+href="https://cart.acme.localhost"})
+      it "opens the flyout of each microservice from its chip" do
+        expect(page_parts.last).to include('data-flyout="flyout-app-cart"', 'aria-controls="flyout-app-cart"')
+      end
+
+      it "offers each microservice's address on its chip, to open in a new tab" do
+        expect(page_parts.last)
+          .to match(%r{<a class="act"\s+href="https://cart.acme.localhost"\s+target="_blank"\s+rel="noopener})
+      end
+
+      it "draws the chip of a microservice with the icon of its kind and its description as the line" do
+        expect(page_parts.last).to include(
+          '<span class="chip-kind" aria-hidden="true"><svg',
+          '<span class="chip-line">Cart service of the workspace.</span>',
+        )
       end
 
       it "puts the sidebar beside the graph, with a button that folds it" do
@@ -341,8 +389,8 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
           .to match(%r{<a class="cap-body"\s+href="https://traefik.acme.localhost"})
       end
 
-      it "gives the microservice, each active capability card and the Postgres flyout a description" do
-        expect(portal_file("index.html").read.scan("class=\"cap-description\"").size).to eq(4)
+      it "gives the microservice, each active capability card and each of the 13 flyouts a description" do
+        expect(portal_file("index.html").read.scan("class=\"cap-description\"").size).to eq(16)
       end
 
       it "gives the microservice and each of the 12 capabilities a led in the sidebar" do
@@ -355,17 +403,17 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
           .to include('<li data-role="services">', '<li data-role="data">', '<li data-role="edge">')
       end
 
-      it "keeps the name of each adapter in the sidebar, behind its logo" do
-        expect(page_parts.last).to include('<span class="chip-adapter-name">PostgreSQL</span>')
+      it "names the adapter of a capability in its flyout, beside its logo" do
+        expect(portal_file("index.html").read).to include('<p class="fly-meta">PostgreSQL</p>')
       end
 
-      it "gives the microservice and each of the 12 capabilities a one-line description in the sidebar" do
-        expect(portal_file("index.html").read.scan("class=\"chip-desc\"").size).to eq(13)
+      it "gives the microservice and each of the 12 capabilities a line of one row in the sidebar" do
+        expect(page_parts.last.scan('<span class="chip-line').size).to eq(13)
       end
 
-      it "shows the whole description of a capability as a tooltip" do
+      it "shows the whole description of a capability in its flyout" do
         expect(portal_file("index.html").read)
-          .to include('title="Routes HTTPS traffic from each hostname to its service."')
+          .to include('<p class="cap-description">Routes HTTPS traffic from each hostname to its service.</p>')
       end
 
       it "shows each Postgres connection setting as its own copyable field" do
@@ -374,15 +422,22 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       end
 
       it "puts only the active capabilities in the graph" do
-        graph, sidebar = page_parts
-        expect([graph.include?("Traefik"), graph.include?("Grafana"), sidebar.include?("Grafana")])
-          .to eq([true, false, true])
+        graph = portal_file("index.html").read[%r{<main class="portal">.*?</main>}m]
+        expect([graph.include?("Traefik"), graph.include?("Grafana")]).to eq([true, false])
+      end
+
+      it "lists the available capabilities in the sidebar, with their adapter in their flyout" do
+        expect(portal_file("index.html").read).to include('id="flyout-grafana"', '<p class="fly-meta">Grafana</p>')
       end
 
       it "lists every microservice and capability in the sidebar, the active ones apart from the available ones" do
         sidebar = page_parts.last
-        expect([sidebar.scan('class="chip chip-active"').size, sidebar.scan('class="chip chip-inactive"').size])
+        expect([sidebar.scan('data-state="running"').size, sidebar.scan('class="chip chip-inactive"').size])
           .to eq([3, 10])
+      end
+
+      it "gives every node a flyout" do
+        expect(portal_file("index.html").read.scan('<aside class="flyout"').size).to eq(13)
       end
 
       it "opens the Postgres connection details in a side flyout from its card" do
@@ -439,8 +494,13 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
         expect(portal_file("index.html").read).to match(/data-zoom="legend"\s+aria-pressed="true"/)
       end
 
-      it "switches the theme from the head of the sidebar" do
-        expect(page_parts.last).to match(/class="theme-toggle"\s+type="button"\s+role="switch"\s+data-theme-toggle/)
+      it "switches the theme from the header" do
+        expect(page_parts.first)
+          .to match(/<header class="topbar">.*class="theme-toggle"\s+type="button"\s+role="switch"\s+data-theme/m)
+      end
+
+      it "keeps the theme switch out of the sidebar" do
+        expect(page_parts.last).not_to include("theme-toggle")
       end
 
       it "links the crystal of the header to the Aethor Framework site, in a new tab" do
@@ -483,7 +543,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       end
 
       it "grays out a capability that is not active" do
-        expect(portal_file("index.html").read).to include('class="chip chip-inactive" aria-disabled="true"')
+        expect(portal_file("index.html").read).to include('class="chip chip-inactive" data-state="available"')
       end
 
       it "lets a host wrap only before a dot" do
@@ -536,7 +596,14 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
     let(:entries) do
       presentation = Aethor::Config::Entries::Repository::Presentation.new(display_name: "Cart", description: "Carts.")
-      [instance_double(Aethor::Config::Entries::Repository, name: "cart", presentation:)]
+      [
+        instance_double(
+          Aethor::Config::Entries::Repository,
+          name: "cart",
+          absolute_path: "/workspace/cart",
+          presentation:,
+        ),
+      ]
     end
 
     def placement(name, **details)
@@ -566,16 +633,16 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
     it "links a served site, lit" do
       expect(sidebar([placement("docs", display_name: "Docs")]))
-        .to include('class="chip chip-active"', 'href="https://docs.acme.localhost"', ">Docs<")
+        .to include('class="chip"', 'data-state="running"', 'href="https://docs.acme.localhost"', ">Docs<")
     end
 
     it "shows the host of a served site on one line, as a microservice does" do
-      expect(sidebar([placement("docs")])).to include('<span class="chip-host">docs.acme.localhost</span>')
+      expect(sidebar([placement("docs")])).to include('<span class="chip-line is-url">docs.acme.localhost</span>')
     end
 
     it "shows a site that is not built as inactive, pointing to doctor" do
       expect(sidebar([placement("docs", directory: "/no/such/dir")]))
-        .to include('<button class="chip chip-inactive"', '<code class="chip-host">aethor doctor</code>')
+        .to include('<button class="chip chip-inactive"', '<span class="chip-line"><code>aethor doctor</code></span>')
     end
 
     it "copies aethor doctor when clicked, leaving the step to the extension's doctor check" do
@@ -588,7 +655,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
     end
 
     it "shows a site that is off as inactive, pointing to doctor" do
-      expect(sidebar([placement("docs", enabled: false)])).to include('<code class="chip-host">aethor doctor</code>')
+      expect(sidebar([placement("docs", enabled: false)])).to include("<code>aethor doctor</code>")
     end
 
     it "has no section of sites when no extension offers one" do

@@ -5,8 +5,9 @@ en:
         restart:
           desc: Restart applications
           long_desc: |-
-            Render the stack again and restart every service. With APP, or inside its checkout,
-            restart only that service.
+            Render the stack again and restart every service, or only APP (a service or a
+            capability), or the one of the checkout you are in.
           examples:
             - aethor restart
             - aethor restart cart
+            - aethor restart database

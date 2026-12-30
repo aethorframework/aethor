@@ -1,12 +1,13 @@
 Usage:  aethor up [APP]
 
 Render the Compose stack, start the services and apply what aethor plan lists
-(migrations, image roll-outs). With APP, or inside its checkout, start only
-that service.
+(migrations, image roll-outs). With APP (a service or a capability), or inside
+its checkout, start only that one.
 
 Examples:
   aethor up
   aethor up cart
+  aethor up database
 
 Options:
   -v, --verbose         Show detailed command output

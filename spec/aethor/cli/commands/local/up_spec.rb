@@ -6,7 +6,7 @@ RSpec.describe Aethor::Cli::Commands::Local::Up do
   before do
     allow(up).to receive(:call).and_return(Interactor::Context.new)
     allow(Aethor::Workspace::Apps::AppResolver)
-      .to receive(:resolve) { |application:| application ? [:ok, application] : :outside }
+      .to receive(:resolve) { |application:, **| application ? [:ok, application] : :outside }
     allow(Aethor::Host::TlsCaGuidance).to receive(:consent_needed?).and_return(false)
     allow(Aethor::Adapters::Runtime::Docker::DockerEngine).to receive(:consent_needed?).and_return(false)
   end
@@ -22,6 +22,15 @@ RSpec.describe Aethor::Cli::Commands::Local::Up do
     it "runs up for that application" do
       described_class.start(%w[up cart])
       expect(up).to have_received(:call).with(hash_including(service: "cart"))
+    end
+  end
+
+  context "when starting a capability the stack runs" do
+    it "runs up for its Compose service" do
+      allow(Aethor::Workspace::Apps::NodeResolver)
+        .to receive(:resolve).with(name: "database").and_return([:ok, "postgres"])
+      described_class.start(%w[up database])
+      expect(up).to have_received(:call).with(hash_including(service: "postgres"))
     end
   end
 

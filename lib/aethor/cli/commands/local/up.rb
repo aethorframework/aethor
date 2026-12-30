@@ -21,7 +21,7 @@ module Aethor
           def up(app = nil)
             run_interactor(
               Interactors::Commands::Local::Up,
-              service: optional_application(app),
+              service: optional_node(app),
               install_ca: resolve_install_ca,
               start_engine: resolve_start_engine,
               **local_reconcile_context,

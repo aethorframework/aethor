@@ -6,7 +6,7 @@ RSpec.describe Aethor::Cli::Commands::Local::Restart do
   before do
     allow(restart).to receive(:call).and_return(Interactor::Context.new)
     allow(Aethor::Workspace::Apps::AppResolver)
-      .to receive(:resolve) { |application:| application ? [:ok, application] : :outside }
+      .to receive(:resolve) { |application:, **| application ? [:ok, application] : :outside }
   end
 
   it "restarts the whole stack outside an application checkout" do
@@ -17,6 +17,13 @@ RSpec.describe Aethor::Cli::Commands::Local::Restart do
   it "restarts the named application" do
     described_class.start(%w[restart cart])
     expect(restart).to have_received(:call).with(hash_including(service: "cart"))
+  end
+
+  it "restarts a capability the stack runs" do
+    allow(Aethor::Workspace::Apps::NodeResolver)
+      .to receive(:resolve).with(name: "database").and_return([:ok, "postgres"])
+    described_class.start(%w[restart database])
+    expect(restart).to have_received(:call).with(hash_including(service: "postgres"))
   end
 
   context "when the restart fails with an error" do

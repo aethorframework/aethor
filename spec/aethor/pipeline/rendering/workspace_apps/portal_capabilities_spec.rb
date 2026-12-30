@@ -92,6 +92,45 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalCapabilities do
       .to all(satisfy { |name, text| text == registry.find(name).metadata.description })
   end
 
+  describe "a card as the model lists it" do
+    def view(name)
+      workspace_apps = Aethor::Pipeline::Rendering::WorkspaceApps
+      card(name).to_view(copy: workspace_apps::AppsPortal::Page::Copy, logo: workspace_apps::PortalLogo)
+    end
+
+    it "names its kind after its capability" do
+      expect(view("postgres").fetch(:kind)).to eq("database")
+    end
+
+    it "gives it the icon of its kind" do
+      expect(view("redis").fetch(:icon)).to eq("bolt")
+    end
+
+    it "gives it the address it opens as its url" do
+      expect(view("traefik").fetch(:url)).to eq("https://traefik.sample.localhost")
+    end
+
+    it "gives it no url when it opens nothing" do
+      expect(view("redis").fetch(:url)).to be_nil
+    end
+
+    it "says the command its health check runs" do
+      expect(view("redis").fetch(:check)).to eq("redis-cli ping")
+    end
+
+    it "says the route its health check asks, for a check over HTTP" do
+      expect(view("traefik").fetch(:check)).to eq("GET /ping")
+    end
+
+    it "lists its health check as a detail" do
+      expect(view("redis").fetch(:details)).to eq([["Health check", "redis-cli ping"]])
+    end
+
+    it "gives a capability no adapter provides its kind and icon as well" do
+      expect(view("grafana")).to include(kind: "dashboards", icon: "grid", url: nil)
+    end
+  end
+
   it "marks an active adapter with nothing to open as active" do
     expect(card("redis")).to have_attributes(state: :active, href: nil, fields: [])
   end
