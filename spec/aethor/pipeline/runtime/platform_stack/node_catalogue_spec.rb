@@ -34,11 +34,31 @@ RSpec.describe Aethor::Pipeline::Runtime::PlatformStack::NodeCatalogue do
 
     it "marks the verbs that remove something as destructive" do
       expect(verbs.values.select { |verb| verb.fetch(:destructive) }.map { |verb| verb.fetch(:id) })
-        .to contain_exactly("down_remove", "profile")
+        .to contain_exactly("down_remove", "profile", "remove_delete")
     end
 
-    it "names the node each verb takes" do
-      expect(verbs.values.map { |verb| verb.fetch(:takes) }.uniq).to contain_exactly(nil, "app", "profile")
+    it "lists what a verb may take" do
+      expect(described_class.to_h.fetch(:takes)).to eq(%w[app service profile remote name])
+    end
+
+    it "only takes what the list names" do
+      expect(verbs.values.filter_map { |verb| verb.fetch(:takes) }.uniq - described_class::TAKES).to be_empty
+    end
+
+    it "adds a service by its remote" do
+      expect(verbs.fetch("add_remote")).to include(words: %w[add], takes: "remote")
+    end
+
+    it "shows what a new service would create before it adds one" do
+      expect(verbs.fetch("add_new_dry_run")).to include(words: %w[add --dry-run], takes: "name")
+    end
+
+    it "removes a service the workspace lists, cloned or not" do
+      expect(verbs.fetch("remove")).to include(words: %w[remove], takes: "service", destructive: false)
+    end
+
+    it "deletes the checkout only when asked, without a prompt" do
+      expect(verbs.fetch("remove_delete").fetch(:words)).to eq(%w[remove --delete --yes])
     end
 
     it "only offers a verb in states of the vocabulary" do

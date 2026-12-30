@@ -1,5 +1,14 @@
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-29
+
+### Added
+
+- `NodeCatalogue` lists the verbs that add and remove a service: `add_remote` (`aethor add REMOTE`), `add_new` and
+  `add_new_dry_run` (`aethor add NAME`, with `--dry-run`), `remove` and `remove_delete` (`aethor remove NAME`, with
+  `--delete --yes`, destructive). What a verb takes is now one of `takes` (`app`, `service`, `profile`, `remote`,
+  `name`), listed in `to_h`.
+
 ## [0.15.0] - 2026-12-29
 
 ### Added
