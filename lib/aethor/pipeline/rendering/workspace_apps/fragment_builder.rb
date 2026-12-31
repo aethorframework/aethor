@@ -119,43 +119,53 @@ module Aethor
 
           module_function
 
+          # Why a workspace repo is not rendered: a +code+ for a page, and the +text+ a command prints.
+          Problem = Data.define(:code, :text)
+
           # @param repo [#name, #absolute_path, #present?]
           # @return [Outcome]
           def evaluate(repo)
             path = repo.absolute_path
-            reason = unrenderable(repo, path)
-            return Outcome.new(skip(repo, path, reason), nil) if reason
+            problem = problem(repo, path)
+            return Outcome.new(skip(repo, path, problem.text), nil) if problem
 
             Outcome.new(nil, Aethor::Workspace::Apps::ServiceManifest.read(path).settings)
           end
 
           # @param repo [#name, #absolute_path, #present?]
+          # @return [Symbol, nil] +:not_cloned+, +:not_rails+, +:invalid_manifest+ or +:missing_build_file+ when the
+          #   repo is not rendered; nil when it is
+          def reason(repo) = problem(repo, repo.absolute_path)&.code
+
+          # @param repo [#name, #absolute_path, #present?]
           # @param path [String]
-          # @return [String, nil] why the repo is not rendered, or nil
-          def unrenderable(repo, path)
-            return "repository not present on disk" unless repo.present?
+          # @return [Problem, nil] why the repo is not rendered, or nil
+          def problem(repo, path)
+            return Problem.new(:not_cloned, "repository not present on disk") unless repo.present?
             unless Aethor::Workspace::Apps::Detector.detect(path) == Aethor::Workspace::Apps::Detector::RAILS
-              return "not a Rails application"
+              return Problem.new(:not_rails, "not a Rails application")
             end
 
             manifest_problem(path)
           end
 
           # @param path [String]
-          # @return [String, nil] why the service cannot be rendered from its `aethor.yml` and its
+          # @return [Problem, nil] why the service cannot be rendered from its `aethor.yml` and its
           #   development image, or nil
           def manifest_problem(path)
             manifest = Aethor::Workspace::Apps::ServiceManifest.read(path)
             file = Aethor::Workspace::Apps::ServiceManifest::FILE
-            return "invalid #{file}: #{manifest.errors.first}" unless manifest.valid?
+            return Problem.new(:invalid_manifest, "invalid #{file}: #{manifest.errors.first}") unless manifest.valid?
 
             missing_build_file(path, manifest.settings)
           end
 
-          # @return [String, nil] the development image the checkout lacks, or nil
+          # @return [Problem, nil] the development image the checkout lacks, or nil
           def missing_build_file(path, settings)
             build_file = Aethor::Workspace::Apps::ServiceManifest::AppFiles.new(path:, settings:).build_file
-            "missing #{build_file} (#{Schema::REMEDIATION_CONTRACT})" unless File.file?(File.join(path, build_file))
+            return if File.file?(File.join(path, build_file))
+
+            Problem.new(:missing_build_file, "missing #{build_file} (#{Schema::REMEDIATION_CONTRACT})")
           end
 
           # @param repo [#name]

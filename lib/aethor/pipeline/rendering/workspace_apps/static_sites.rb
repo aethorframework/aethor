@@ -37,6 +37,9 @@ module Aethor
             # @return [String] its URL
             def url = "https://#{host}"
 
+            # @return [String] the Compose service that serves it ({StaticSites.service_name})
+            def service = StaticSites.service_name(site)
+
             # @return [Array(String, String)] its name and what a command prints for it: the URL when it is served,
             #   else {#status_text}
             def line = [site.name, status_text || url]
@@ -139,9 +142,20 @@ module Aethor
           # @return [void]
           def render(merged, placements, hosting)
             placements.select(&:served?).each do |placement|
-              key = :"aethor_site_#{placement.site.name.tr("-", "_")}"
+              key = placement.service.to_sym
               DocumentSectionMerger.merge!(merged, { services: { key => service(placement, hosting) } })
             end
+          end
+
+          # @param site [Aethor::Extensions::StaticSite]
+          # @return [String] the Compose service that serves it (+aethor_site_<name>+)
+          def service_name(site) = "aethor_site_#{site.name.tr("-", "_")}"
+
+          # @return [Array<String>] the Compose services of the sites the stack serves (those turned on and built)
+          def services
+            sites_of(Aethor::Extensions.static_site_providers)
+              .select { |site| site.state == :served }
+              .map { |site| service_name(site) }
           end
 
           # @param id [String] +network.static_hosting+ of the configuration (the default adapter when it says nothing)

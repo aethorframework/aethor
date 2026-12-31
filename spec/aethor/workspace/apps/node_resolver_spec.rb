@@ -5,6 +5,7 @@ require "aethor/workspace/apps/node_resolver"
 RSpec.describe Aethor::Workspace::Apps::NodeResolver do
   let(:registry) { Aethor::Pipeline::Modules::Registry.load }
   let(:running) { %w[postgres redis jaeger otel] }
+  let(:sites) { %w[aethor_site_api_docs] }
   let(:resolver) { Aethor::Workspace::Apps::AppResolver }
 
   before do
@@ -13,6 +14,7 @@ RSpec.describe Aethor::Workspace::Apps::NodeResolver do
     allow(Aethor::Pipeline::Rendering::ComposeDocumentSelector)
       .to receive(:select)
       .and_return(running.map { |name| registry.find(name) })
+    allow(Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites).to receive(:services).and_return(sites)
     allow(resolver).to receive(:names).and_return(%w[cart])
     allow(resolver).to receive(:resolve) { |application:, **| application == "cart" ? [:ok, "cart"] : :unknown }
   end
@@ -24,6 +26,14 @@ RSpec.describe Aethor::Workspace::Apps::NodeResolver do
 
     it "takes a capability the stack runs by its Compose service" do
       expect(described_class.resolve(name: "postgres")).to eq([:ok, "postgres"])
+    end
+
+    it "takes the Compose service of a site the stack serves" do
+      expect(described_class.resolve(name: "aethor_site_api_docs")).to eq([:ok, "aethor_site_api_docs"])
+    end
+
+    it "does not take the service of a site that is not served" do
+      expect(described_class.resolve(name: "aethor_site_blog")).to eq(:unknown)
     end
 
     it "takes it by what it provides" do
@@ -70,8 +80,8 @@ RSpec.describe Aethor::Workspace::Apps::NodeResolver do
   end
 
   describe ".services" do
-    it "lists the Compose services of the capabilities the stack runs" do
-      expect(described_class.services).to eq(running)
+    it "lists the Compose services of the capabilities the stack runs and of its sites" do
+      expect(described_class.services).to eq(running + sites)
     end
   end
 

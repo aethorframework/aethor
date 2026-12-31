@@ -31,7 +31,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalModel do
 
   describe "::SCHEMA_VERSION" do
     it "is the version of the shape with the header and the fields of a node" do
-      expect(described_class::SCHEMA_VERSION).to eq(2)
+      expect(described_class::SCHEMA_VERSION).to eq(3)
     end
   end
 

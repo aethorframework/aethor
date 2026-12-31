@@ -724,6 +724,7 @@ lib/aethor/pipeline/rendering/workspace_apps/portal_lanes.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_layered.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_layering.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_layouts.rb
+lib/aethor/pipeline/rendering/workspace_apps/portal_lifecycle.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_logo.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_model.rb
 lib/aethor/pipeline/rendering/workspace_apps/portal_ordering.rb

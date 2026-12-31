@@ -18,22 +18,25 @@ module Aethor
         # links an asset, a CSS class or a DOM structure. A change to its shape bumps {SCHEMA_VERSION}.
         module PortalModel
           # The version of the shape of {Model}.
-          SCHEMA_VERSION = 2
+          SCHEMA_VERSION = 3
 
           # What the portal says and lists.
           #
           # - +texts+: the words of the page by name (+title+, +tagline+, +footer+, ...)
           # - +applications+: the workspace apps, each with +key+, +name+, +host+, +display_host+, +description+,
-          #   +role+ and what a page says of any node: +kind+ (+"service"+), +icon+ (a key of the icons of
+          #   +role+, +lifecycle+ and what a page says of any node: +kind+ (+"service"+), +icon+ (a key of the icons of
           #   aethor-design-system), +language+ (its +name+, +version+ or nil, and +icon+), +url+, +check+ (what its
           #   health check asks) and +details+ (label and value pairs)
           # - +capabilities+: the capability cards, each with +id+, +capability+, +adapter+, +logo+, +description+,
-          #   +state+ (+:link+, +:copy+, +:active+ or +:inactive+), +href+, +fields+ and +role+, and the same
+          #   +state+ (+:link+, +:copy+, +:active+ or +:inactive+), +href+, +fields+, +role+, +lifecycle+, and the same
           #   +kind+ (the capability), +icon+, +url+ (the +href+ of a card that opens), +check+ and +details+
           # - +header+: the +actions+ of the header, each with an +id+ and a +label+; the page draws the ones it knows
           #   (+"theme"+) and a consumer adds its own
           # - +sites+: the static sites the extensions offer, each with +name+, +url+, +host+, +description+,
-          #   +status+ (nil when served), +command+ and +role+
+          #   +lifecycle+, +status+ (nil when served), +command+ and +role+
+          # - +lifecycle+, of every node (an application, a capability and a site): the Compose +service+ the verbs of
+          #   the stack take (nil when none does) and +unmanaged+, why none does ({PortalLifecycle::REASONS}; nil
+          #   when one does)
           # - +section_titles+: the title and the count label of each section, by +:apps+, +:running+,
           #   +:available+ and +:sites+
           # - +legend_roles+: the +name+ and +label+ of each role of the graph, from the top

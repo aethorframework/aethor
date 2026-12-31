@@ -138,6 +138,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
           Aethor::Config::Entries::Repository,
           name: "cart",
           absolute_path: "/workspace/cart",
+          present?: true,
           presentation: Aethor::Config::Entries::Repository::Presentation.new(
             display_name: "Cart <API>",
             description: "Cart service of the workspace."
@@ -266,6 +267,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
             Aethor::Config::Entries::Repository,
             name: "cart",
             absolute_path: "/workspace/cart",
+            present?: true,
             presentation: Aethor::Config::Entries::Repository::Presentation.new(
               display_name: "Cart API",
               description: "Cart service of the workspace."
@@ -601,6 +603,7 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
           Aethor::Config::Entries::Repository,
           name: "cart",
           absolute_path: "/workspace/cart",
+          present?: true,
           presentation:,
         ),
       ]
@@ -610,6 +613,11 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
       attributes = { name:, subdomain: name, directory: site_dir, hints: }.merge(details)
       site = Aethor::Extensions::StaticSite.new(**attributes)
       Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites::Placement.new(site:, host: "#{name}.acme.localhost")
+    end
+
+    def site_lifecycle(site)
+      job = described_class::Job.new(merged: { services: {} }, context:, entries:, sites: [site])
+      job.page.model.sites.first.fetch(:lifecycle)
     end
 
     def sidebar(sites)
@@ -656,6 +664,14 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::AppsPortal do
 
     it "shows a site that is off as inactive, pointing to doctor" do
       expect(sidebar([placement("docs", enabled: false)])).to include("<code>aethor doctor</code>")
+    end
+
+    it "gives a served site its Compose service in the model" do
+      expect(site_lifecycle(placement("api-docs"))).to eq(service: "aethor_site_api_docs", unmanaged: nil)
+    end
+
+    it "says why a site that is not served has none" do
+      expect(site_lifecycle(placement("docs", enabled: false))).to eq(service: nil, unmanaged: :off)
     end
 
     it "has no section of sites when no extension offers one" do

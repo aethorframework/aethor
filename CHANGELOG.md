@@ -1,5 +1,16 @@
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-31
+
+### Added
+
+- `aethor up|down|restart|logs` accept the Compose service of a static site the stack serves
+  (`aethor restart aethor_site_<name>`): `NodeResolver` takes it and lists it among the services in its refusal.
+- The portal model (schema 3) gives every node (an application, a capability and a static site) a `lifecycle`: the
+  Compose service the verbs of the stack take, or, when there is none, why (`PortalLifecycle`): a service that is
+  not cloned, not a Rails application, with an invalid `aethor.yml` or without its development image; a capability
+  no adapter provides or whose module runs no container (`tls`); a site that is off or not built.
+
 ## [0.18.0] - 2026-12-30
 
 ### Added
