@@ -2,6 +2,7 @@
 
 require_relative "../compose_project_name"
 require_relative "../engine"
+require_relative "../failure_report"
 require_relative "../../../support/process_runner"
 require_relative "compose_inspector"
 require_relative "runtime_probe"
@@ -109,16 +110,19 @@ module Aethor
 
             private
 
+            # A render or a stack listener that refuses makes the action +:failed+; what it said is kept in
+            # {FailureReport} for the command to say.
+            #
             # @param verb [Symbol]
             # @param opts [Hash] +:service+, +:plan+
             # @return [Symbol]
             def execute(verb, **opts)
-              RuntimeProbe.with_available_runtime do
-                result = Aethor::Pipeline::Runtime::Engine.execute_defaults(**engine_options(verb, **opts))
-                result.success ? SUCCESS_STATUSES.fetch(verb) : :failed
+              FailureReport.watch do
+                RuntimeProbe.with_available_runtime do
+                  result = Aethor::Pipeline::Runtime::Engine.execute_defaults(**engine_options(verb, **opts))
+                  result.success ? SUCCESS_STATUSES.fetch(verb) : :failed
+                end
               end
-            rescue Aethor::Pipeline::Networking::NetworkingError, Aethor::Pipeline::Rendering::RenderError
-              :failed
             end
 
             def engine_options(verb, **opts)

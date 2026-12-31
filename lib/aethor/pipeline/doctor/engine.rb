@@ -26,6 +26,7 @@ require_relative "checks/images"
 require_relative "checks/compose_artifact"
 require_relative "checks/renamed_stacks"
 require_relative "checks/detached_containers"
+require_relative "checks/busy_ports"
 require_relative "checks/former_name_leftovers"
 require_relative "checks/workspace_apps"
 require_relative "checks/workspace_clones"
@@ -66,6 +67,7 @@ module Aethor
           Checks::ComposeArtifact,
           Checks::RenamedStacks,
           Checks::DetachedContainers,
+          Checks::BusyPorts,
           Checks::FormerNameLeftovers,
           Checks::WorkspaceClones,
           Checks::WorkspaceApps,

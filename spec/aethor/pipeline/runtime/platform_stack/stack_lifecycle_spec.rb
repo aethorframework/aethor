@@ -119,6 +119,27 @@ RSpec.describe Aethor::Pipeline::Runtime::PlatformStack::StackLifecycle do
         expect(described_class.start).to eq(:failed)
       end
     end
+
+    context "when a stack listener refuses" do
+      before do
+        allow(engine)
+          .to receive(:execute_defaults)
+          .and_raise(Aethor::Pipeline::Networking::NetworkingError, ["The edge did not start."])
+      end
+
+      after do
+        Aethor::Pipeline::Runtime::FailureReport.take
+      end
+
+      it "reports :failed" do
+        expect(described_class.start).to eq(:failed)
+      end
+
+      it "keeps why for the command" do
+        described_class.start
+        expect(Aethor::Pipeline::Runtime::FailureReport.take).to eq(["The edge did not start."])
+      end
+    end
   end
 
   describe "verbs other than start" do

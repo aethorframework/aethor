@@ -1,0 +1,14 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        busy_ports:
+          ok: No other container holds a port the stack publishes
+          found: "Ports the stack publishes are in use by other containers, so it cannot start: %{ports}"
+          held: "%{port} (%{container})"
+          stop:
+            action: aethor down
+            purpose: "stops the workspace that owns the container (run it in its directory), or stop the container"
+          start:
+            action: aethor up
+            purpose: starts the stack once the ports are free

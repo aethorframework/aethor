@@ -7,6 +7,7 @@ require_relative "../../concerns/staged_stack_start"
 require_relative "../../concerns/engine_ensure"
 require_relative "../../concerns/apps_portal_link"
 require_relative "../../concerns/renamed_stack_retire"
+require_relative "../../concerns/failure_reasons"
 require_relative "../../concerns/port_conflict_report"
 require_relative "../../../pipeline/runtime/platform_stack"
 
@@ -22,6 +23,7 @@ module Aethor
           include Interactors::Concerns::EngineEnsure
           include Interactors::Concerns::AppsPortalLink
           include Interactors::Concerns::RenamedStackRetire
+          include Interactors::Concerns::FailureReasons
           include Interactors::Concerns::PortConflictReport
 
           ACTION = :start
@@ -46,6 +48,7 @@ module Aethor
           end
 
           def fail_start
+            report_failure_reasons
             report_port_conflicts
             fail_reported(failure_error)
           end

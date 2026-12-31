@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-30
+
+### Added
+
+- `aethor doctor` finds the containers of other projects that hold a host port the rendered stack publishes, the
+  cause of "port is already allocated" on `aethor up`: it names each port and its container, and says to stop that
+  workspace or container, then run `aethor up` (`Checks::BusyPorts`, in Containers).
+
+### Fixed
+
+- When a render or a stack listener refused `aethor up`, `restart` or another action on the stack, the command said
+  only that it was unable to, with the runtime's own lines: what the render or the listener said was lost. The
+  action keeps it (`Pipeline::Runtime::FailureReport`) and the command says it, once its spinner has finished.
+
 ## [0.17.0] - 2026-12-30
 
 ### Added
