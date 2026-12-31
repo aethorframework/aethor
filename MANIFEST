@@ -54,6 +54,7 @@ config/locales/cli/commands/workspace/remove/en.yml
 config/locales/cli/commands/workspace/sync/en.yml
 config/locales/cli/concerns/resolves_package_manager/en.yml
 config/locales/cli/concerns/resolves_repairs/en.yml
+config/locales/cli/live/view/en.yml
 config/locales/cli/namespace/en.yml
 config/locales/interactors/commands/app/debug/en.yml
 config/locales/interactors/commands/app/exec/en.yml
@@ -185,6 +186,7 @@ config/locales/presenters/local/profile_catalog/en.yml
 config/locales/presenters/local/stack_container/en.yml
 config/locales/presenters/local/status_frame/en.yml
 config/locales/presenters/local/status_row/en.yml
+config/locales/presenters/local/status_table/en.yml
 config/locales/presenters/report/steps/en.yml
 config/locales/support/kit/en.yml
 config/locales/support/validation/optional_facet/en.yml
@@ -334,6 +336,10 @@ lib/aethor/cli/consent.rb
 lib/aethor/cli/group.rb
 lib/aethor/cli/helpers/README.md
 lib/aethor/cli/helpers/argv_normalizer.rb
+lib/aethor/cli/live/README.md
+lib/aethor/cli/live/captured_shell.rb
+lib/aethor/cli/live/screen.rb
+lib/aethor/cli/live/view.rb
 lib/aethor/cli/namespace.rb
 lib/aethor/cli/public_contract.rb
 lib/aethor/cli/target_lookup.rb

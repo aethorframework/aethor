@@ -1,15 +1,17 @@
 Usage:  aethor status [APP]
 
-Show the state, health, ports and uptime of every service and what extensions
-add, or the detail of APP (exit 1 when an added one is not healthy). With -v,
+Show what the host and the workspace run and how to fix each problem, live in a
+terminal until Ctrl+C (--static prints it once), or the detail of APP. With -v,
 also the reconcile target, each resource and the Consul catalog.
 
 Examples:
   aethor status
   aethor status cart
   aethor status -v
+  aethor status --static
 
 Options:
+      --static          Print the status once instead of following it
   -v, --verbose         Show detailed command output
   -w, --workspace PATH  Use another product root
 

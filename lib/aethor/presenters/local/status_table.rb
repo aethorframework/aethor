@@ -13,7 +13,7 @@ module Aethor
       # title of the table over its first column, a led and a name on each row, the status in the color of the led and
       # the rest in Fog. The grid fits the terminal as the table of the stack does ({StackLayout}).
       class StatusTable
-        SCOPE = "presenters.local.status_frame.sections"
+        SCOPE = "presenters.local.status_table"
         SEPARATOR = " " * StackLayout::GAP
 
         # @param rows [Array<StatusRow>] every row of every table, which sizes the columns

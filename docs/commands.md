@@ -129,7 +129,10 @@ of the host and of the workspace's portal; then a table of what the host runs fo
 when an extension adds it) and a table of the workspace, a led on each row, with every service of
 `workspace.yml` and of the stack (`Not created` for one with no container yet); then a line for each
 problem with the command that fixes it (`Run: aethor up`). A service built here shows `built` and the
-first 8 of its image id. With APP, the table of that service alone. The current directory is not used
+first 8 of its image id. In a terminal the frame follows the workspace: it is read again every 2 seconds
+and drawn in place, with `live · Ctrl+C · <time>` under it, until Ctrl+C, which leaves the last frame and
+exits 0; a resize draws it again at once. `--static`, a pipe or a file, or APP print it once, with the exit
+code as before. With APP, the table of that service alone. The current directory is not used
 to infer APP. With `-v` the tables show every column, and without APP it also prints the reconcile
 target, the observed state of each resource and the service catalog of the discovery module when
 discovery is on.

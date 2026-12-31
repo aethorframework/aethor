@@ -8,6 +8,10 @@
   of `workspace.yml` and of the stack (`Not created` for one with no container yet). A line for each problem comes
   last, with the command that fixes it (`… Run: aethor up`). The `ok  docker stack status` line and the lines after
   the table (targets, portal, sites) are gone. `aethor status APP` shows the table of APP alone.
+- In a terminal, `aethor status` follows the workspace: the frame is read again every 2 seconds and drawn in place
+  (`Cli::Live::View`), with `live · Ctrl+C · <time>` under it, until Ctrl+C, which leaves the last frame and exits
+  0. A resize of the terminal draws it again at once. `--static`, a pipe or a file, and `aethor status APP` print it
+  once, with the exit code as before.
 - A service built here shows `built <the first 8 of its image id>` in the table of the stack, not the whole id.
 - `Extensions::TargetReport` takes a `view` (`Extensions::TargetView`), all optional: the table of the target
   (`scope`, `:host` or `:workspace`), the Compose service it is (its row is merged into that one), the address the

@@ -6,7 +6,4 @@ en:
       status_frame:
         host: "host"
         workspace: "workspace"
-        sections:
-          host: "HOST"
-          workspace: "WORKSPACE"
         problem: "%{text}. Run: %{command}"

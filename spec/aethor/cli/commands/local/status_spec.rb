@@ -58,4 +58,59 @@ RSpec.describe Aethor::Cli::Commands::Local::Status do
       expect(status).to have_received(:call).with(hash_including(service: "edge"))
     end
   end
+
+  context "when stdout is a terminal" do
+    let(:live) { instance_double(Aethor::Cli::Live::View, run: nil) }
+
+    before do
+      allow($stdout).to receive(:tty?).and_return(true)
+      allow(Aethor::Cli::Live::View).to receive(:new).and_return(live)
+    end
+
+    it "follows the workspace until Ctrl+C" do
+      described_class.start(%w[status])
+      expect(live).to have_received(:run)
+    end
+
+    it "renders each frame as the status of the whole stack" do
+      allow(Aethor::Cli::Live::View).to receive(:new) { |render| render.call && live }
+      described_class.start(%w[status])
+      expect(status)
+        .to have_received(:call)
+        .with(hash_including(service: nil, shell: an_instance_of(Aethor::Cli::Live::CapturedShell)))
+    end
+
+    context "with --static" do
+      before do
+        described_class.start(%w[status --static])
+      end
+
+      it "does not follow the workspace" do
+        expect(live).not_to have_received(:run)
+      end
+
+      it "prints the status of the whole stack once" do
+        expect(status).to have_received(:call).once.with(hash_including(service: nil))
+      end
+    end
+
+    context "with one application" do
+      before do
+        allow(Aethor::Workspace::Apps::AppResolver).to receive(:resolve_one).and_return([:ok, "cart"])
+      end
+
+      it "prints once" do
+        described_class.start(%w[status cart])
+        expect(live).not_to have_received(:run)
+      end
+    end
+  end
+
+  context "when stdout is not a terminal" do
+    it "prints once" do
+      allow(Aethor::Cli::Live::View).to receive(:new)
+      described_class.start(%w[status])
+      expect(Aethor::Cli::Live::View).not_to have_received(:new)
+    end
+  end
 end
