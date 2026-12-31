@@ -29,8 +29,9 @@
   is a line under the tables.
 - In a terminal, `aethor status` follows the workspace: the frame is read again every 2 seconds and drawn in place
   (`Cli::Live::View`), with `live · Ctrl+C · <time>` under it, until Ctrl+C, which leaves the last frame and exits 0;
-  Ctrl+C lets the frame being read finish, so no command of the runtime is cut off in the middle. A resize of the
-  terminal draws it again at once. `--static`, a pipe or a file, and `aethor status APP` print it once, with the exit
+  Ctrl+C lets the frame being read finish, so no command of the runtime is cut off in the middle. The frame is drawn
+  in place by the terminal rows it takes, wrapped lines included, and a resize of the terminal draws it again at once
+  on a cleared screen. `--static`, a pipe or a file, and `aethor status APP` print it once, with the exit
   code as before.
 - A service built here shows `built <the first 8 of its image id>` in the table of the stack, not the whole id.
 - `Extensions::TargetReport` takes a `view` (`Extensions::TargetView`), all optional: the table of the target
