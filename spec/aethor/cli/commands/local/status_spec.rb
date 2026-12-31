@@ -3,7 +3,9 @@
 RSpec.describe Aethor::Cli::Commands::Local::Status do
   def status = Aethor::Interactors::Commands::Local::Status
 
+  # Not a terminal unless a context says so: the hooks run the specs in one, where aethor status would stay live.
   before do
+    allow($stdout).to receive(:tty?).and_return(false)
     allow(status).to receive(:call).and_return(Interactor::Context.new)
   end
 

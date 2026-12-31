@@ -38,22 +38,62 @@ RSpec.describe Aethor::Cli::Live::Screen do
     end
   end
 
-  describe "#invalidate" do
-    before do
-      screen.show("A\n", "live")
-      screen.invalidate
-      out.truncate(0)
-      out.rewind
+  describe "#repaint" do
+    context "with a frame drawn before" do
+      before do
+        screen.show("A\n", "live")
+        screen.show("A\n", "later")
+        out.truncate(0)
+        out.rewind
+      end
+
+      it "draws it again at once, with its last footer, on a cleared screen" do
+        screen.repaint
+        expect(out.string).to eq("\e[H\e[2JA\e[K\n\e[K\nlater\e[K\n\e[J")
+      end
+
+      it "leaves a next frame that did not change to rewrite only its footer" do
+        screen.repaint
+        out.truncate(0)
+        out.rewind
+        screen.show("A\n", "live")
+        expect(out.string).to eq("\e[1Flive\e[K\n")
+      end
+
+      it "goes back to counting rows after it" do
+        screen.repaint
+        screen.show("B\n", "live")
+        expect(out.string).to include("\e[3FB")
+      end
     end
 
-    it "draws the next frame whole on a cleared screen, even when it did not change" do
-      screen.show("A\n", "live")
-      expect(out.string).to eq("\e[H\e[2JA\e[K\n\e[K\nlive\e[K\n\e[J")
+    context "without a frame drawn before" do
+      before do
+        screen.repaint
+      end
+
+      it "writes nothing" do
+        expect(out.string).to eq("")
+      end
+
+      it "has the first frame clear the screen" do
+        screen.show("A\n", "live")
+        expect(out.string).to start_with("\e[H\e[2JA")
+      end
     end
 
-    it "goes back to counting rows after that frame" do
-      2.times { |time| screen.show("#{time}\n", "live") }
-      expect(out.string).to include("\e[3F1")
+    context "when it is asked while a frame is written" do
+      before do
+        allow(out).to receive(:write).and_wrap_original do |write, text|
+          screen.repaint if text.start_with?("A")
+          write.call(text)
+        end
+        screen.show("A\n", "live")
+      end
+
+      it "draws the frame again once that write ends" do
+        expect(out.string).to eq("A\e[K\n\e[K\nlive\e[K\n\e[J\e[H\e[2JA\e[K\n\e[K\nlive\e[K\n\e[J")
+      end
     end
   end
 

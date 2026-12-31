@@ -10,8 +10,8 @@ module Aethor
       # whose body did not change rewrites only its footer. The scrollback and the last frame stay.
       #
       # The way back counts the rows the terminal used, not the lines: a line wider than the terminal takes more than
-      # one. After a resize the terminal may have wrapped the last frame again, so the next one clears the screen and
-      # is drawn from its top.
+      # one. After a resize the terminal may have wrapped the last frame again, so {#repaint} draws it again at once on
+      # a cleared screen, without waiting for the next frame.
       class Screen
         ESCAPES = /\e\[[0-9;?]*[A-Za-z]/
 
@@ -31,24 +31,25 @@ module Aethor
           UP = "\e[%dF"
         end
 
-        # What is on the screen: the body of the last frame, the rows it took, and whether the next frame clears the
-        # screen first.
-        Drawn = Data.define(:body, :height, :cleared)
+        # What is on the screen: the last frame and its footer, the rows they took, and whether the next frame clears
+        # the screen first.
+        Drawn = Data.define(:body, :footer, :height, :cleared)
 
         # @param out [IO] the terminal
         # @param columns [#call] the columns of the terminal now, nil when it does not say
         def initialize(out, columns: -> { AethorKit::Logo::Capabilities.columns(out) })
           @out = out
           @columns = columns
-          @drawn = Drawn.new(body: nil, height: 0, cleared: false)
+          @drawn = Drawn.new(body: nil, footer: nil, height: 0, cleared: false)
+          # :idle, :writing, or :pending when a repaint was asked for while it was writing
+          @state = :idle
         end
 
         # @param body [String] the frame, without its footer
         # @param footer [String] the line under it
         # @return [void]
         def show(body, footer)
-          body == @drawn.body ? rewrite_footer(footer) : redraw(body, footer)
-          @out.flush
+          writing { body == @drawn.body ? rewrite_footer(footer) : redraw(body, footer) }
         end
 
         # Hides the cursor while the block draws, and shows it again however it ends.
@@ -63,20 +64,40 @@ module Aethor
           @out.flush
         end
 
-        # Draws the next frame whole, on a cleared screen: the terminal was resized, so the last frame may take other
-        # rows now.
+        # Draws the last frame again at once, on a cleared screen: the terminal was resized, so it may take other rows
+        # now. It can be called from a signal handler: asked while a frame is being written, it waits for that write to
+        # end. Before the first frame, that one clears the screen.
         #
         # @return [void]
-        def invalidate
-          @drawn = @drawn.with(body: nil, cleared: true)
+        def repaint
+          return @state = :pending unless @state == :idle
+
+          @drawn = @drawn.with(cleared: true)
+          redraw_last
         end
 
         private
 
+        def writing
+          @state = :writing
+          yield
+          @out.flush
+        ensure
+          pending = @state == :pending
+          @state = :idle
+          repaint if pending
+        end
+
+        def redraw_last
+          drawn = @drawn
+          body = drawn.body
+          writing { redraw(body, drawn.footer) } if body
+        end
+
         def redraw(body, footer)
           lines = [*body.lines(chomp: true), "", footer]
           @out.write("#{rewind}#{lines.map { |line| "#{line}#{Clear::LINE}\n" }.join}#{Clear::BELOW}")
-          @drawn = Drawn.new(body:, height: Rows.new(@columns.call).of(lines), cleared: false)
+          @drawn = Drawn.new(body:, footer:, height: Rows.new(@columns.call).of(lines), cleared: false)
         end
 
         # @return [String] what takes the cursor back to the top of the last frame: nothing before the first, the top
@@ -91,6 +112,7 @@ module Aethor
 
         def rewrite_footer(footer)
           @out.write("#{format(Cursor::UP, 1)}#{footer}#{Clear::LINE}\n")
+          @drawn = @drawn.with(footer:)
         end
 
         # The rows of the terminal some lines take, each at least one, a wider one as many as it wraps onto.
