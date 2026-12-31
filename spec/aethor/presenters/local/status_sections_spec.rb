@@ -5,7 +5,7 @@ require "aethor/presenters/local/status_sections"
 RSpec.describe Aethor::Presenters::Local::StatusSections do
   subject(:builder) { described_class.new(source, %w[STATUS IMAGE PORTS]) }
 
-  let(:services) { %w[cart core] }
+  let(:services) { %w[cart pay] }
   let(:targets) { [StatusTargets.edge, StatusTargets.docs] }
   let(:source) { described_class::Source.new(containers:, services:, targets:) }
 
@@ -27,11 +27,11 @@ RSpec.describe Aethor::Presenters::Local::StatusSections do
     end
 
     it "lists every service of the workspace by name, those without a container too" do
-      expect(rows(:workspace).map(&:name)).to eq(%w[cart core docs traefik])
+      expect(rows(:workspace).map(&:name)).to eq(%w[cart docs pay traefik])
     end
 
     it "says a service has no container yet" do
-      expect(status_of("core")).to eq("Not created")
+      expect(status_of("pay")).to eq("Not created")
     end
 
     it "merges a target into the row of its Compose service" do

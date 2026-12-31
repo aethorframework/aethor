@@ -26,14 +26,14 @@ RSpec.describe Aethor::Presenters::Local::StatusRow do
   end
 
   describe ".not_created" do
-    subject(:row) { described_class.not_created("core", titles) }
+    subject(:row) { described_class.not_created("pay", titles) }
 
     it "says the service has no container yet" do
       expect(row.values(titles)).to eq(["Not created", "—", "—"])
     end
 
     it "keeps its led off" do
-      expect(row.label).to eq("○ core")
+      expect(row.label).to eq("○ pay")
     end
   end
 
@@ -84,19 +84,19 @@ RSpec.describe Aethor::Presenters::Local::StatusRow do
 
   describe "#role" do
     it "paints an off led in Fog" do
-      expect(described_class.not_created("core", titles).role).to eq(:muted)
+      expect(described_class.not_created("pay", titles).role).to eq(:muted)
     end
   end
 
   describe "#values" do
     it "leaves blank a column it has no cell for" do
-      expect(described_class.not_created("core", titles).values(%w[STATUS NAME])).to eq(["Not created", ""])
+      expect(described_class.not_created("pay", titles).values(%w[STATUS NAME])).to eq(["Not created", ""])
     end
   end
 
   describe "#grid_cells" do
     it "starts with its led and its name" do
-      expect(described_class.not_created("core", titles).grid_cells(%w[STATUS])).to eq(["○ core", "Not created"])
+      expect(described_class.not_created("pay", titles).grid_cells(%w[STATUS])).to eq(["○ pay", "Not created"])
     end
   end
 end

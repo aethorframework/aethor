@@ -33,42 +33,68 @@ module Aethor
           @render = render
           @timing = timing
           @screen = Screen.new(out)
-          @resized = false
+          @signals = Signals.new
         end
 
         # Draws frames until Ctrl+C.
         #
         # @return [void]
         def run
-          @screen.drawing { on_resize { loop { tick } } }
+          signals = @signals
+          @screen.drawing { signals.listening { tick until signals.stopped? } }
         rescue Interrupt
           nil
         end
 
-        private
+        # The signals a live view listens to while it draws: Ctrl+C (+INT+) stops it once the frame being read is done,
+        # so no command it runs is cut off in the middle, and a resize (+WINCH+) draws the next frame at once.
+        class Signals
+          def initialize
+            @stopped = false
+            @resized = false
+          end
 
-        # Notes a resize of the terminal while the block runs, then puts back what handled it before.
-        def on_resize
-          previous = Signal.trap("WINCH") { @resized = true }
-          yield
-        ensure
-          Signal.trap("WINCH", previous || "DEFAULT")
+          # Listens while the block runs, then puts back what handled the signals before.
+          #
+          # @yield
+          # @return [void]
+          def listening
+            previous = {
+              "INT" => Signal.trap("INT") { @stopped = true },
+              "WINCH" => Signal.trap("WINCH") { @resized = true },
+            }
+            yield
+          ensure
+            previous&.each { |signal, handler| Signal.trap(signal, handler || "DEFAULT") }
+          end
+
+          # @return [Boolean] whether Ctrl+C was pressed
+          def stopped? = @stopped
+
+          # @return [Boolean] whether the terminal was resized since the last time it was asked; asking clears it
+          def take_resize
+            resized = @resized
+            @resized = false
+            resized
+          end
+
+          # @return [Boolean] whether the wait for the next frame ends now
+          def interrupted? = @stopped || @resized
         end
 
+        private
+
         def tick
-          if @resized
-            @resized = false
-            @screen.invalidate
-          end
+          @screen.invalidate if @signals.take_resize
           @screen.show(@render.call, footer)
           wait
         end
 
-        # Sleeps until the next frame, or until the terminal is resized.
+        # Sleeps until the next frame, or until the terminal is resized or Ctrl+C is pressed.
         def wait
           timing = @timing
           (timing.interval / STEP).round.times do
-            break if @resized
+            break if @signals.interrupted?
 
             timing.sleeper.call(STEP)
           end

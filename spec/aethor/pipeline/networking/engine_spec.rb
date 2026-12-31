@@ -28,7 +28,7 @@ RSpec.describe Aethor::Pipeline::Networking::Engine do
 
   describe ".provision_tls" do
     before do
-      allow(networking::TlsPolicy).to receive(:from_graph).with(graph).and_return(policy)
+      allow(networking::TlsPolicy).to receive(:from_graph).and_return(policy)
     end
 
     context "without a TLS policy in the graph" do
@@ -50,10 +50,16 @@ RSpec.describe Aethor::Pipeline::Networking::Engine do
         expect(described_class.provision_tls(graph)).to be(true)
       end
 
+      it "names the hosts the ingress routes in the policy" do
+        described_class.provision_tls(graph, hosts: %w[cart.sample.localhost])
+        expect(networking::TlsPolicy).to have_received(:from_graph).with(graph, hosts: %w[cart.sample.localhost])
+      end
+
       it "passes the policy and the requested mode to the provisioner" do
         described_class.provision_tls(graph, tls: networking::TlsMode::TRUST)
         expect(networking::TlsProvisioner)
-          .to have_received(:provision).with(policy, tls: networking::TlsMode::TRUST)
+          .to have_received(:provision)
+          .with(policy, tls: networking::TlsMode::TRUST)
       end
     end
   end

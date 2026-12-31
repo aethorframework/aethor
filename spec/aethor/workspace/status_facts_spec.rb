@@ -5,9 +5,9 @@ require "aethor/workspace/status_facts"
 RSpec.describe Aethor::Workspace::StatusFacts do
   describe ".workspace_name" do
     it "is the name workspace.yml gives" do
-      metadata = Struct.new(:name).new("kataxna")
+      metadata = Struct.new(:name).new("acme")
       allow(Aethor::Pipeline::Pack::Workspace::Parser).to receive(:load).and_return(Struct.new(:metadata).new(metadata))
-      expect(described_class.workspace_name).to eq("kataxna")
+      expect(described_class.workspace_name).to eq("acme")
     end
 
     it "is the directory's name when workspace.yml cannot be read" do

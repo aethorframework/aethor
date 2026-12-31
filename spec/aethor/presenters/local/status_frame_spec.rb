@@ -23,7 +23,7 @@ RSpec.describe Aethor::Presenters::Local::StatusFrame do
 
   describe "#lines" do
     it "titles the frame with the workspace and its profile" do
-      expect(plain.first).to end_with(" · kataxna · default")
+      expect(plain.first).to end_with(" · acme · default")
     end
 
     it "gives the host's address" do
@@ -31,7 +31,7 @@ RSpec.describe Aethor::Presenters::Local::StatusFrame do
     end
 
     it "gives the workspace's" do
-      expect(plain[2]).to eq("   workspace  https://kataxna.localhost/")
+      expect(plain[2]).to eq("   workspace  https://acme.localhost/")
     end
 
     it "puts the host's table, then the workspace's, a blank line around each" do

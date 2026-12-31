@@ -7,7 +7,7 @@ require "aethor/presenters/local/status_row"
 module StatusRows
   ESCAPES = /\e\[[0-9;]*m/
   # The header of the workspace of the specs, but for the host's address.
-  HEADER = { workspace: "kataxna", profile: "default", workspace_url: "https://kataxna.localhost/" }.freeze
+  HEADER = { workspace: "acme", profile: "default", workspace_url: "https://acme.localhost/" }.freeze
   # The columns of a brief frame, after the first.
   TITLES = %w[STATUS IMAGE PORTS].freeze
 

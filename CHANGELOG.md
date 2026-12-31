@@ -1,13 +1,22 @@
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-31
+
 ### Changed
 
 - `aethor status` shows one frame. Its header gives aethor's version with the workspace and its profile, and the
-  addresses of the host and of the workspace's portal. Two tables follow with the same columns and a led on each
-  row: what the host runs for every workspace (only when an extension adds it) and the workspace, with every service
-  of `workspace.yml` and of the stack (`Not created` for one with no container yet). A line for each problem comes
-  last, with the command that fixes it (`… Run: aethor up`). The `ok  docker stack status` line and the lines after
-  the table (targets, portal, sites) are gone. `aethor status APP` shows the table of APP alone.
+  addresses of the host and of the workspace's portal (the portal's only while a container of the stack runs). Two
+  tables follow with the same columns and a led on each row: what the host runs for every workspace (only when an
+  extension adds it) and the workspace, with every service of `workspace.yml` and of the stack (`Not created` for one
+  with no container yet). A line for each problem comes last, with the command that fixes it (`… Run: aethor up`). The
+  `ok  docker stack status` line and the lines after the table (targets, portal, sites) are gone. `aethor status APP`
+  shows the table of APP alone.
+- The workspace's certificate names the domain and each host its ingress routes (the services' routes, the modules'
+  endpoints and the ingress dashboard, `Networking::IngressHosts`), not `*.<domain>`. A browser sends the requests of
+  a host over a connection it has open to another only when that connection's certificate names the host too, so with
+  the wildcard a host something in front of the workspace serves (an extension's, under the same domain) was asked
+  of the workspace's ingress, which answered `404 page not found`. The names stamp beside the certificate already
+  writes it again when a route is added or removed.
 - `aethor doctor` and `aethor status` say what is behind the render, with `aethor up` as the fix. Each render writes
   beside the Compose file a digest of what it is made from (`render-inputs.json`, `Pipeline::Runtime::RenderInputs`):
   `workspace.yml`, the profile and the variants, each `aethor.yml`, `aethor.lock`, `host.yml`, and the versions of
@@ -19,9 +28,10 @@
   checked). In `aethor status` a container behind has a red led, and each finding
   is a line under the tables.
 - In a terminal, `aethor status` follows the workspace: the frame is read again every 2 seconds and drawn in place
-  (`Cli::Live::View`), with `live · Ctrl+C · <time>` under it, until Ctrl+C, which leaves the last frame and exits
-  0. A resize of the terminal draws it again at once. `--static`, a pipe or a file, and `aethor status APP` print it
-  once, with the exit code as before.
+  (`Cli::Live::View`), with `live · Ctrl+C · <time>` under it, until Ctrl+C, which leaves the last frame and exits 0;
+  Ctrl+C lets the frame being read finish, so no command of the runtime is cut off in the middle. A resize of the
+  terminal draws it again at once. `--static`, a pipe or a file, and `aethor status APP` print it once, with the exit
+  code as before.
 - A service built here shows `built <the first 8 of its image id>` in the table of the stack, not the whole id.
 - `Extensions::TargetReport` takes a `view` (`Extensions::TargetView`), all optional: the table of the target
   (`scope`, `:host` or `:workspace`), the Compose service it is (its row is merged into that one), the address the

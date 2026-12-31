@@ -16,16 +16,16 @@ RSpec.describe Aethor::Interactors::Steps::Stack::Frame do
   before do
     allow(Aethor::Pipeline::Runtime::PlatformStack).to receive(:status).with(output: :json).and_return(outcome)
     allow(facts).to receive_messages(
-      workspace_name: "kataxna",
+      workspace_name: "acme",
       profile: "default",
-      services: %w[cart core],
+      services: %w[cart pay],
       targets: [StatusTargets.edge],
       drifted: drifted,
       moved: [],
     )
     allow(Aethor::Interactors::Concerns::AppsPortalLink::Portal)
       .to receive(:url)
-      .and_return("https://kataxna.localhost/")
+      .and_return("https://acme.localhost/")
     allow(Aethor::Interactors::Steps::Stack::Status).to receive(:call!)
   end
 
@@ -36,7 +36,12 @@ RSpec.describe Aethor::Interactors::Steps::Stack::Frame do
 
     it "titles the frame with the workspace and its profile" do
       result
-      expect(plain.first).to end_with("kataxna · default")
+      expect(plain.first).to end_with("acme · default")
+    end
+
+    it "gives the address of the workspace while its stack runs" do
+      result
+      expect(plain[1]).to eq("   workspace  https://acme.localhost/")
     end
 
     it "shows the host's table and the workspace's" do
@@ -46,12 +51,21 @@ RSpec.describe Aethor::Interactors::Steps::Stack::Frame do
 
     it "lists a service that has no container yet" do
       result
-      expect(plain).to include(a_string_matching(/○ core\s+Not created/))
+      expect(plain).to include(a_string_matching(/○ pay\s+Not created/))
     end
 
     it "says the rest without the table of the stack" do
       result
       expect(Aethor::Interactors::Steps::Stack::Status).not_to have_received(:call!)
+    end
+  end
+
+  context "when nothing of the stack runs" do
+    let(:outcome) { [:ok, ComposeJson.container("cart", "Exited (0)", "State" => "exited").to_json] }
+
+    it "gives no address of the workspace, which nothing serves" do
+      result
+      expect(plain).not_to include(a_string_including("https://acme.localhost/"))
     end
   end
 
@@ -91,9 +105,9 @@ RSpec.describe Aethor::Interactors::Steps::Stack::Frame do
   context "when the runtime gives no JSON" do
     let(:outcome) { :unavailable }
 
-    it "shows the header alone" do
+    it "shows the title alone, with no address while nothing answers" do
       result
-      expect(plain.size).to eq(2)
+      expect(plain.size).to eq(1)
     end
 
     it "lets the table of the stack say why" do

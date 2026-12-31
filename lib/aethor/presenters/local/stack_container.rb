@@ -77,6 +77,9 @@ module Aethor
           end
         end
 
+        # @return [Boolean] whether it runs
+        def running? = state == "running"
+
         # @return [Symbol] the led of its row in +aethor status+: +:off+ while it is stopped, else the role of its state
         #   (+:ok+, +:warning+ or +:error+)
         def led = %w[exited created paused].include?(state) ? :off : status_role

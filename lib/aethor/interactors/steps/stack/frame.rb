@@ -47,12 +47,12 @@ module Aethor
               moved: facts.moved,
             )
             builder = Presenters::Local::StatusSections.new(source, titles)
-            say_lines(builder.sections, builder.problems)
+            say_lines(builder.sections, builder.problems, header(containers))
           end
 
-          def say_header = say_lines([], [])
+          def say_header = say_lines([], [], header([]))
 
-          def say_lines(sections, problems)
+          def say_lines(sections, problems, header)
             view = Presenters::Local::StatusFrame::View.new(
               shell:,
               width: AethorKit::Logo::Capabilities.columns($stdout),
@@ -61,12 +61,15 @@ module Aethor
             say(Presenters::Local::StatusFrame.new(header:, sections:, problems:, view:).lines.join("\n"))
           end
 
-          def header
+          # The portal answers only while a container of the stack runs, so the header gives its address only then.
+          #
+          # @param containers [Array<Presenters::Local::StackContainer>]
+          def header(containers)
             Presenters::Local::StatusFrame::Header.new(
               workspace: facts.workspace_name,
               profile: facts.profile,
               host_url: facts.host_url(targets),
-              workspace_url: Interactors::Concerns::AppsPortalLink::Portal.url,
+              workspace_url: (Interactors::Concerns::AppsPortalLink::Portal.url if containers.any?(&:running?)),
             )
           end
 

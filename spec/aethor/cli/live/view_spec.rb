@@ -59,4 +59,32 @@ RSpec.describe Aethor::Cli::Live::View do
       expect(out.string.scan(/A\e\[K/).size).to eq(2)
     end
   end
+
+  context "when Ctrl+C is pressed while a frame is read" do
+    let(:frames) { Array.new(5, "A\n") }
+    let(:sleeper) { ->(_seconds) { naps << :nap } }
+
+    def render
+      lambda do
+        Process.kill("INT", Process.pid) if naps.empty?
+        frames.shift
+      end
+    end
+
+    it "lets the frame finish and stops before the next" do
+      view.run
+      expect(out.string.scan(/A\e\[K/).size).to eq(1)
+    end
+
+    it "does not wait for the next frame" do
+      view.run
+      expect(naps).to eq([])
+    end
+
+    it "puts back what handled Ctrl+C before" do
+      handler = Signal.trap("INT", "DEFAULT")
+      view.run
+      expect(Signal.trap("INT", handler)).to eq("DEFAULT")
+    end
+  end
 end

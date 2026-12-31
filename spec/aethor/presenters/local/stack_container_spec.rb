@@ -68,6 +68,15 @@ RSpec.describe Aethor::Presenters::Local::StackContainer do
     expect(described_class.from_json(labelled).labels).to eq("a=1,b=2")
   end
 
+  describe "#running?" do
+    it { is_expected.to be_running }
+
+    it "is false for a service that exited" do
+      expect(described_class.from_json(ComposeJson.container("a", "Exited (0)", "State" => "exited")))
+        .not_to be_running
+    end
+  end
+
   describe "#led" do
     it "is the role of its state while it runs" do
       expect(container.led).to eq(:ok)

@@ -130,7 +130,6 @@ unmirrored:
   - lib/aethor/pipeline/networking/ingress_adapters.rb
   - lib/aethor/pipeline/networking/schema.rb
   - lib/aethor/pipeline/networking/service_discovery.rb
-  - lib/aethor/pipeline/networking/tls_policy.rb
   - lib/aethor/pipeline/observability/errors.rb
   - lib/aethor/pipeline/observability/metrics_wiring.rb
   - lib/aethor/pipeline/observability/schema.rb

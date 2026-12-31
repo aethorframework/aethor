@@ -617,6 +617,7 @@ lib/aethor/pipeline/networking/engine.rb
 lib/aethor/pipeline/networking/errors.rb
 lib/aethor/pipeline/networking/ingress_adapters.rb
 lib/aethor/pipeline/networking/ingress_host.rb
+lib/aethor/pipeline/networking/ingress_hosts.rb
 lib/aethor/pipeline/networking/ingress_networks.rb
 lib/aethor/pipeline/networking/ingress_plan.rb
 lib/aethor/pipeline/networking/ingress_tcp.rb

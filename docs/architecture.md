@@ -236,7 +236,7 @@ These points let an extension work with the workspace without private names. The
 |---|---|
 | Per-user state | `${XDG_STATE_HOME:-~/.local/state}/aethor/` |
 | Per-user data (the skills copy linked into each service) | `${XDG_DATA_HOME:-~/.local/share}/aethor/skills/` |
-| Rendered Compose files and TLS material | `render/` in the product root |
+| Rendered Compose files, what they were rendered from (`render-inputs.json`) and TLS material (a certificate for the domain and each host the ingress routes, not `*.<domain>`) | `render/` in the product root |
 | The pack | `.aethor/` in the product root |
 | Cloned services | `<product root>/<name>` |
 
