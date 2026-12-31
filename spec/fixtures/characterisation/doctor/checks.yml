@@ -18,6 +18,7 @@
 - compose
 - renamed_stacks
 - detached_containers
+- busy_ports
 - former_name_leftovers
 - workspace_clones
 - workspace_apps

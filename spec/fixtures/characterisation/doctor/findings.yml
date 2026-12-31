@@ -47,6 +47,9 @@ renamed_stacks:
 detached_containers:
 - ok
 - Every container of the stack is on its network
+busy_ports:
+- ok
+- No other container holds a port the stack publishes
 former_name_leftovers:
 - ok
 - Nothing is left of a former name of this workspace

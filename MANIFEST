@@ -122,6 +122,7 @@ config/locales/interactors/steps/workstation/install_tools/en.yml
 config/locales/interactors/steps/workstation/remove_leftovers/en.yml
 config/locales/interactors/steps/workstation/tools_batch/en.yml
 config/locales/interactors/steps/workstation/trust_ca/en.yml
+config/locales/pipeline/doctor/checks/busy_ports/en.yml
 config/locales/pipeline/doctor/checks/compose_artifact/en.yml
 config/locales/pipeline/doctor/checks/detached_containers/en.yml
 config/locales/pipeline/doctor/checks/discovery/en.yml
@@ -410,6 +411,7 @@ lib/aethor/interactors/concerns/compose_artifact.rb
 lib/aethor/interactors/concerns/compose_exec.rb
 lib/aethor/interactors/concerns/discovery_gate.rb
 lib/aethor/interactors/concerns/engine_ensure.rb
+lib/aethor/interactors/concerns/failure_reasons.rb
 lib/aethor/interactors/concerns/port_conflict_report.rb
 lib/aethor/interactors/concerns/previous_stack_retire.rb
 lib/aethor/interactors/concerns/reconcile_support.rb
@@ -509,6 +511,7 @@ lib/aethor/pipeline/capability_registry.rb
 lib/aethor/pipeline/doctor/README.md
 lib/aethor/pipeline/doctor/checks/README.md
 lib/aethor/pipeline/doctor/checks/base.rb
+lib/aethor/pipeline/doctor/checks/busy_ports.rb
 lib/aethor/pipeline/doctor/checks/compose_artifact.rb
 lib/aethor/pipeline/doctor/checks/detached_containers.rb
 lib/aethor/pipeline/doctor/checks/discovery.rb
@@ -790,6 +793,7 @@ lib/aethor/pipeline/runtime/discovery.rb
 lib/aethor/pipeline/runtime/engine.rb
 lib/aethor/pipeline/runtime/engine_result.rb
 lib/aethor/pipeline/runtime/errors.rb
+lib/aethor/pipeline/runtime/failure_report.rb
 lib/aethor/pipeline/runtime/host_hooks.rb
 lib/aethor/pipeline/runtime/image_availability.rb
 lib/aethor/pipeline/runtime/image_reference.rb

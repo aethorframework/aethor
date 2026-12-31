@@ -4,6 +4,7 @@ require_relative "../../base"
 require_relative "../../steps/stack/concerns/lifecycle"
 require_relative "../../steps/stack/concerns/staged_stack_restart"
 require_relative "../../concerns/apps_portal_link"
+require_relative "../../concerns/failure_reasons"
 require_relative "../../../pipeline/runtime/platform_stack"
 
 module Aethor
@@ -18,6 +19,7 @@ module Aethor
           include Interactors::Steps::Stack::Concerns::Lifecycle
           include Interactors::Steps::Stack::Concerns::StagedStackRestart
           include Interactors::Concerns::AppsPortalLink
+          include Interactors::Concerns::FailureReasons
 
           ACTION = :restart
           SCOPE = "interactors.commands.local.restart"
@@ -34,7 +36,12 @@ module Aethor
           def restart_stack(spinner)
             result = run_staged_restart(spinner)
             finish(spinner, result)
-            fail_reported(failure_error) if result == :failed
+            fail_restart if result == :failed
+          end
+
+          def fail_restart
+            report_failure_reasons
+            fail_reported(failure_error)
           end
         end
       end
