@@ -8,6 +8,16 @@
   of `workspace.yml` and of the stack (`Not created` for one with no container yet). A line for each problem comes
   last, with the command that fixes it (`… Run: aethor up`). The `ok  docker stack status` line and the lines after
   the table (targets, portal, sites) are gone. `aethor status APP` shows the table of APP alone.
+- `aethor doctor` and `aethor status` say what is behind the render, with `aethor up` as the fix. Each render writes
+  beside the Compose file a digest of what it is made from (`render-inputs.json`, `Pipeline::Runtime::RenderInputs`):
+  `workspace.yml`, the profile and the variants, each `aethor.yml`, `aethor.lock`, `host.yml`, and the versions of
+  aethor and of the extensions loaded; the render is behind when one of them moved since (`Checks::RenderDrift`). A
+  container is behind when the hash Compose labelled it with is not the one `compose config --hash` gives its service
+  now (`Checks::ContainerDrift`, `PlatformStack::ContainerDrift`); the hashes are read once per version of the
+  rendered file. Runtime adapters answer `config_hashes` and `config_hash_label`
+  (none by default; Docker's from `ComposeConfigHashes`; Podman's compose is not known to give them, so it is not
+  checked). In `aethor status` a container behind has a red led, and each finding
+  is a line under the tables.
 - In a terminal, `aethor status` follows the workspace: the frame is read again every 2 seconds and drawn in place
   (`Cli::Live::View`), with `live · Ctrl+C · <time>` under it, until Ctrl+C, which leaves the last frame and exits
   0. A resize of the terminal draws it again at once. `--static`, a pipe or a file, and `aethor status APP` print it

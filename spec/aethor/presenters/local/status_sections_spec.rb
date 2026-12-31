@@ -46,6 +46,14 @@ RSpec.describe Aethor::Presenters::Local::StatusSections do
       end
     end
 
+    context "with a container behind the render" do
+      let(:source) { described_class::Source.new(containers:, services:, targets:, drifted: %w[traefik]) }
+
+      it "turns the led of its row red" do
+        expect(rows(:workspace).find { |row| row.name == "traefik" }.led).to eq(:error)
+      end
+    end
+
     context "with a target whose service has no container" do
       let(:containers) { ComposeJson.stack.map { |data| StatusRows.container(data) } }
       let(:services) { %w[docs] }
@@ -59,6 +67,14 @@ RSpec.describe Aethor::Presenters::Local::StatusSections do
   describe "#problems" do
     it "has none while every target is healthy" do
       expect(builder.problems).to eq([])
+    end
+
+    context "with a container behind the render" do
+      let(:source) { described_class::Source.new(containers:, services:, targets:, drifted: %w[traefik]) }
+
+      it "says it as a problem" do
+        expect(builder.problems.map(&:text)).to eq(["traefik runs an older configuration"])
+      end
     end
 
     context "with a target that is not healthy" do

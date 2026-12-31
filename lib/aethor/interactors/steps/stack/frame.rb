@@ -39,7 +39,13 @@ module Aethor
           end
 
           def say_frame(containers)
-            source = Presenters::Local::StatusSections::Source.new(containers:, services: facts.services, targets:)
+            source = Presenters::Local::StatusSections::Source.new(
+              containers:,
+              services: facts.services,
+              targets:,
+              drifted: facts.drifted(containers),
+              moved: facts.moved,
+            )
             builder = Presenters::Local::StatusSections.new(source, titles)
             say_lines(builder.sections, builder.problems)
           end

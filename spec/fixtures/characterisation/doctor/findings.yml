@@ -41,6 +41,12 @@ images:
 compose:
 - ok
 - 'Not rendered yet: aethor up renders it'
+render_drift:
+- ok
+- The rendered stack is up to date with what it is made from
+container_drift:
+- ok
+- Every container runs the configuration the stack was rendered with
 renamed_stacks:
 - ok
 - No stack of a former name of this workspace is left

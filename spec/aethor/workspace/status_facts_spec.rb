@@ -64,4 +64,41 @@ RSpec.describe Aethor::Workspace::StatusFacts do
       expect(described_class.host_url([["docs", StatusTargets.report(url: "https://docs.localhost")]])).to be_nil
     end
   end
+
+  describe ".drifted" do
+    let(:drift) { Aethor::Pipeline::Runtime::PlatformStack::ContainerDrift }
+
+    before do
+      allow(drift).to receive(:hash_in).with("hash=old").and_return("old")
+    end
+
+    it "compares the hash of each container with the rendered file" do
+      allow(drift).to receive(:of_platform_stack).and_return(%w[cart])
+      described_class.drifted([Struct.new(:service, :labels).new("cart", "hash=old")])
+      expect(drift).to have_received(:of_platform_stack).with("cart" => "old")
+    end
+
+    it "is none when the runtime cannot be asked" do
+      allow(drift).to receive(:of_platform_stack).and_raise(Errno::ENOENT)
+      expect(described_class.drifted([])).to eq([])
+    end
+  end
+
+  describe ".moved" do
+    let(:path) { instance_double(Pathname, file?: true) }
+
+    before do
+      allow(Aethor::Pipeline::Runtime::Discovery).to receive(:default_compose_path).and_return(path)
+    end
+
+    it "names the inputs that moved since the render" do
+      allow(Aethor::Pipeline::Runtime::RenderInputs).to receive(:changed).with(path).and_return(%w[host.yml])
+      expect(described_class.moved).to eq(%w[host.yml])
+    end
+
+    it "is none while the stack is not rendered" do
+      allow(path).to receive(:file?).and_return(false)
+      expect(described_class.moved).to eq([])
+    end
+  end
 end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "status_frame"
+require_relative "status_problems"
 require_relative "status_row"
 
 module Aethor
@@ -8,12 +9,15 @@ module Aethor
     module Local
       # The tables and the problems of a frame of +aethor status+, from what the stack and the extensions say: the
       # host's targets in the host's table; in the workspace's, every container, each service that has none yet, and
-      # the workspace's targets (merged into the row of their Compose service when they name one); a problem for each
-      # target that is not healthy.
+      # the workspace's targets (merged into the row of their Compose service when they name one), a red led on a
+      # container behind the render; and the problems ({StatusProblems}).
       class StatusSections
         # What the frame is built from: the containers of the stack, the services the workspace and its stack have
-        # (with or without a container), and each target's name with its report.
-        Source = Data.define(:containers, :services, :targets)
+        # (with or without a container), each target's name with its report, and what is behind: the services whose
+        # container runs an older configuration (+drifted+) and the inputs that moved since the render (+moved+).
+        Source = Data.define(:containers, :services, :targets, :drifted, :moved) do
+          def initialize(drifted: [], moved: [], **) = super
+        end
 
         # @param source [Source]
         # @param titles [Array<String>] the columns after the first
@@ -30,10 +34,8 @@ module Aethor
           ]
         end
 
-        # @return [Array<StatusFrame::Problem>] one for each target that is not healthy
-        def problems
-          @source.targets.reject { |_, report| report.healthy }.map { |_, report| StatusFrame::Problem.of(report) }
-        end
+        # @return [Array<StatusFrame::Problem>] ({StatusProblems})
+        def problems = StatusProblems.new(@source).all
 
         private
 
@@ -47,7 +49,11 @@ module Aethor
         end
 
         def container_rows
-          @source.containers.map { |container| StatusRow.of_container(container, @titles).merged(by_service) }
+          drifted = @source.drifted
+          @source.containers.map do |container|
+            row = StatusRow.of_container(container, @titles).merged(by_service)
+            drifted.include?(row.name) ? row.with(led: :error) : row
+          end
         end
 
         # The workspace's targets that are not the Compose service of a row: a row of their own.

@@ -63,6 +63,11 @@ RSpec.describe Aethor::Presenters::Local::StackContainer do
     expect(described_class.from_json(built).image).to eq("built 866f684a")
   end
 
+  it "keeps its labels, which say the configuration it was created from" do
+    labelled = ComposeJson.container("cart", "Up", "Labels" => "a=1,b=2")
+    expect(described_class.from_json(labelled).labels).to eq("a=1,b=2")
+  end
+
   describe "#led" do
     it "is the role of its state while it runs" do
       expect(container.led).to eq(:ok)

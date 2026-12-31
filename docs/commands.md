@@ -200,6 +200,13 @@ release, the active profile and its modules), this machine
 ones of `workspace.yml` that are not cloned, their clones, what `aethorify` and `aethor.yml` say). One line per part, the problems under it, then the next
 steps, each once. `-v` prints every check with its id.
 
+The containers part also says what is behind the render (a warning, the next step `aethor up`): the render
+itself, when one of what it is made from moved since (`workspace.yml`, the profile and the variants, an
+`aethor.yml`, `aethor.lock`, `host.yml`, or the version of aethor or of an extension), and each container
+whose configuration hash (`com.docker.compose.config-hash`) is not the one the render gives its service
+now. A runtime whose Compose cannot say the hashes (Podman's) is not checked. `aethor status` shows the
+same: a red led on the row of the container and a line under the tables.
+
 `--fix` also lists what aethor can repair on this machine (install the missing host tools, start the
 container engine, write `aethor.lock`, trust the local HTTPS CA, for which the OS may ask for a
 password), asks once, applies it and checks again. `--yes` accepts. Upgrade host tools with your package

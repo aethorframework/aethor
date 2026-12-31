@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        render_drift:
+          ok: The rendered stack is up to date with what it is made from
+          found: "The rendered stack is older than %{inputs}"
+          fix:
+            action: aethor up
+            purpose: renders it again and starts what changed

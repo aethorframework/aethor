@@ -1,0 +1,8 @@
+# frozen_string_literal: true
+
+en:
+  presenters:
+    local:
+      status_problems:
+        render: "render is older than %{inputs}"
+        drifted: "%{service} runs an older configuration"

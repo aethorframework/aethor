@@ -5,8 +5,19 @@ require "i18n"
 module Aethor
   module Presenters
     module Local
-      # One container of +compose ps --format json+, as the columns of the status table show it.
-      StackContainer = Data.define(:name, :service, :image, :command, :created, :status, :state, :health, :ports) do
+      # One container of +compose ps --format json+, as the columns of the status table show it, with its labels.
+      StackContainer = Data.define(
+        :name,
+        :service,
+        :image,
+        :command,
+        :created,
+        :status,
+        :state,
+        :health,
+        :ports,
+        :labels,
+      ) do
         class << self
           # @param data [Hash] one container of the JSON
           # @return [StackContainer]
@@ -21,6 +32,7 @@ module Aethor
               state: data["State"].to_s,
               health: data["Health"].to_s,
               ports: ports(data["Publishers"]),
+              labels: data["Labels"],
             )
           end
 

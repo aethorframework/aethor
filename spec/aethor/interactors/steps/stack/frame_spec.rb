@@ -9,6 +9,7 @@ RSpec.describe Aethor::Interactors::Steps::Stack::Frame do
   let(:options) { {} }
   let(:outcome) { [:ok, ComposeJson.stack.map(&:to_json).join("\n")] }
   let(:facts) { Aethor::Workspace::StatusFacts }
+  let(:drifted) { [] }
 
   def plain = StatusRows.plain(shell.lines.join("\n").lines(chomp: true))
 
@@ -19,6 +20,8 @@ RSpec.describe Aethor::Interactors::Steps::Stack::Frame do
       profile: "default",
       services: %w[cart core],
       targets: [StatusTargets.edge],
+      drifted: drifted,
+      moved: [],
     )
     allow(Aethor::Interactors::Concerns::AppsPortalLink::Portal)
       .to receive(:url)
@@ -49,6 +52,15 @@ RSpec.describe Aethor::Interactors::Steps::Stack::Frame do
     it "says the rest without the table of the stack" do
       result
       expect(Aethor::Interactors::Steps::Stack::Status).not_to have_received(:call!)
+    end
+  end
+
+  context "with a container behind the render" do
+    let(:drifted) { %w[traefik] }
+
+    it "says it under the tables, with the command that fixes it" do
+      result
+      expect(plain.last).to eq("    outdated  traefik runs an older configuration. Run: aethor up")
     end
   end
 

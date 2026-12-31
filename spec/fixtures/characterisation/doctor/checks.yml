@@ -16,6 +16,8 @@
 - runtime
 - images
 - compose
+- render_drift
+- container_drift
 - renamed_stacks
 - detached_containers
 - busy_ports
