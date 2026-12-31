@@ -244,6 +244,10 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
       expect(placement(enabled: false, hints: { off: "turn it on" }).status_text).to eq("off: turn it on")
     end
 
+    it "names the Compose service that serves it" do
+      expect(placement.service).to eq("aethor_site_docs")
+    end
+
     it "has no chip text for a served site" do
       expect(placement.chip_text).to be_nil
     end
@@ -266,6 +270,20 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::StaticSites do
 
     it "gives the chip the state alone without a hint" do
       expect(placement(enabled: false).chip_text).to eq("off")
+    end
+  end
+
+  describe ".services" do
+    let(:entries) do
+      [
+        static_site(name: "api-docs", subdomain: "api"),
+        static_site(name: "blog", subdomain: "blog", directory: "/no/such/dir"),
+        static_site(name: "wiki", subdomain: "wiki", enabled: false),
+      ]
+    end
+
+    it "lists the services of the sites that are served" do
+      expect(described_class.services).to eq(["aethor_site_api_docs"])
     end
   end
 

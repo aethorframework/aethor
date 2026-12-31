@@ -3,6 +3,7 @@
 require "cgi"
 
 require_relative "portal_connection"
+require_relative "portal_lifecycle"
 require_relative "portal_utilities"
 require_relative "../../modules/registry"
 
@@ -45,33 +46,33 @@ module Aethor
           # +state+ is +:link+ (opens in a browser), +:copy+ (a value to copy), +:active+ (running,
           # nothing to open) or +:inactive+ (available, not in the profile). +description+ is the
           # one-line summary the adapter's own manifest declares; +fields+ are the connection
-          # settings of a +:copy+ card.
-          Card = Data.define(:capability, :module_name, :description, :state, :fields, :href, :check) do
+          # settings of a +:copy+ card. +lifecycle+ ({PortalLifecycle}) says whether a verb of the stack takes it.
+          Card = Data.define(:capability, :module_name, :description, :state, :fields, :href, :check, :lifecycle) do
             class << self
               # @param offer [Offer]
               # @return [Card] an available adapter the profile does not use
               def inactive(offer)
-                build(offer, NO_REACH, :inactive)
+                build(offer, NO_REACH, state: :inactive, lifecycle: PortalLifecycle.unmanaged(:not_provided))
               end
 
               # @param offer [Offer]
               # @param reach [Reach] how the running adapter is used
               # @return [Card]
               def running(offer, reach)
-                build(offer, reach, reach.state)
+                build(offer, reach, state: reach.state, lifecycle: PortalLifecycle.of_capability(offer))
               end
 
               private
 
-              def build(offer, reach, state)
+              def build(offer, reach, **status)
                 new(
                   capability: offer.capability,
                   module_name: offer.name,
                   description: offer.description,
-                  state:,
                   fields: reach.fields,
                   href: reach.href,
                   check: offer.check,
+                  **status,
                 )
               end
             end
@@ -87,6 +88,7 @@ module Aethor
                 adapter: copy.tool_name(module_name),
                 logo: logo.html(module_name),
                 state:, fields:, href:,
+                lifecycle: lifecycle.to_h,
                 **node(copy)
               }
             end

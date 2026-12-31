@@ -126,6 +126,18 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::PortalCapabilities do
       expect(view("redis").fetch(:details)).to eq([["Health check", "redis-cli ping"]])
     end
 
+    it "gives a running adapter the Compose service the verbs take" do
+      expect(view("postgres").fetch(:lifecycle)).to eq(service: "postgres", unmanaged: nil)
+    end
+
+    it "says an adapter whose module runs no container has no service" do
+      expect(view("mkcert").fetch(:lifecycle)).to eq(service: nil, unmanaged: :no_container)
+    end
+
+    it "says a capability no adapter provides is not provided" do
+      expect(view("grafana").fetch(:lifecycle)).to eq(service: nil, unmanaged: :not_provided)
+    end
+
     it "gives a capability no adapter provides its kind and icon as well" do
       expect(view("grafana")).to include(kind: "dashboards", icon: "grid", url: nil)
     end

@@ -19,6 +19,7 @@ require_relative "portal_capabilities"
 require_relative "portal_helpers"
 require_relative "portal_lanes"
 require_relative "portal_layouts"
+require_relative "portal_lifecycle"
 require_relative "portal_logo"
 require_relative "portal_model"
 require_relative "portal_services"
@@ -314,6 +315,7 @@ module Aethor
                 {
                   name: escape(site.display_name || site.name),
                   url: escape(placement.url),
+                  lifecycle: PortalLifecycle.of_site(placement).to_h,
                   host:,
                   description: escape(site.description),
                   status: placement.chip_text&.then { |text| escape(text) },
@@ -477,6 +479,7 @@ module Aethor
                   display_host: Copy.breakable(host),
                   description: Copy.escape(presentation.description),
                   role: SERVICES_ROLE,
+                  lifecycle: PortalLifecycle.of_application(entry).to_h,
                   **PortalServices.fields(entry, host, copy: Copy),
                 }
               end

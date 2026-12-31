@@ -5,14 +5,16 @@ require_relative "../../pipeline/graph/builder"
 require_relative "../../pipeline/modules/binder"
 require_relative "../../pipeline/modules/registry"
 require_relative "../../pipeline/rendering/compose_context"
+require_relative "../../pipeline/rendering/workspace_apps/static_sites"
 
 module Aethor
   module Workspace
     module Apps
       # Resolves the node a command that starts, stops, restarts or reads the logs of the stack names: a service of
-      # workspace.yml (see {AppResolver}), or a capability the stack runs, by its Compose service or by
-      # what it provides (+database+). A service of workspace.yml wins over a capability of the same name; a capability
-      # that several modules provide (+tracing+) is ambiguous until one of them is named.
+      # workspace.yml (see {AppResolver}), a capability the stack runs, by its Compose service or by
+      # what it provides (+database+), or the Compose service of a static site the stack serves
+      # (+aethor_site_<name>+). A service of workspace.yml wins over a capability of the same name;
+      # a capability that several modules provide (+tracing+) is ambiguous until one of them is named.
       class NodeResolver
         class << self
           # @param name [String, nil] the node, or nil to take the service of the checkout around +cwd+
@@ -24,8 +26,8 @@ module Aethor
             outcome == :unknown ? capability(name.to_s.strip, modules) : outcome
           end
 
-          # @return [Array<String>] the Compose services of the capabilities the stack runs
-          def services = modules.keys
+          # @return [Array<String>] the Compose services of the capabilities the stack runs and of the sites it serves
+          def services = modules.keys + sites
 
           # @param capability [String] what a module provides (+tracing+)
           # @return [Array<String>] the Compose services that provide it
@@ -42,13 +44,16 @@ module Aethor
           # @param stack [Hash{String => Array<String>}] see {#modules}
           # @return [Array(Symbol, String), Symbol]
           def capability(name, stack)
-            return [:ok, name] if stack.key?(name)
+            return [:ok, name] if stack.key?(name) || sites.include?(name)
 
             found = providers_in(stack, name)
             return :unknown if found.empty?
 
             found.one? ? [:ok, found.first] : :ambiguous_capability
           end
+
+          # @return [Array<String>] the Compose services of the static sites the stack serves
+          def sites = Pipeline::Rendering::WorkspaceApps::StaticSites.services
 
           # @return [Hash{String => Array<String>}] each Compose service of the stack and what its module provides
           def modules

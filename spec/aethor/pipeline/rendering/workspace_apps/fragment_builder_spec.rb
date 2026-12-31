@@ -170,6 +170,64 @@ RSpec.describe Aethor::Pipeline::Rendering::WorkspaceApps::FragmentBuilder do
     end
   end
 
+  describe Aethor::Pipeline::Rendering::WorkspaceApps::Candidate, ".reason" do
+    let(:path) { Dir.mktmpdir("service-reason-") }
+    let(:present) { true }
+
+    let(:repo) do
+      Struct
+        .new(:name, :absolute_path, :present?, :discovery_register?, :identity)
+        .new("cart", path, present, false, {})
+    end
+
+    def rails_checkout
+      FileUtils.touch(File.join(path, "Gemfile"))
+      FileUtils.mkdir_p(File.join(path, "config"))
+      FileUtils.touch(File.join(path, "config/application.rb"))
+    end
+
+    after do
+      FileUtils.remove_entry(path)
+    end
+
+    context "when the checkout is not cloned" do
+      let(:present) { false }
+
+      it { expect(described_class.reason(repo)).to eq(:not_cloned) }
+    end
+
+    context "when it is not a Rails application" do
+      it { expect(described_class.reason(repo)).to eq(:not_rails) }
+    end
+
+    context "when its aethor.yml is invalid" do
+      before do
+        rails_checkout
+        data = "apiVersion: aethorframework.org/v1\nkind: Service\nmetadata: { name: cart }\nspec: { runtime: node }\n"
+        File.write(File.join(path, "aethor.yml"), data)
+      end
+
+      it { expect(described_class.reason(repo)).to eq(:invalid_manifest) }
+    end
+
+    context "when it lacks its development image" do
+      before do
+        rails_checkout
+      end
+
+      it { expect(described_class.reason(repo)).to eq(:missing_build_file) }
+    end
+
+    context "when it can be rendered" do
+      before do
+        rails_checkout
+        FileUtils.touch(File.join(path, "Dockerfile.dev"))
+      end
+
+      it { expect(described_class.reason(repo)).to be_nil }
+    end
+  end
+
   describe Aethor::Pipeline::Rendering::WorkspaceApps::ComposeMerge do
     include_context "with a seeded pack"
 
