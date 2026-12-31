@@ -5,16 +5,16 @@ require "aethor/interactors/commands/local/status"
 RSpec.describe Aethor::Interactors::Commands::Local::Status do
   let(:discovery) { false }
 
+  def frame = Aethor::Interactors::Steps::Stack::Frame
+
   def status = Aethor::Interactors::Steps::Stack::Status
 
   def inspect_stage = Aethor::Interactors::Steps::Reconcile::Inspect
 
   def discover = Aethor::Interactors::Steps::Stack::Discover
 
-  def summary = Aethor::Interactors::Steps::Targets::Summary
-
   before do
-    [status, inspect_stage, discover, summary].each { |step| allow(step).to receive(:call!) }
+    [frame, status, inspect_stage, discover].each { |step| allow(step).to receive(:call!) }
     allow(Aethor::Interactors::Concerns::DiscoveryGate).to receive(:enabled?).and_return(discovery)
   end
 
@@ -23,23 +23,26 @@ RSpec.describe Aethor::Interactors::Commands::Local::Status do
       described_class.call(service: nil)
     end
 
-    it "prints the runtime status" do
-      expect(status).to have_received(:call!)
+    it "prints the frame of the workspace" do
+      expect(frame).to have_received(:call!)
     end
 
     it "does not print the observed resources" do
       expect(inspect_stage).not_to have_received(:call!)
     end
-
-    it "prints the summary of the extensions' targets" do
-      expect(summary).to have_received(:call!)
-    end
   end
 
   context "with one service" do
-    it "prints no target" do
+    before do
       described_class.call(service: "cart")
-      expect(summary).not_to have_received(:call!)
+    end
+
+    it "prints the table of that service" do
+      expect(status).to have_received(:call!)
+    end
+
+    it "prints no frame" do
+      expect(frame).not_to have_received(:call!)
     end
   end
 
@@ -73,9 +76,9 @@ RSpec.describe Aethor::Interactors::Commands::Local::Status do
     end
   end
 
-  context "when the status fails" do
+  context "when the frame fails" do
     before do
-      allow(status).to receive(:call!) { |context| context.fail!(error: "status failed") }
+      allow(frame).to receive(:call!) { |context| context.fail!(error: "status failed") }
     end
 
     it "does not print the observed resources" do

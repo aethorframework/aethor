@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+### Changed
+
+- `aethor status` shows one frame. Its header gives aethor's version with the workspace and its profile, and the
+  addresses of the host and of the workspace's portal. Two tables follow with the same columns and a led on each
+  row: what the host runs for every workspace (only when an extension adds it) and the workspace, with every service
+  of `workspace.yml` and of the stack (`Not created` for one with no container yet). A line for each problem comes
+  last, with the command that fixes it (`… Run: aethor up`). The `ok  docker stack status` line and the lines after
+  the table (targets, portal, sites) are gone. `aethor status APP` shows the table of APP alone.
+- A service built here shows `built <the first 8 of its image id>` in the table of the stack, not the whole id.
+- `Extensions::TargetReport` takes a `view` (`Extensions::TargetView`), all optional: the table of the target
+  (`scope`, `:host` or `:workspace`), the Compose service it is (its row is merged into that one), the address the
+  host offers (`url`), the cells of its row (`uptime`, `image`, `:process` for a process, `ports`) and the command
+  that fixes it (`fix`).
+
 ## [0.19.0] - 2026-12-31
 
 ### Added

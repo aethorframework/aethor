@@ -5,8 +5,9 @@ en:
         status:
           desc: Display runtime status
           long_desc: |-
-            Show the state, health, ports and uptime of every service and what extensions add, or
-            the detail of APP (exit 1 when an added one is not healthy). With -v, also the reconcile
+            Show the workspace, the host's and the workspace's addresses, a table of what the host
+            runs, a table of every service with a led for its state, and the problems with the
+            command that fixes each; or the detail of APP (exit 1 when an added one is not healthy). With -v, also the reconcile
             target, each resource and the %{discovery} catalog.
           examples:
             - aethor status

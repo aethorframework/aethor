@@ -5,6 +5,29 @@ require_relative "errors"
 
 module Aethor
   module Extensions
+    # Where +aethor status+ shows a target: the table of the host or the workspace's.
+    TARGET_SCOPES = %i[host workspace].freeze
+
+    # How +aethor status+ shows a target, all optional: in which table (+scope+: +:host+ for what runs once for every
+    # workspace, +:workspace+ for a part of this one), the Compose service it is (+service+: its row is merged into
+    # that service's), the address the host's targets offer (+url+, the +host+ line of the header), the cells of its
+    # row when it has no Compose service (+uptime+, +image+, +ports+; +process+ when it runs as a process and not a
+    # container) and the command that fixes it when it is not healthy (+fix+).
+    TargetView = Data.define(:scope, :service, :url, :uptime, :image, :ports, :fix) do
+      # @param scope [Symbol] +:host+ or +:workspace+
+      # @param cells [Hash] +service+, +url+, +uptime+, +image+ (+:process+ for a process), +ports+ and +fix+, nil
+      #   when it does not say
+      # @raise [Error] for a scope that is not one of {TARGET_SCOPES}
+      def initialize(scope: :workspace, **cells)
+        raise Error, "invalid target scope #{scope.inspect}" unless TARGET_SCOPES.include?(scope)
+
+        super(scope:, **members.drop(1).to_h { |member| [member, cells[member]] })
+      end
+
+      # @return [Boolean] whether it runs once for the host and not for this workspace
+      def host? = scope == :host
+    end
+
     # What a target says about itself: a state word, one line for +aethor status+, the lines of its detail, and
     # whether it is healthy (+aethor status NAME+ exits 1 when it is not).
     #
@@ -12,12 +35,14 @@ module Aethor
     # @!attribute summary [String]
     # @!attribute healthy [Boolean]
     # @!attribute details [Array<String>]
-    TargetReport = Data.define(:state, :summary, :healthy, :details) do
+    # @!attribute view [TargetView] how +aethor status+ shows it
+    TargetReport = Data.define(:state, :summary, :healthy, :details, :view) do
       # @param state [Symbol]
       # @param summary [String]
       # @param healthy [Boolean]
       # @param details [Array<String>]
-      def initialize(state:, summary:, healthy:, details: [])
+      # @param view [TargetView]
+      def initialize(state:, summary:, healthy:, details: [], view: TargetView.new)
         super
       end
 

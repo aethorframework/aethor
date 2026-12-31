@@ -182,6 +182,9 @@ config/locales/presenters/guidance/stack/en.yml
 config/locales/presenters/guidance/tls_ca/en.yml
 config/locales/presenters/init/en.yml
 config/locales/presenters/local/profile_catalog/en.yml
+config/locales/presenters/local/stack_container/en.yml
+config/locales/presenters/local/status_frame/en.yml
+config/locales/presenters/local/status_row/en.yml
 config/locales/presenters/report/steps/en.yml
 config/locales/support/kit/en.yml
 config/locales/support/validation/optional_facet/en.yml
@@ -471,6 +474,7 @@ lib/aethor/interactors/steps/stack/concerns/README.md
 lib/aethor/interactors/steps/stack/concerns/lifecycle.rb
 lib/aethor/interactors/steps/stack/concerns/staged_stack_restart.rb
 lib/aethor/interactors/steps/stack/discover.rb
+lib/aethor/interactors/steps/stack/frame.rb
 lib/aethor/interactors/steps/stack/refresh.rb
 lib/aethor/interactors/steps/stack/remove_service.rb
 lib/aethor/interactors/steps/stack/soft_purge.rb
@@ -480,7 +484,6 @@ lib/aethor/interactors/steps/stack/status.rb
 lib/aethor/interactors/steps/targets/README.md
 lib/aethor/interactors/steps/targets/detail.rb
 lib/aethor/interactors/steps/targets/rebuild.rb
-lib/aethor/interactors/steps/targets/summary.rb
 lib/aethor/interactors/steps/workspace/README.md
 lib/aethor/interactors/steps/workspace/append_repository.rb
 lib/aethor/interactors/steps/workspace/declare_repositories.rb
@@ -840,6 +843,10 @@ lib/aethor/presenters/local/stack_grid.rb
 lib/aethor/presenters/local/stack_layout.rb
 lib/aethor/presenters/local/stack_services.rb
 lib/aethor/presenters/local/stack_table.rb
+lib/aethor/presenters/local/status_frame.rb
+lib/aethor/presenters/local/status_row.rb
+lib/aethor/presenters/local/status_sections.rb
+lib/aethor/presenters/local/status_table.rb
 lib/aethor/presenters/report/README.md
 lib/aethor/presenters/report/steps.rb
 lib/aethor/support/README.md
@@ -922,6 +929,7 @@ lib/aethor/workspace/repositories/repository_installer.rb
 lib/aethor/workspace/skills/README.md
 lib/aethor/workspace/skills/skills_link.rb
 lib/aethor/workspace/skills/skills_source.rb
+lib/aethor/workspace/status_facts.rb
 modules/consul/module.yml
 modules/grafana/module.yml
 modules/jaeger/module.yml

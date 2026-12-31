@@ -1,0 +1,9 @@
+# frozen_string_literal: true
+
+en:
+  presenters:
+    local:
+      status_row:
+        not_created: "Not created"
+        process: "N/A - Process"
+        none: "—"

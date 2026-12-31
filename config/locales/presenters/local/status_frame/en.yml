@@ -1,0 +1,12 @@
+# frozen_string_literal: true
+
+en:
+  presenters:
+    local:
+      status_frame:
+        host: "host"
+        workspace: "workspace"
+        sections:
+          host: "HOST"
+          workspace: "WORKSPACE"
+        problem: "%{text}. Run: %{command}"

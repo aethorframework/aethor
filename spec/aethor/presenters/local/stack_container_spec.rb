@@ -53,4 +53,28 @@ RSpec.describe Aethor::Presenters::Local::StackContainer do
     exited = ComposeJson.container("a", "Exited (1)", "State" => "exited")
     expect(described_class.from_json(exited).roles(%w[STATUS])).to eq(%i[error])
   end
+
+  it "keeps the name and tag of a pulled image" do
+    expect(container.image).to eq("image-traefik")
+  end
+
+  it "shows an image built here by the first 8 of its id" do
+    built = ComposeJson.container("cart", "Up", "Image" => "sha256:866f684ad6672b108ee4d812475d12a6")
+    expect(described_class.from_json(built).image).to eq("built 866f684a")
+  end
+
+  describe "#led" do
+    it "is the role of its state while it runs" do
+      expect(container.led).to eq(:ok)
+    end
+
+    it "is off for a service that exited" do
+      expect(described_class.from_json(ComposeJson.container("a", "Exited (0)", "State" => "exited")).led).to eq(:off)
+    end
+
+    it "is coral for a service that restarts" do
+      expect(described_class.from_json(ComposeJson.container("a", "Restarting", "State" => "restarting")).led)
+        .to eq(:error)
+    end
+  end
 end

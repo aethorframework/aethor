@@ -110,7 +110,7 @@ Renders the Compose stack and starts every service, then applies the reconcile p
 pending migrations and image roll-outs. With APP, starts only that service, without the plan. Without
 APP, inside a service checkout, that service is started instead of the whole stack. It starts only the
 services that have a clone: a service of `workspace.yml` that is not cloned is named in a warning at the
-end (`aethor init` clones it), then the URL of the apps portal. `aethor restart` ends with the portal URL too, and so does `aethor status` when the stack runs.
+end (`aethor init` clones it), then the URL of the apps portal. `aethor restart` ends with the portal URL too; `aethor status` shows it in its header.
 
 ### `aethor down [APP]` and `aethor restart [APP]`
 
@@ -124,8 +124,13 @@ exists, as `aethor doctor` reports.
 
 ### `aethor status [APP]`
 
-The running state, health, ports, uptime, runtime adapter and container ids of the stack, or of APP.
-The current directory is not used to infer APP. With `-v` and no APP it also prints the reconcile
+Without APP, one frame: a header with aethor's version, the workspace and its profile, and the addresses
+of the host and of the workspace's portal; then a table of what the host runs for every workspace (only
+when an extension adds it) and a table of the workspace, a led on each row, with every service of
+`workspace.yml` and of the stack (`Not created` for one with no container yet); then a line for each
+problem with the command that fixes it (`Run: aethor up`). A service built here shows `built` and the
+first 8 of its image id. With APP, the table of that service alone. The current directory is not used
+to infer APP. With `-v` the tables show every column, and without APP it also prints the reconcile
 target, the observed state of each resource and the service catalog of the discovery module when
 discovery is on.
 
