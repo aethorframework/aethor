@@ -53,4 +53,10 @@ RSpec.describe Aethor::Interactors::Commands::Local::Up do
       expect(apply).not_to have_received(:call!)
     end
   end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { described_class.call(service: nil) } }
+    let(:writer) { start }
+    let(:write) { :call! }
+  end
 end

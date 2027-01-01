@@ -3,6 +3,7 @@
 require_relative "../../base"
 require_relative "../../../pipeline/reconcile/engine"
 require_relative "../../../pipeline/reconcile/errors"
+require_relative "../../concerns/holds_workspace_lock"
 require_relative "../../concerns/reconcile_support"
 
 module Aethor
@@ -14,13 +15,14 @@ module Aethor
         # nothing to apply unless +-v+ is set.
         class Apply < ::Aethor::Interactors::Base
           include Interactors::Concerns::ReconcileSupport
+          include Interactors::Concerns::HoldsWorkspaceLock
 
           SCOPE = "interactors.steps.reconcile.apply"
 
           # @return [void]
           def call
             target = local_target!
-            announce(target, TargetResources.apply(target))
+            holding_workspace { announce(target, TargetResources.apply(target)) }
           rescue Pipeline::Reconcile::Error => error
             context.fail!(error: error.message)
           end

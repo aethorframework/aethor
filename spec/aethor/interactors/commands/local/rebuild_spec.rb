@@ -73,4 +73,10 @@ RSpec.describe Aethor::Interactors::Commands::Local::Rebuild do
   it "fails when compose does not list the service" do
     expect(run("other").error).to eq("compose service other not found")
   end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { run } }
+    let(:writer) { engine }
+    let(:write) { :execute_defaults }
+  end
 end

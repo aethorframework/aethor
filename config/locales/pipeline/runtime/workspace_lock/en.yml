@@ -1,0 +1,5 @@
+en:
+  pipeline:
+    runtime:
+      workspace_lock:
+        held: "Another verb is changing this workspace: %{command} (pid %{pid}). Run this one when it ends."

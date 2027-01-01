@@ -179,6 +179,7 @@ config/locales/pipeline/rendering/workspace_apps/portal_lanes/en.yml
 config/locales/pipeline/rendering/workspace_apps/static_sites/en.yml
 config/locales/pipeline/runtime/availability/en.yml
 config/locales/pipeline/runtime/compose_project_name/en.yml
+config/locales/pipeline/runtime/workspace_lock/en.yml
 config/locales/presenters/doctor/en.yml
 config/locales/presenters/guidance/runtime_trust/en.yml
 config/locales/presenters/guidance/stack/en.yml
@@ -425,6 +426,7 @@ lib/aethor/interactors/concerns/compose_exec.rb
 lib/aethor/interactors/concerns/discovery_gate.rb
 lib/aethor/interactors/concerns/engine_ensure.rb
 lib/aethor/interactors/concerns/failure_reasons.rb
+lib/aethor/interactors/concerns/holds_workspace_lock.rb
 lib/aethor/interactors/concerns/port_conflict_report.rb
 lib/aethor/interactors/concerns/previous_stack_retire.rb
 lib/aethor/interactors/concerns/reconcile_support.rb
@@ -836,6 +838,7 @@ lib/aethor/pipeline/runtime/requests.rb
 lib/aethor/pipeline/runtime/result.rb
 lib/aethor/pipeline/runtime/schema.rb
 lib/aethor/pipeline/runtime/start_report.rb
+lib/aethor/pipeline/runtime/workspace_lock.rb
 lib/aethor/presenters/README.md
 lib/aethor/presenters/doctor.rb
 lib/aethor/presenters/doctor/README.md
