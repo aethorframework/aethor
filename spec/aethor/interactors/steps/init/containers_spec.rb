@@ -29,4 +29,16 @@ RSpec.describe Aethor::Interactors::Steps::Init::Containers do
   it "says when they did not" do
     expect(summary).to eq("not started")
   end
+
+  context "when the workspace exists" do
+    before do
+      allow(Aethor::Pipeline::ProductRoot).to receive(:pack?).and_return(true)
+      allow(Aethor::Pipeline::Runtime::WorkspaceLock).to receive(:hold).and_yield
+      summary
+    end
+
+    it "asks what it asks without the workspace lock held" do
+      expect(Aethor::Pipeline::Runtime::WorkspaceLock).not_to have_received(:hold)
+    end
+  end
 end

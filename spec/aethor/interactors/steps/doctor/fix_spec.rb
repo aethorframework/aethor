@@ -16,6 +16,7 @@ RSpec.describe Aethor::Interactors::Steps::Doctor::Fix do
     allow(Aethor::Pipeline::ProductRoot).to receive(:pack?).and_return(true)
     allow(Aethor::Pipeline::Doctor::Engine).to receive(:run).and_return(before_fix, after_fix)
     allow(repair).to receive(:call!)
+    allow(Aethor::Pipeline::Runtime::WorkspaceLock).to receive(:hold).and_yield
     allow(Aethor::Pipeline::Doctor::FirstSteps).to receive(:stage).and_return(:up)
   end
 
@@ -97,5 +98,29 @@ RSpec.describe Aethor::Interactors::Steps::Doctor::Fix do
     it "fails" do
       expect(result).to be_failure
     end
+  end
+
+  context "when another verb holds the workspace lock" do
+    before do
+      holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(pid: 4242, command: "aethor sync", since: nil)
+      allow(Aethor::Pipeline::Runtime::WorkspaceLock)
+        .to receive(:hold)
+        .and_raise(Aethor::Pipeline::Runtime::WorkspaceLock::Held.new(holder))
+      result
+    end
+
+    it "has asked for the repairs already" do
+      expect(consent).to have_received(:apply_repairs)
+    end
+
+    it "repairs nothing" do
+      expect(repair).not_to have_received(:call!)
+    end
+  end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { result } }
+    let(:writer) { repair }
+    let(:write) { :call! }
   end
 end

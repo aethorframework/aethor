@@ -57,4 +57,14 @@ RSpec.describe Aethor::Interactors::Steps::Init::Phase do
     bare = Class.new(described_class) { const_set(:SCOPE, "interactors.steps.init.workspace") }
     expect { bare.call(shell:, init_report: report) }.to raise_error(NotImplementedError)
   end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { result } }
+    let(:writer) { step }
+    let(:write) { :call! }
+
+    before do
+      allow(step).to receive(:call!)
+    end
+  end
 end

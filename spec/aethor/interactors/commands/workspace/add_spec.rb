@@ -31,6 +31,14 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Add do
     end
   end
 
+  context "with an existing repository and the workspace in use" do
+    it_behaves_like "a verb that holds the workspace lock" do
+      let(:act) { -> { described_class.call(existing: true) } }
+      let(:writer) { append }
+      let(:write) { :call! }
+    end
+  end
+
   context "with a new service" do
     before do
       described_class.call(existing: false)
