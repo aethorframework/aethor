@@ -6,6 +6,7 @@ require "yaml"
 require_relative "../../../extensions"
 require_relative "../../gateway/wiring"
 require_relative "../../networking/engine"
+require_relative "../../networking/ingress_hosts"
 require_relative "../../networking/ingress_tcp"
 require_relative "../../runtime/platform_stack/runtime_probe"
 require_relative "../../observability/engine"
@@ -63,10 +64,20 @@ module Aethor
           # @return [Hash]
           def wire_platform_facets(merged, context)
             graph = module_binding.graph
-            Networking::Engine.provision_tls(graph, tls:) if tls.provision?
+            provision_tls(merged, graph) if tls.provision?
             merged = wire_ingress(merged, graph, context)
             merged = Observability::Engine.wire_compose(compose: merged, graph:)
             Credentials.wire_compose(compose: merged, credentials: context.view.credentials)
+          end
+
+          # The certificate of the workspace, for the hosts its ingress will route (before the routes are wired).
+          #
+          # @param merged [Hash]
+          # @param graph [Graph::Graph]
+          # @return [void]
+          def provision_tls(merged, graph)
+            hosts = Networking::IngressHosts.of(merged, graph:, registry: module_binding.registry)
+            Networking::Engine.provision_tls(graph, tls:, hosts:)
           end
 
           # @param merged [Hash]

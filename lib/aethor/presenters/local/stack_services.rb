@@ -31,6 +31,16 @@ module Aethor
             containers && (containers.empty? ? "" : new(containers, view).render)
           end
 
+          # @param outcome [Array(Symbol, String), Symbol] what the stack's status gave: +[:ok, output]+, +:missing+
+          #   (nothing rendered yet) or why it gave nothing
+          # @return [Array<StackContainer>, nil] its containers; none while nothing is rendered; nil when it has no
+          #   JSON of them
+          def containers_of(outcome)
+            return [] if outcome == :missing
+
+            parse(outcome.last) if outcome.is_a?(Array)
+          end
+
           # @return [Array<StackContainer>, nil] the containers of +output+; nil when it is not their JSON
           def parse(output)
             documents(output.to_s.strip).map { |data| StackContainer.from_json(data) }

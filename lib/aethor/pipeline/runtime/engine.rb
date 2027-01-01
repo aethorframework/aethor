@@ -9,6 +9,7 @@ require_relative "../rendering/engine"
 require_relative "discovery"
 require_relative "errors"
 require_relative "registry"
+require_relative "render_inputs"
 require_relative "render_plan"
 require_relative "requests"
 
@@ -120,12 +121,15 @@ module Aethor
             Discovery.resolve_compose_artifact(path: artifact.path)
           end
 
+          # Writes the Compose file and, beside it, what it was made from ({RenderInputs}).
+          #
           # @param artifact [Rendering::Artifact]
           # @return [void]
           def persist!(artifact)
             output_path = Pathname(artifact.path)
             output_path.dirname.mkpath
             output_path.write(artifact.content)
+            RenderInputs.record(output_path)
           end
         end
       end

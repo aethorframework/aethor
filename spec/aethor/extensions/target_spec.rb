@@ -57,5 +57,39 @@ RSpec.describe Aethor::Extensions::Target do
     it "makes a yellow one when not" do
       expect(report.with(healthy: false).status_line).to eq([:running, "The edge runs", :yellow])
     end
+
+    it "is shown in the workspace's table by default" do
+      expect(report.view).to eq(Aethor::Extensions::TargetView.new)
+    end
+  end
+
+  describe Aethor::Extensions::TargetView do
+    subject(:view) { described_class.new }
+
+    it "belongs to the workspace by default" do
+      expect(view.scope).to eq(:workspace)
+    end
+
+    it "says nothing of its row by default" do
+      expect(view.to_h.except(:scope).values).to all(be_nil)
+    end
+
+    it "keeps the cells it is given" do
+      expect(described_class.new(scope: :host, image: :process, ports: "57535"))
+        .to have_attributes(scope: :host, image: :process, ports: "57535")
+    end
+
+    it "refuses a scope that is not the host's or the workspace's" do
+      expect { described_class.new(scope: :cluster) }
+        .to raise_error(Aethor::Extensions::Error, /invalid target scope :cluster/)
+    end
+
+    describe "#host?" do
+      it { is_expected.not_to be_host }
+
+      it "is true for the host's scope" do
+        expect(described_class.new(scope: :host)).to be_host
+      end
+    end
   end
 end

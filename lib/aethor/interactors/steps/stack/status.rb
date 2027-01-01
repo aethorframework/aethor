@@ -10,7 +10,8 @@ module Aethor
   module Interactors
     module Steps
       module Stack
-        # Prints read-only compose status for the on-disk platform artifact.
+        # Prints the table of the stack (or of one of its services) for the on-disk platform artifact: what
+        # +aethor status NAME+ shows, and what {Frame} falls back to when the runtime gives no JSON.
         #
         # Unlike {Steps::Stack::Start}, never renders a missing compose file. A missing
         # artifact warns and succeeds; unavailable runtime or compose failure fails.
@@ -47,7 +48,6 @@ module Aethor
           end
 
           def print_status(output)
-            say_status(:ok, translate(:header, name: Pipeline::Runtime::PlatformStack.runtime_name), :green)
             table = stack_table(output)
             say(table) unless table.empty?
           end

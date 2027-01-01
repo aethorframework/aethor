@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../pipeline/runtime/adapter"
+require_relative "compose_config_hashes"
 require_relative "../../support/process_runner"
 require_relative "docker_hub"
 
@@ -9,6 +10,8 @@ module Aethor
     module Runtime
       # Docker runtime adapter; engine + compose availability live in nested dependents.
       class Docker < Pipeline::Runtime::Adapter
+        extend ComposeConfigHashes
+
         class << self
           # @return [Symbol]
           def runtime_id

@@ -66,6 +66,15 @@ module Aethor
         # @return [Array<String>] the Compose file names it reads in a service's checkout, in order
         def compose_files = COMPOSE_FILES
 
+        # @param _artifact_path [String, Pathname] a Compose file
+        # @return [Hash{String => String}, nil] the hash of each service's configuration, as the runtime labels the
+        #   containers it creates from it; nil when it cannot say, so drift is not checked
+        def config_hashes(_artifact_path) = nil
+
+        # @return [String, nil] the label of a container that holds the hash of the configuration it was created from;
+        #   nil when the runtime has none
+        def config_hash_label = nil
+
         # @return [ImageRegistry, nil] where it pulls an image whose name has no registry
         def image_registry = nil
 

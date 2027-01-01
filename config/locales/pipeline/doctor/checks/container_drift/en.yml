@@ -1,0 +1,10 @@
+en:
+  pipeline:
+    doctor:
+      checks:
+        container_drift:
+          ok: Every container runs the configuration the stack was rendered with
+          found: "Containers run an older configuration than the rendered stack gives them: %{services}"
+          fix:
+            action: aethor up
+            purpose: creates them again with their configuration

@@ -16,6 +16,10 @@ RSpec.describe Aethor::Adapters::Runtime::Podman do
     expect(described_class.compose_files).to include("podman-compose.yaml", "docker-compose.yml")
   end
 
+  it "cannot say the hashes of a Compose file, so drift is not checked" do
+    expect(described_class.config_hashes("/w/render/compose.yml")).to be_nil
+  end
+
   it "prunes nothing" do
     expect(described_class.prune_build_history).to eq(:skipped)
   end

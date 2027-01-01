@@ -1,10 +1,23 @@
 # frozen_string_literal: true
 
+require "i18n"
+
 module Aethor
   module Presenters
     module Local
-      # One container of +compose ps --format json+, as the columns of the status table show it.
-      StackContainer = Data.define(:name, :service, :image, :command, :created, :status, :state, :health, :ports) do
+      # One container of +compose ps --format json+, as the columns of the status table show it, with its labels.
+      StackContainer = Data.define(
+        :name,
+        :service,
+        :image,
+        :command,
+        :created,
+        :status,
+        :state,
+        :health,
+        :ports,
+        :labels,
+      ) do
         class << self
           # @param data [Hash] one container of the JSON
           # @return [StackContainer]
@@ -12,14 +25,22 @@ module Aethor
             new(
               name: data["Name"].to_s,
               service: data["Service"].to_s,
-              image: data["Image"].to_s,
+              image: image_label(data["Image"].to_s),
               command: data["Command"].to_s.delete_prefix('"').delete_suffix('"'),
               created: (data["RunningFor"] || data["CreatedAt"]).to_s,
               status: data["Status"].to_s,
               state: data["State"].to_s,
               health: data["Health"].to_s,
               ports: ports(data["Publishers"]),
+              labels: data["Labels"],
             )
+          end
+
+          # @param image [String] the image of a container: a name and tag, or +sha256:<id>+ for one built here
+          # @return [String] the name and tag as they are; +built <the first 8 of the id>+ for a local build
+          def image_label(image)
+            id = image.delete_prefix("sha256:")
+            id == image ? image : I18n.t("presenters.local.stack_container.built", id: id[0, 8])
           end
 
           private
@@ -55,6 +76,13 @@ module Aethor
             end
           end
         end
+
+        # @return [Boolean] whether it runs
+        def running? = state == "running"
+
+        # @return [Symbol] the led of its row in +aethor status+: +:off+ while it is stopped, else the role of its state
+        #   (+:ok+, +:warning+ or +:error+)
+        def led = %w[exited created paused].include?(state) ? :off : status_role
 
         private
 

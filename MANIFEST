@@ -54,6 +54,7 @@ config/locales/cli/commands/workspace/remove/en.yml
 config/locales/cli/commands/workspace/sync/en.yml
 config/locales/cli/concerns/resolves_package_manager/en.yml
 config/locales/cli/concerns/resolves_repairs/en.yml
+config/locales/cli/live/view/en.yml
 config/locales/cli/namespace/en.yml
 config/locales/interactors/commands/app/debug/en.yml
 config/locales/interactors/commands/app/exec/en.yml
@@ -124,6 +125,7 @@ config/locales/interactors/steps/workstation/tools_batch/en.yml
 config/locales/interactors/steps/workstation/trust_ca/en.yml
 config/locales/pipeline/doctor/checks/busy_ports/en.yml
 config/locales/pipeline/doctor/checks/compose_artifact/en.yml
+config/locales/pipeline/doctor/checks/container_drift/en.yml
 config/locales/pipeline/doctor/checks/detached_containers/en.yml
 config/locales/pipeline/doctor/checks/discovery/en.yml
 config/locales/pipeline/doctor/checks/former_name_leftovers/en.yml
@@ -139,6 +141,7 @@ config/locales/pipeline/doctor/checks/observability/en.yml
 config/locales/pipeline/doctor/checks/platform/en.yml
 config/locales/pipeline/doctor/checks/profile/en.yml
 config/locales/pipeline/doctor/checks/renamed_stacks/en.yml
+config/locales/pipeline/doctor/checks/render_drift/en.yml
 config/locales/pipeline/doctor/checks/resolution/en.yml
 config/locales/pipeline/doctor/checks/runtime/en.yml
 config/locales/pipeline/doctor/checks/tls_ca/en.yml
@@ -182,6 +185,11 @@ config/locales/presenters/guidance/stack/en.yml
 config/locales/presenters/guidance/tls_ca/en.yml
 config/locales/presenters/init/en.yml
 config/locales/presenters/local/profile_catalog/en.yml
+config/locales/presenters/local/stack_container/en.yml
+config/locales/presenters/local/status_frame/en.yml
+config/locales/presenters/local/status_problems/en.yml
+config/locales/presenters/local/status_row/en.yml
+config/locales/presenters/local/status_table/en.yml
 config/locales/presenters/report/steps/en.yml
 config/locales/support/kit/en.yml
 config/locales/support/validation/optional_facet/en.yml
@@ -248,6 +256,7 @@ lib/aethor/adapters/kind.rb
 lib/aethor/adapters/kinds.rb
 lib/aethor/adapters/registry.rb
 lib/aethor/adapters/runtime/README.md
+lib/aethor/adapters/runtime/compose_config_hashes.rb
 lib/aethor/adapters/runtime/docker.rb
 lib/aethor/adapters/runtime/docker/README.md
 lib/aethor/adapters/runtime/docker/build_history_pruner.rb
@@ -331,6 +340,10 @@ lib/aethor/cli/consent.rb
 lib/aethor/cli/group.rb
 lib/aethor/cli/helpers/README.md
 lib/aethor/cli/helpers/argv_normalizer.rb
+lib/aethor/cli/live/README.md
+lib/aethor/cli/live/captured_shell.rb
+lib/aethor/cli/live/screen.rb
+lib/aethor/cli/live/view.rb
 lib/aethor/cli/namespace.rb
 lib/aethor/cli/public_contract.rb
 lib/aethor/cli/target_lookup.rb
@@ -471,6 +484,7 @@ lib/aethor/interactors/steps/stack/concerns/README.md
 lib/aethor/interactors/steps/stack/concerns/lifecycle.rb
 lib/aethor/interactors/steps/stack/concerns/staged_stack_restart.rb
 lib/aethor/interactors/steps/stack/discover.rb
+lib/aethor/interactors/steps/stack/frame.rb
 lib/aethor/interactors/steps/stack/refresh.rb
 lib/aethor/interactors/steps/stack/remove_service.rb
 lib/aethor/interactors/steps/stack/soft_purge.rb
@@ -480,7 +494,6 @@ lib/aethor/interactors/steps/stack/status.rb
 lib/aethor/interactors/steps/targets/README.md
 lib/aethor/interactors/steps/targets/detail.rb
 lib/aethor/interactors/steps/targets/rebuild.rb
-lib/aethor/interactors/steps/targets/summary.rb
 lib/aethor/interactors/steps/workspace/README.md
 lib/aethor/interactors/steps/workspace/append_repository.rb
 lib/aethor/interactors/steps/workspace/declare_repositories.rb
@@ -513,6 +526,7 @@ lib/aethor/pipeline/doctor/checks/README.md
 lib/aethor/pipeline/doctor/checks/base.rb
 lib/aethor/pipeline/doctor/checks/busy_ports.rb
 lib/aethor/pipeline/doctor/checks/compose_artifact.rb
+lib/aethor/pipeline/doctor/checks/container_drift.rb
 lib/aethor/pipeline/doctor/checks/detached_containers.rb
 lib/aethor/pipeline/doctor/checks/discovery.rb
 lib/aethor/pipeline/doctor/checks/former_name_leftovers.rb
@@ -528,6 +542,7 @@ lib/aethor/pipeline/doctor/checks/observability.rb
 lib/aethor/pipeline/doctor/checks/platform.rb
 lib/aethor/pipeline/doctor/checks/profile.rb
 lib/aethor/pipeline/doctor/checks/renamed_stacks.rb
+lib/aethor/pipeline/doctor/checks/render_drift.rb
 lib/aethor/pipeline/doctor/checks/resolution.rb
 lib/aethor/pipeline/doctor/checks/runtime.rb
 lib/aethor/pipeline/doctor/checks/tls_ca.rb
@@ -602,6 +617,7 @@ lib/aethor/pipeline/networking/engine.rb
 lib/aethor/pipeline/networking/errors.rb
 lib/aethor/pipeline/networking/ingress_adapters.rb
 lib/aethor/pipeline/networking/ingress_host.rb
+lib/aethor/pipeline/networking/ingress_hosts.rb
 lib/aethor/pipeline/networking/ingress_networks.rb
 lib/aethor/pipeline/networking/ingress_plan.rb
 lib/aethor/pipeline/networking/ingress_tcp.rb
@@ -804,6 +820,7 @@ lib/aethor/pipeline/runtime/platform_stack.rb
 lib/aethor/pipeline/runtime/platform_stack/README.md
 lib/aethor/pipeline/runtime/platform_stack/compose_inspector.rb
 lib/aethor/pipeline/runtime/platform_stack/compose_purge.rb
+lib/aethor/pipeline/runtime/platform_stack/container_drift.rb
 lib/aethor/pipeline/runtime/platform_stack/detached_containers.rb
 lib/aethor/pipeline/runtime/platform_stack/image_digest.rb
 lib/aethor/pipeline/runtime/platform_stack/leftovers.rb
@@ -813,6 +830,7 @@ lib/aethor/pipeline/runtime/platform_stack/runtime_probe.rb
 lib/aethor/pipeline/runtime/platform_stack/stack_lifecycle.rb
 lib/aethor/pipeline/runtime/port_conflicts.rb
 lib/aethor/pipeline/runtime/registry.rb
+lib/aethor/pipeline/runtime/render_inputs.rb
 lib/aethor/pipeline/runtime/render_plan.rb
 lib/aethor/pipeline/runtime/requests.rb
 lib/aethor/pipeline/runtime/result.rb
@@ -840,6 +858,11 @@ lib/aethor/presenters/local/stack_grid.rb
 lib/aethor/presenters/local/stack_layout.rb
 lib/aethor/presenters/local/stack_services.rb
 lib/aethor/presenters/local/stack_table.rb
+lib/aethor/presenters/local/status_frame.rb
+lib/aethor/presenters/local/status_problems.rb
+lib/aethor/presenters/local/status_row.rb
+lib/aethor/presenters/local/status_sections.rb
+lib/aethor/presenters/local/status_table.rb
 lib/aethor/presenters/report/README.md
 lib/aethor/presenters/report/steps.rb
 lib/aethor/support/README.md
@@ -922,6 +945,7 @@ lib/aethor/workspace/repositories/repository_installer.rb
 lib/aethor/workspace/skills/README.md
 lib/aethor/workspace/skills/skills_link.rb
 lib/aethor/workspace/skills/skills_source.rb
+lib/aethor/workspace/status_facts.rb
 modules/consul/module.yml
 modules/grafana/module.yml
 modules/jaeger/module.yml

@@ -104,6 +104,12 @@ RSpec.describe Aethor::Pipeline::Runtime::Engine do
       described_class.refresh_defaults(artifact_path: artifact)
       expect(artifact.read).to eq("services: {}\n")
     end
+
+    it "records beside it what it was rendered from" do
+      allow(runtime::RenderInputs).to receive(:record)
+      described_class.refresh_defaults(artifact_path: artifact)
+      expect(runtime::RenderInputs).to have_received(:record).with(artifact)
+    end
   end
 
   describe ".exec_request" do

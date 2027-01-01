@@ -1,0 +1,8 @@
+# frozen_string_literal: true
+
+en:
+  presenters:
+    local:
+      status_table:
+        host: "HOST"
+        workspace: "WORKSPACE"

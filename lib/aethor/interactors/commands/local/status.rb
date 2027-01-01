@@ -1,36 +1,33 @@
 # frozen_string_literal: true
 
 require_relative "../../base"
-require_relative "../../concerns/apps_portal_link"
 require_relative "../../concerns/discovery_gate"
 require_relative "../../steps/reconcile/inspect"
 require_relative "../../steps/stack/discover"
+require_relative "../../steps/stack/frame"
 require_relative "../../steps/stack/status"
-require_relative "../../steps/targets/summary"
 
 module Aethor
   module Interactors
     module Commands
       module Local
-        # Displays local runtime status (`aethor status`).
+        # Displays local runtime status (`aethor status`): the frame of the workspace ({Steps::Stack::Frame}), or the
+        # table of one service.
         #
         # With +-v+ and no application, also prints the reconcile target and
         # observed resources, and the discovery catalog when discovery is enabled.
         class Status < Base
-          include Interactors::Concerns::AppsPortalLink
-
           def call
-            Steps::Stack::Status.call!(context)
-            whole_stack unless context.service
+            return Steps::Stack::Status.call!(context) if context.service
+
+            whole_stack
           end
 
           private
 
-          # What only the status of the whole stack prints: the extensions' targets, the portal while the stack
-          # runs, and with +-v+ the observed resources and the discovery catalog.
+          # The frame, and with +-v+ the observed resources and the discovery catalog.
           def whole_stack
-            Steps::Targets::Summary.call!(context)
-            announce_apps_portal if Pipeline::Runtime::PlatformStack.running?
+            Steps::Stack::Frame.call!(context)
             return unless verbose?
 
             Steps::Reconcile::Inspect.call!(context)

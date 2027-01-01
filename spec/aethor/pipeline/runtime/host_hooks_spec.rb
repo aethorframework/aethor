@@ -14,6 +14,18 @@ RSpec.describe Aethor::Pipeline::Runtime::HostHooks do
     end
   end
 
+  describe "#config_hashes" do
+    it "cannot say the hashes of a Compose file, so drift is not checked" do
+      expect(runtime.config_hashes("/w/render/compose.yml")).to be_nil
+    end
+  end
+
+  describe "#config_hash_label" do
+    it "has no label for the hash of a container" do
+      expect(runtime.config_hash_label).to be_nil
+    end
+  end
+
   describe "#engine" do
     subject(:engine) { runtime.engine }
 

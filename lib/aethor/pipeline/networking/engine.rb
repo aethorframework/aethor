@@ -29,9 +29,10 @@ module Aethor
 
           # @param graph [Graph::Graph]
           # @param tls [TlsMode] +TlsMode::TRUST+ also installs the local CA of the TLS adapter
+          # @param hosts [Array<String>] the hosts the ingress routes ({IngressHosts}), which the certificate names
           # @return [Boolean]
-          def provision_tls(graph, tls: TlsMode::PROVISION)
-            policy = TlsPolicy.from_graph(graph)
+          def provision_tls(graph, tls: TlsMode::PROVISION, hosts: [])
+            policy = TlsPolicy.from_graph(graph, hosts:)
             return false unless policy
 
             TlsProvisioner.provision(policy, tls:)

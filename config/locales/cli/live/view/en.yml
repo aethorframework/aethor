@@ -1,0 +1,7 @@
+# frozen_string_literal: true
+
+en:
+  cli:
+    live:
+      view:
+        footer: "live · Ctrl+C · %{time}"

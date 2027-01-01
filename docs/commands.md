@@ -110,7 +110,7 @@ Renders the Compose stack and starts every service, then applies the reconcile p
 pending migrations and image roll-outs. With APP, starts only that service, without the plan. Without
 APP, inside a service checkout, that service is started instead of the whole stack. It starts only the
 services that have a clone: a service of `workspace.yml` that is not cloned is named in a warning at the
-end (`aethor init` clones it), then the URL of the apps portal. `aethor restart` ends with the portal URL too, and so does `aethor status` when the stack runs.
+end (`aethor init` clones it), then the URL of the apps portal. `aethor restart` ends with the portal URL too; `aethor status` shows it in its header.
 
 ### `aethor down [APP]` and `aethor restart [APP]`
 
@@ -124,8 +124,16 @@ exists, as `aethor doctor` reports.
 
 ### `aethor status [APP]`
 
-The running state, health, ports, uptime, runtime adapter and container ids of the stack, or of APP.
-The current directory is not used to infer APP. With `-v` and no APP it also prints the reconcile
+Without APP, one frame: a header with aethor's version, the workspace and its profile, and the addresses
+of the host and of the workspace's portal; then a table of what the host runs for every workspace (only
+when an extension adds it) and a table of the workspace, a led on each row, with every service of
+`workspace.yml` and of the stack (`Not created` for one with no container yet); then a line for each
+problem with the command that fixes it (`Run: aethor up`). A service built here shows `built` and the
+first 8 of its image id. In a terminal the frame follows the workspace: it is read again every 2 seconds
+and drawn in place, with `live · Ctrl+C · <time>` under it, until Ctrl+C, which leaves the last frame and
+exits 0; a resize draws it again at once. `--static`, a pipe or a file, or APP print it once, with the exit
+code as before. With APP, the table of that service alone. The current directory is not used
+to infer APP. With `-v` the tables show every column, and without APP it also prints the reconcile
 target, the observed state of each resource and the service catalog of the discovery module when
 discovery is on.
 
@@ -191,6 +199,13 @@ release, the active profile and its modules), this machine
 (host tools, the local HTTPS CA, `aethor.lock`), the containers (engine, images) and the services (the
 ones of `workspace.yml` that are not cloned, their clones, what `aethorify` and `aethor.yml` say). One line per part, the problems under it, then the next
 steps, each once. `-v` prints every check with its id.
+
+The containers part also says what is behind the render (a warning, the next step `aethor up`): the render
+itself, when one of what it is made from moved since (`workspace.yml`, the profile and the variants, an
+`aethor.yml`, `aethor.lock`, `host.yml`, or the version of aethor or of an extension), and each container
+whose configuration hash (`com.docker.compose.config-hash`) is not the one the render gives its service
+now. A runtime whose Compose cannot say the hashes (Podman's) is not checked. `aethor status` shows the
+same: a red led on the row of the container and a line under the tables.
 
 `--fix` also lists what aethor can repair on this machine (install the missing host tools, start the
 container engine, write `aethor.lock`, trust the local HTTPS CA, for which the OS may ask for a

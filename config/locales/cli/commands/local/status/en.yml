@@ -5,10 +5,13 @@ en:
         status:
           desc: Display runtime status
           long_desc: |-
-            Show the state, health, ports and uptime of every service and what extensions add, or
-            the detail of APP (exit 1 when an added one is not healthy). With -v, also the reconcile
-            target, each resource and the %{discovery} catalog.
+            Show what the host and the workspace run and how to fix each problem, live in a
+            terminal until Ctrl+C (--static prints it once), or the detail of APP. With -v, also
+            the reconcile target, each resource and the %{discovery} catalog.
           examples:
             - aethor status
             - aethor status cart
             - aethor status -v
+            - aethor status --static
+          options:
+            static: Print the status once instead of following it

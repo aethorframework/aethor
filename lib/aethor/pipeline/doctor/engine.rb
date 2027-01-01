@@ -24,6 +24,8 @@ require_relative "checks/lock"
 require_relative "checks/runtime"
 require_relative "checks/images"
 require_relative "checks/compose_artifact"
+require_relative "checks/container_drift"
+require_relative "checks/render_drift"
 require_relative "checks/renamed_stacks"
 require_relative "checks/detached_containers"
 require_relative "checks/busy_ports"
@@ -65,6 +67,8 @@ module Aethor
           Checks::Runtime,
           Checks::Images,
           Checks::ComposeArtifact,
+          Checks::RenderDrift,
+          Checks::ContainerDrift,
           Checks::RenamedStacks,
           Checks::DetachedContainers,
           Checks::BusyPorts,

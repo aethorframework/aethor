@@ -1,0 +1,7 @@
+# frozen_string_literal: true
+
+en:
+  presenters:
+    local:
+      stack_container:
+        built: "built %{id}"
