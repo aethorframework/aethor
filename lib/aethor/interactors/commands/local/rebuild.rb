@@ -3,6 +3,7 @@
 require "yaml"
 
 require_relative "../../base"
+require_relative "../../concerns/holds_workspace_lock"
 require_relative "../../concerns/spinner_heartbeat"
 require_relative "../../../pipeline/runtime/platform_stack"
 require_relative "../../../pipeline/networking/errors"
@@ -20,21 +21,25 @@ module Aethor
         # via context; a missing alias, unavailable runtime, stopped stack, or unknown
         # compose service all hard-fail.
         class Rebuild < ::Aethor::Interactors::Base
+          include Interactors::Concerns::HoldsWorkspaceLock
           include Interactors::Concerns::SpinnerHeartbeat
 
           SCOPE = "interactors.commands.local.rebuild"
           PROVISION_ACTIONS = %i[build up].freeze
 
           def call
+            check_rebuildable
+            holding_workspace(workspace_claims.start(service:)) { rebuild }
+          end
+
+          private
+
+          def check_rebuildable
             check_service
             check_available
             check_running
             check_compose_service
-
-            rebuild
           end
-
-          private
 
           def check_service
             return unless service.empty?

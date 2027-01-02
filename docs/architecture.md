@@ -239,8 +239,30 @@ These points let an extension work with the workspace without private names. The
 | Rendered Compose files, what they were rendered from (`render-inputs.json`) and TLS material (a certificate for the domain and each host the ingress routes, not `*.<domain>`) | `render/` in the product root |
 | The pack | `.aethor/` in the product root |
 | Cloned services | `<product root>/<name>` |
+| The locks of the verbs that write (`definition.lock`, `render.lock`, `node-<service>.lock`, `checkout-<service>.lock`, and each holder's record in `<file>.holders/`) | `.aethor/state/locks/` in the product root |
 
 Nothing is written inside the installed gem.
+
+## One write at a time
+
+`Pipeline::Runtime::WorkspaceLock` is what keeps two processes of aethor from writing one thing of a workspace at
+once. A lock is a `flock` on a file under `.aethor/state/locks/`, taken without waiting; the system lets it go when its
+process ends, so a killed verb leaves nothing. A lock has a level (definition, render, node, checkout) and a mode
+(shared, exclusive) (`WorkspaceLock::Claim`). `WorkspaceClaims` says what each verb needs, from the writes it does, and
+`Interactors::Concerns::HoldsWorkspaceLock` is what a step includes to write holding them, so an extension that calls a
+step without the CLI takes them too.
+
+- **One order, no waiting.** The locks of a verb are taken by level (definition, render, nodes, checkouts) and by name,
+  and the ones already taken are let go when one is refused. Two verbs never wait for each other, so they cannot
+  deadlock: the second fails at once and says which lock is busy and which verb holds it (the holders write a record of
+  their own, so a shared lock can name one of several).
+- **Nested verbs hold a lock once.** A verb that runs another in the same process asks again for what it needs, and
+  takes only what it does not hold. Asking for a lock exclusive when the process holds it shared raises
+  `WorkspaceLock::Upgrade`: converting a `flock` is not atomic, so the outer verb must ask for the stronger mode.
+- **The render is short.** A start or restart takes the render exclusive only while it renders, then asks again for
+  the nodes of the service and what it depends on, read from the render it just wrote.
+- **Compose accepts it.** Two Compose commands at once on different services of one project, and a render beside
+  Compose, were checked on Docker and on Podman (`podman-compose`) before the node lock was made per service.
 
 ## Packaging, checks and releases
 

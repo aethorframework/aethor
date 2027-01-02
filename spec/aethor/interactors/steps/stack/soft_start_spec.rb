@@ -88,4 +88,10 @@ RSpec.describe Aethor::Interactors::Steps::Stack::SoftStart do
       expect(result.stack_ready).to be_nil
     end
   end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { result } }
+    let(:writer) { stack }
+    let(:write) { :start }
+  end
 end

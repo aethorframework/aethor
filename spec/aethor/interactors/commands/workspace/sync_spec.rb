@@ -64,5 +64,54 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Sync do
       result
       expect(repositories::RemoveRepos).not_to have_received(:call!)
     end
+
+    context "when another verb holds the workspace lock" do
+      include_context "with a workspace without services"
+
+      before do
+        allow(Aethor::Pipeline::ProductRoot).to receive(:pack?).and_return(true)
+        holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(
+          pid: 4242,
+          command: "aethor up",
+          since: nil,
+          mode: nil,
+        )
+        allow(Aethor::Pipeline::Runtime::WorkspaceLock)
+          .to receive(:hold)
+          .and_raise(Aethor::Pipeline::Runtime::WorkspaceLock::Held.new(holder))
+        result
+      end
+
+      it "has asked its question already" do
+        expect(repositories::ConfirmFresh).to have_received(:call!)
+      end
+
+      it "purges nothing" do
+        expect(Aethor::Interactors::Steps::Stack::SoftPurge).not_to have_received(:call!)
+      end
+    end
+
+    it_behaves_like "a verb that holds the workspace lock" do
+      let(:act) { -> { result } }
+      let(:writer) { repositories::RemoveRepos }
+      let(:write) { :call! }
+    end
+  end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { result } }
+    let(:writer) { repositories::SyncRepos }
+    let(:write) { :call! }
+  end
+
+  context "with the clones of the workspace" do
+    it_behaves_like "a verb that takes the lock", level: :checkout, name: "cart", mode: :exclusive do
+      let(:act) { -> { result } }
+      let(:declared_services) { %w[cart] }
+    end
+
+    it_behaves_like "a verb that takes the lock", level: :definition, mode: :shared do
+      let(:act) { -> { result } }
+    end
   end
 end

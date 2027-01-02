@@ -53,4 +53,18 @@ RSpec.describe Aethor::Interactors::Commands::Local::Up do
       expect(apply).not_to have_received(:call!)
     end
   end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { described_class.call(service: nil) } }
+    let(:writer) { start }
+    let(:write) { :call! }
+  end
+
+  context "when starting one service" do
+    let(:act) { -> { described_class.call(service: "cart") } }
+
+    it_behaves_like "a verb that takes the lock", level: :node, name: "cart", mode: :exclusive
+    it_behaves_like "a verb that takes the lock", level: :definition, mode: :shared
+    it_behaves_like "a verb that takes the lock", level: :checkout, name: "cart", mode: :shared
+  end
 end

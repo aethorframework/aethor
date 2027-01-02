@@ -77,4 +77,10 @@ RSpec.describe Aethor::Interactors::Commands::Local::Restart do
       expect(run(nil).error).to eq(I18n.t("interactors.concerns.compose_artifact.unavailable", name: "docker"))
     end
   end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { run(nil) } }
+    let(:writer) { stack }
+    let(:write) { :restart }
+  end
 end

@@ -10,7 +10,8 @@ module Aethor
         module Concerns
           # Shared refresh → restart spinner staging for {Commands::Local::Restart}.
           #
-          # Including classes must expose +#service+ (nil when restarting the full stack).
+          # Including classes hold the workspace lock ({Interactors::Concerns::HoldsWorkspaceLock}) and must expose
+          # +#service+ (nil when restarting the full stack).
           # Never installs the TLS CA (restart is not a trust-consent path).
           module StagedStackRestart
             include Interactors::Concerns::SpinnerHeartbeat
@@ -23,9 +24,9 @@ module Aethor
             # @return [Symbol] +:restarted+, +:failed+, or other PlatformStack statuses
             def run_staged_restart(spinner)
               spinner.update(refreshing_message)
-              return :failed unless Pipeline::Runtime::PlatformStack.refresh == :refreshed
+              return :failed unless holding_render { Pipeline::Runtime::PlatformStack.refresh } == :refreshed
 
-              run_compose_restart(spinner)
+              holding_workspace(workspace_claims.start(service:)) { run_compose_restart(spinner) }
             end
 
             def run_compose_restart(spinner)

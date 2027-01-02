@@ -2,6 +2,7 @@
 
 require_relative "../../base"
 require_relative "../workspace/lock"
+require_relative "../../concerns/holds_workspace_lock"
 require_relative "../../../pipeline/pack/active_profile"
 require_relative "../../../pipeline/pack/errors"
 require_relative "../../../pipeline/pack/loader"
@@ -14,8 +15,11 @@ module Aethor
         # Persists a local pack profile selection under `.aethor/state/profile`.
         #
         # Consent when PROFILE is omitted lives in {Cli::Commands::Profile::Switch};
-        # this interactor requires a resolved +context.profile+.
+        # this interactor requires a resolved +context.profile+. Switching changes what the next render is made of, so
+        # it holds the workspace lock while it writes.
         class Switch < ::Aethor::Interactors::Base
+          include Interactors::Concerns::HoldsWorkspaceLock
+
           SCOPE = "interactors.steps.profile.switch"
 
           def call
@@ -35,10 +39,12 @@ module Aethor
           end
 
           def persist_profile(name)
-            root = Pipeline::ProductRoot.require_pack!
-            stage = Pipeline::Pack::Loader.load(root).local_configuration
-            announce_switch(Pipeline::Pack::ActiveProfile.switch!(root, name, configuration: stage))
-            Steps::Workspace::Lock.refresh(self)
+            holding_workspace(workspace_claims.definition) do
+              root = Pipeline::ProductRoot.require_pack!
+              stage = Pipeline::Pack::Loader.load(root).local_configuration
+              announce_switch(Pipeline::Pack::ActiveProfile.switch!(root, name, configuration: stage))
+              Steps::Workspace::Lock.refresh(self)
+            end
           end
 
           def announce_switch(selected)

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../base"
+require_relative "../../concerns/holds_workspace_lock"
 require_relative "../../steps/stack/concerns/lifecycle"
 require_relative "../../steps/stack/concerns/staged_stack_restart"
 require_relative "../../concerns/apps_portal_link"
@@ -16,6 +17,7 @@ module Aethor
         # Soft restart (+compose restart+, no recreate) after a compose refresh so
         # static Apps Portal assets pick up template / catalog changes.
         class Restart < ::Aethor::Interactors::Base
+          include Interactors::Concerns::HoldsWorkspaceLock
           include Interactors::Steps::Stack::Concerns::Lifecycle
           include Interactors::Steps::Stack::Concerns::StagedStackRestart
           include Interactors::Concerns::AppsPortalLink
@@ -27,7 +29,9 @@ module Aethor
           def call
             return fail_unavailable unless Pipeline::Runtime::PlatformStack.available?
 
-            spin(refreshing_message) { |spinner| restart_stack(spinner) }
+            holding_workspace(workspace_claims.start(service:)) do
+              spin(refreshing_message) { |spinner| restart_stack(spinner) }
+            end
             announce_apps_portal
           end
 

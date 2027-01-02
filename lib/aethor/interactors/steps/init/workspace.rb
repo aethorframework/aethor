@@ -38,6 +38,10 @@ module Aethor
 
           private
 
+          # The phase asks what the workspace lacks (the first remote, the profile) and seeds a pack that may not exist
+          # yet, so nothing waits for an answer with the lock held: {Steps::Profile::Persist} holds it.
+          def hold_workspace = yield
+
           def summary
             root = Pipeline::ProductRoot.current
             translate(

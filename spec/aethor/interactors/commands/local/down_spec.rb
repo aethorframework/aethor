@@ -131,4 +131,17 @@ RSpec.describe Aethor::Interactors::Commands::Local::Down do
       expect(stack).not_to have_received(:stop)
     end
   end
+
+  it_behaves_like "a verb that holds the workspace lock" do
+    let(:act) { -> { run } }
+    let(:writer) { stack }
+    let(:write) { :stop }
+  end
+
+  context "when it takes the locks of one service" do
+    let(:act) { -> { run("cart") } }
+
+    it_behaves_like "a verb that takes the lock", level: :node, name: "cart", mode: :exclusive
+    it_behaves_like "a verb that takes the lock", level: :definition, mode: :shared
+  end
 end

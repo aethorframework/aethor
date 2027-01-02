@@ -9,6 +9,47 @@ it and in the nearest of 256 colors otherwise. aethor asks the terminal for its 
 the deep shades on a light one; `AETHOR_THEME=dark` or `light` decides instead. `NO_COLOR` turns the colors
 and the logo off, and `AETHOR_LOGO=truecolor` draws the logo in 24-bit color.
 
+## When the workspace is busy
+
+Two processes of aethor do not write one thing of a workspace at once. A verb that writes takes a lock for each
+thing it writes, and a second verb that needs one of them fails at once, with exit 1, and says which one is busy and
+which verb holds it:
+
+```
+Another verb holds the node cart of this workspace: aethor down cart (pid 4242). Run this one when it ends.
+```
+
+The locks are by level: the **definition** (`workspace.yml`, the profiles, `aethor.lock`, the active profile), the
+**render** (what aethor generates from the definition), a **node** (the containers of one service) and a
+**checkout** (the clone of one service). A shared lock lets other shared ones in; an exclusive one lets nothing in. So
+verbs that do not write the same thing run together, and the others wait for each other by failing:
+
+| Verb | Takes |
+|---|---|
+| `up APP`, `restart APP`, `rebuild APP` | the definition and the clone of APP shared; the node of APP and of what it depends on |
+| `up`, `restart` (no APP) | the same for every service |
+| `down APP` | the definition shared and the node of APP alone (stopping a database does not stop what depends on it) |
+| `sync` | the definition shared; the clone of every service |
+| `sync --fresh` | the definition shared; the render, every node and every clone |
+| `add`, `remove` (a service) | the definition and the render; the node of the service and, with `--delete`, its clone |
+| `init`, `add REMOTE` | the whole workspace |
+| `profile NAME`, `doctor --fix` | the definition |
+
+What runs together, for a `cart` that depends on `postgres`: `sync` with `down postgres`; `up cart` with `down pay`. What
+does not: `up cart` with `down postgres` (starting `cart` takes `postgres`), and `profile NAME` with any verb that
+reads the definition, which is every verb of the table.
+
+- A verb takes the render only while it renders. After it, it asks again for the nodes the render may have added to
+  the dependencies of APP.
+- A question (`sync --fresh`, `remove --delete`, the consent of `init`) is asked before the verb takes its locks, so
+  a person who has not answered yet blocks nobody.
+- `status`, `logs`, `shell`, `exec`, `test`, `debug`, `plan`, `doctor`, `profile` with no name and `add --dry-run`
+  take none: they read what is there.
+- A process that ends, even one that is killed, lets its locks go. Nothing stale has to be cleaned. The lock files are
+  in `.aethor/state/locks/`.
+- There is no `--wait`: run the second verb again when the first ends. A process that runs `aethor` for the workspace
+  (a job of an extension) takes the same locks and gets the same message.
+
 ## Workspace
 
 ### `aethor init [REMOTE...]`

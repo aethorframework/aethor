@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../base"
+require_relative "../../concerns/holds_workspace_lock"
 require_relative "../../../pipeline/pack/active_profile"
 require_relative "../../../pipeline/pack/errors"
 require_relative "../../../pipeline/pack/loader"
@@ -14,8 +15,10 @@ module Aethor
         #
         # Used by +aethor init+ after the CLI resolves the profile; the This machine
         # phase then refreshes the lock. Unlike {Steps::Profile::Switch}, does not warn about
-        # workspace provisioning.
+        # workspace provisioning. It holds the workspace lock while it writes.
         class Persist < Base
+          include Interactors::Concerns::HoldsWorkspaceLock
+
           SCOPE = "interactors.steps.profile.persist"
 
           def call
@@ -35,9 +38,11 @@ module Aethor
           end
 
           def persist_profile(name)
-            root = Pipeline::ProductRoot.require_pack!
-            stage = Pipeline::Pack::Loader.load(root).local_configuration
-            announce_switch(Pipeline::Pack::ActiveProfile.switch!(root, name, configuration: stage))
+            holding_workspace(workspace_claims.definition) do
+              root = Pipeline::ProductRoot.require_pack!
+              stage = Pipeline::Pack::Loader.load(root).local_configuration
+              announce_switch(Pipeline::Pack::ActiveProfile.switch!(root, name, configuration: stage))
+            end
           end
 
           def announce_switch(selected)

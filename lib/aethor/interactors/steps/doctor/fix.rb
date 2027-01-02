@@ -4,6 +4,7 @@ require_relative "../../../pipeline/runtime/platform_stack"
 require_relative "../../../pipeline/doctor/repair"
 require_relative "../../../pipeline/product_root"
 require_relative "../workstation/fix"
+require_relative "../../concerns/holds_workspace_lock"
 require_relative "report"
 
 module Aethor
@@ -12,9 +13,11 @@ module Aethor
       module Doctor
         # `aethor doctor --fix`: the report, then the repairs it found for this machine
         # ({Pipeline::Doctor::Repair}), offered with one question; once applied, the report again, with
-        # only what is left to do. +--yes+ accepts without asking; without a terminal and without +--yes+
-        # it lists them and stops.
+        # only what is left to do. The repairs run holding the workspace lock, after the question. +--yes+
+        # accepts without asking; without a terminal and without +--yes+ it lists them and stops.
         class Fix < Report
+          include Interactors::Concerns::HoldsWorkspaceLock
+
           Repair = Pipeline::Doctor::Repair
 
           # The notes that close a fix that applied nothing.
@@ -75,10 +78,12 @@ module Aethor
 
           def repair(repairs)
             context.repairs = repairs
-            presenter.framed { Steps::Workstation::Fix.call!(context) }
+            presenter.framed { fix_machine }
             report = run_report
             close(report, report.next_steps)
           end
+
+          def fix_machine = holding_workspace(workspace_claims.definition) { Steps::Workstation::Fix.call!(context) }
 
           # @param steps [Array<Pipeline::Doctor::NextStep>] the next steps to list
           # @param notes [Array<Symbol, Array(Symbol, Hash)>] what to say before the summary

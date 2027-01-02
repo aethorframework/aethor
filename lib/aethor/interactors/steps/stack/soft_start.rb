@@ -5,6 +5,7 @@ require_relative "../../../pipeline/runtime/platform_stack"
 require_relative "../../concerns/tls_ca_install"
 require_relative "../../concerns/staged_stack_start"
 require_relative "../../concerns/engine_ensure"
+require_relative "../../concerns/holds_workspace_lock"
 require_relative "../../concerns/renamed_stack_retire"
 require_relative "../../../pipeline/graph/builder"
 require_relative "../../../pipeline/networking/schema"
@@ -32,6 +33,7 @@ module Aethor
           include Interactors::Concerns::StagedStackStart
           include Interactors::Concerns::EngineEnsure
           include Interactors::Concerns::RenamedStackRetire
+          include Interactors::Concerns::HoldsWorkspaceLock
 
           SCOPE = "interactors.steps.stack.soft_start"
 
@@ -49,7 +51,7 @@ module Aethor
 
           def call
             ensure_engine!
-            soft_start
+            holding_workspace(workspace_claims.everything) { soft_start }
           end
 
           private

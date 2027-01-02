@@ -9,6 +9,7 @@ require_relative "../../concerns/apps_portal_link"
 require_relative "../../concerns/renamed_stack_retire"
 require_relative "../../concerns/failure_reasons"
 require_relative "../../concerns/port_conflict_report"
+require_relative "../../concerns/holds_workspace_lock"
 require_relative "../../../pipeline/runtime/platform_stack"
 
 module Aethor
@@ -25,6 +26,7 @@ module Aethor
           include Interactors::Concerns::RenamedStackRetire
           include Interactors::Concerns::FailureReasons
           include Interactors::Concerns::PortConflictReport
+          include Interactors::Concerns::HoldsWorkspaceLock
 
           ACTION = :start
           SCOPE = "interactors.steps.stack.start"
@@ -34,11 +36,15 @@ module Aethor
             warn_untrusted_ca_if_needed
             return fail_unavailable unless Pipeline::Runtime::PlatformStack.available?
 
-            retire_renamed_stacks
-            spin_staged_start
+            holding_workspace(workspace_claims.start(service:)) { start_stack }
           end
 
           private
+
+          def start_stack
+            retire_renamed_stacks
+            spin_staged_start
+          end
 
           def spin_staged_start
             result = spin_start
