@@ -98,7 +98,7 @@ RSpec.describe Aethor::Pipeline::Runtime::WorkspaceClaims do
   describe "#change" do
     let(:summary) do
       [
-        [:definition, nil, :shared],
+        [:definition, nil, :exclusive],
         [:render, nil, :exclusive],
         [:node, "cart", :exclusive],
         [:checkout, "cart", :exclusive]

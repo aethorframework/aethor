@@ -1,5 +1,20 @@
 ## [Unreleased]
 
+## [0.21.0] - 2027-01-01
+
+### Added
+
+- Verbs that write a workspace do not run beside another that writes the same thing. A second verb that needs a lock
+  another holds fails at once, with exit 1, and names the lock and the verb: `Another verb holds the node cart of
+  this workspace: aethor down cart (pid 4242). Run this one when it ends.` The locks are by level (the definition, the
+  render, a node and a checkout, shared or exclusive), so `aethor sync` runs beside `aethor down postgres` and `aethor
+  up cart` beside `aethor down pay`, and `up cart` is refused beside `down postgres` because starting `cart` takes
+  `postgres`. `up`, `down`, `restart`, `rebuild`, `sync` (and `--fresh`), `add`, `remove`, `init`, `profile NAME` and
+  `doctor --fix` take them; `status`, `logs`, `plan`, `doctor`, `profile` with no name and `add --dry-run` take none.
+  A question (`sync --fresh`, `remove --delete`) is asked before the locks are taken, and a process that ends leaves
+  none behind. The lock files are in `.aethor/state/locks/` (`Pipeline::Runtime::WorkspaceLock`,
+  `Pipeline::Runtime::WorkspaceClaims`, and `Interactors::Concerns::HoldsWorkspaceLock` for a step that writes).
+
 ## [0.20.0] - 2026-12-31
 
 ### Changed
