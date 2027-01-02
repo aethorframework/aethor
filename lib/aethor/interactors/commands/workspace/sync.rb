@@ -42,12 +42,12 @@ module Aethor
 
           private
 
-          def pull = holding_workspace { call_steps(PULL) }
+          def pull = holding_workspace(workspace_claims.pull) { call_steps(PULL) }
 
           def replace
             context.prune_build_history = true
             Steps::Repositories::ConfirmFresh.call!(context)
-            holding_workspace { call_steps(REPLACE) }
+            holding_workspace(workspace_claims.fresh) { call_steps(REPLACE) }
           end
 
           def fresh?

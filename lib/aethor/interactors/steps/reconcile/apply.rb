@@ -22,7 +22,7 @@ module Aethor
           # @return [void]
           def call
             target = local_target!
-            holding_workspace { announce(target, TargetResources.apply(target)) }
+            holding_workspace(workspace_claims.start) { announce(target, TargetResources.apply(target)) }
           rescue Pipeline::Reconcile::Error => error
             context.fail!(error: error.message)
           end

@@ -1,8 +1,11 @@
 # frozen_string_literal: true
 
+require "aethor/interactors/concerns/holds_workspace_lock"
 require "aethor/interactors/concerns/staged_stack_start"
 
 RSpec.describe Aethor::Interactors::Concerns::StagedStackStart do
+  include_context "with a workspace without services"
+
   let(:spinner) { instance_double(AethorKit::Spinner::Session, update: nil) }
   let(:service) { "web" }
   let(:install_ca) { false }
@@ -10,6 +13,7 @@ RSpec.describe Aethor::Interactors::Concerns::StagedStackStart do
 
   let(:host_class) do
     Class.new do
+      include Aethor::Interactors::Concerns::HoldsWorkspaceLock
       include Aethor::Interactors::Concerns::StagedStackStart
 
       attr_reader :service, :lines

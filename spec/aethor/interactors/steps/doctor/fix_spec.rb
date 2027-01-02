@@ -102,7 +102,12 @@ RSpec.describe Aethor::Interactors::Steps::Doctor::Fix do
 
   context "when another verb holds the workspace lock" do
     before do
-      holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(pid: 4242, command: "aethor sync", since: nil)
+      holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(
+        pid: 4242,
+        command: "aethor sync",
+        since: nil,
+        mode: nil,
+      )
       allow(Aethor::Pipeline::Runtime::WorkspaceLock)
         .to receive(:hold)
         .and_raise(Aethor::Pipeline::Runtime::WorkspaceLock::Held.new(holder))

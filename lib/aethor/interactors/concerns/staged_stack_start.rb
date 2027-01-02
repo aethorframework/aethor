@@ -10,8 +10,8 @@ module Aethor
     module Concerns
       # Shared refresh → start spinner staging for Steps::Stack::Start / Steps::Stack::SoftStart.
       #
-      # Including classes must expose +#service+ (nil when starting the full stack)
-      # and +#install_ca?+, and call {#announce_skipped_services} after the spinner.
+      # Including classes hold the workspace lock ({HoldsWorkspaceLock}) and must expose +#service+ (nil when starting
+      # the full stack) and +#install_ca?+, and call {#announce_skipped_services} after the spinner.
       module StagedStackStart
         include SpinnerHeartbeat
 
@@ -25,10 +25,14 @@ module Aethor
         # @return [Symbol] +:started+, +:failed+, or other PlatformStack statuses
         def run_staged_start(spinner)
           spinner.update(refreshing_message)
-          return :failed unless Pipeline::Runtime::PlatformStack.refresh(plan: refresh_plan) == :refreshed
+          return :failed unless render == :refreshed
 
-          run_compose_start(spinner)
+          # The render may have changed what the service depends on: take the rest of it before Compose acts.
+          holding_workspace(workspace_claims.start(service:)) { run_compose_start(spinner) }
         end
+
+        # The render is written holding its lock, and only while it renders.
+        def render = holding_render { Pipeline::Runtime::PlatformStack.refresh(plan: refresh_plan) }
 
         def refresh_plan
           Pipeline::Runtime::RenderPlan.build(refresh: true, install_ca: install_ca?)

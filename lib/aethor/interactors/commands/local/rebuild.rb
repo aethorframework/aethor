@@ -29,7 +29,7 @@ module Aethor
 
           def call
             check_rebuildable
-            holding_workspace { rebuild }
+            holding_workspace(workspace_claims.start(service:)) { rebuild }
           end
 
           private

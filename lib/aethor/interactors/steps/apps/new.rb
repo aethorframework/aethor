@@ -28,7 +28,9 @@ module Aethor
 
           def call
             SCAFFOLD.call!(context)
-            holding_workspace { RECORD.each { |step| step.call!(context) } }
+            holding_workspace(workspace_claims.change(context.app_alias)) do
+              RECORD.each { |step| step.call!(context) }
+            end
           end
         end
       end

@@ -30,7 +30,14 @@ module Aethor
 
           def call
             PLAN.call!(context)
-            holding_workspace { REMOVE.each { |step| step.call!(context) } }
+            holding_workspace(claims) { REMOVE.each { |step| step.call!(context) } }
+          end
+
+          private
+
+          def claims
+            service = context.service
+            options[:delete] ? workspace_claims.change(service) : workspace_claims.change_without_clone(service)
           end
         end
       end

@@ -59,4 +59,12 @@ RSpec.describe Aethor::Interactors::Commands::Local::Up do
     let(:writer) { start }
     let(:write) { :call! }
   end
+
+  context "when starting one service" do
+    let(:act) { -> { described_class.call(service: "cart") } }
+
+    it_behaves_like "a verb that takes the lock", level: :node, name: "cart", mode: :exclusive
+    it_behaves_like "a verb that takes the lock", level: :definition, mode: :shared
+    it_behaves_like "a verb that takes the lock", level: :checkout, name: "cart", mode: :shared
+  end
 end

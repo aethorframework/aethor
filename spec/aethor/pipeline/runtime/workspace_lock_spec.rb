@@ -5,89 +5,86 @@ require "aethor/pipeline/runtime/workspace_lock"
 RSpec.describe Aethor::Pipeline::Runtime::WorkspaceLock do
   include TmpRoot
 
-  let(:path) { File.join(root, ".aethor", "state", "workspace.lock") }
+  let(:directory) { WorkspaceLockFiles.directory(root) }
+  let(:definition) { described_class::Claim.of(:definition, :shared) }
+  let(:node) { described_class::Claim.of(:node, :exclusive, "cart") }
+  let(:exclusive) { described_class::Claim.of(:definition, :exclusive) }
+
+  def hold(*claims, &) = described_class.hold(root, claims, command: "aethor up", &)
 
   describe ".hold" do
     it "runs the block" do
-      expect(described_class.hold(root, command: "aethor up") { :ran }).to eq(:ran)
+      expect(hold(definition) { :ran }).to eq(:ran)
     end
 
-    it "holds the lock while the block runs" do
-      expect(described_class.hold(root, command: "aethor up") { WorkspaceLockFiles.locked?(path) }).to be(true)
+    it "holds the locks while the block runs" do
+      expect(hold(definition, node) { WorkspaceLockFiles.locked?(directory, node) }).to be(true)
     end
 
-    it "records who holds it" do
-      recorded = described_class.hold(root, command: "aethor up") { JSON.parse(File.read(path)) }
-      expect(recorded).to include("pid" => Process.pid, "command" => "aethor up")
-    end
-
-    it "lets it go when the block ends" do
-      described_class.hold(root, command: "aethor up") { nil }
-      expect(WorkspaceLockFiles.locked?(path)).to be(false)
+    it "lets them go when the block ends" do
+      hold(definition, node) { nil }
+      expect(WorkspaceLockFiles.locked?(directory, node)).to be(false)
     end
 
     it "raises what the block raised" do
-      expect { described_class.hold(root, command: "aethor up") { raise "boom" } }.to raise_error("boom")
+      expect { hold(node) { raise "boom" } }.to raise_error("boom")
     end
 
-    it "lets it go when the block raises" do
-      described_class.hold(root, command: "aethor up") { raise "boom" }
-    rescue RuntimeError
-      expect(WorkspaceLockFiles.locked?(path)).to be(false)
+    it "holds a lock once for a verb that runs another in the same process" do
+      nested = hold(node) { hold(node, definition) { WorkspaceLockFiles.locked?(directory, node) } }
+      expect(nested).to be(true)
     end
 
-    it "lets it go for the next verb once a nested one ended" do
-      described_class.hold(root, command: "aethor up") { described_class.hold(root, command: "aethor restart") { nil } }
-      expect(WorkspaceLockFiles.locked?(path)).to be(false)
+    it "lets what only the nested verb took go when it ends" do
+      hold(node) { hold(definition) { nil } }
+      expect(WorkspaceLockFiles.locked?(directory, definition)).to be(false)
     end
 
-    it "holds it once for a verb that runs another in the same process" do
-      nested = described_class.hold(root, command: "aethor up") do
-        described_class.hold(root, command: "aethor restart") { :nested }
+    it "keeps what the outer verb holds when the nested one ends" do
+      held = hold(node) do
+        hold(node) { nil }
+        WorkspaceLockFiles.locked?(directory, node)
       end
-      expect(nested).to eq(:nested)
+      expect(held).to be(true)
     end
 
-    context "when another process holds it" do
-      it "refuses at once without running the block, naming the verb that holds it" do
-        WorkspaceLockFiles.held_elsewhere(path) do
-          expect { described_class.hold(root, command: "aethor up") { raise "the block ran" } }
-            .to raise_error(described_class::Held, /aethor down cart \(pid 4242\)/)
+    it "refuses a nested exclusive claim of a lock the outer verb holds shared" do
+      expect { hold(definition) { hold(described_class::Claim.of(:definition, :exclusive)) { nil } } }
+        .to raise_error(described_class::Upgrade)
+    end
+
+    context "when another process holds one of them" do
+      it "refuses at once without running the block, naming the lock and the verb that holds it" do
+        WorkspaceLockFiles.held_elsewhere(directory, node) do
+          expect { hold(node) { raise "the block ran" } }
+            .to raise_error(described_class::Held, /holds the node cart of this workspace: aethor down cart/)
         end
       end
 
-      it "says who holds it" do
-        WorkspaceLockFiles.held_elsewhere(path) do
-          expect { described_class.hold(root, command: "aethor up") { nil } }
-            .to raise_error(having_attributes(holder: having_attributes(pid: 4242, command: "aethor down cart")))
+      it "says who holds it and what was refused" do
+        WorkspaceLockFiles.held_elsewhere(directory, node) do
+          expect { hold(node) { nil } }
+            .to raise_error(having_attributes(claim: node, holder: having_attributes(command: "aethor down cart")))
+        end
+      end
+
+      it "runs a verb that needs another lock" do
+        WorkspaceLockFiles.held_elsewhere(directory, node) do
+          expect(hold(described_class::Claim.of(:node, :exclusive, "pay")) { :ran }).to eq(:ran)
         end
       end
     end
-  end
 
-  describe "#holder" do
-    subject(:lock) { described_class.new(root, command: "aethor up") }
+    context "when another process holds the same lock shared" do
+      it "lets a shared claim in" do
+        WorkspaceLockFiles.held_elsewhere(directory, definition) { expect(hold(definition) { :ran }).to eq(:ran) }
+      end
 
-    it "knows nobody for a lock file that says nothing readable" do
-      FileUtils.mkdir_p(File.dirname(path))
-      File.write(path, "")
-      expect(lock.holder).to have_attributes(pid: nil, command: nil, since: nil)
-    end
-
-    it "knows nobody when there is no lock file" do
-      expect(lock.holder.pid).to be_nil
-    end
-
-    it "knows nobody for a lock file that holds no fields" do
-      FileUtils.mkdir_p(File.dirname(path))
-      File.write(path, "42")
-      expect(lock.holder.command).to be_nil
-    end
-
-    it "leaves unknown what a lock file does not say" do
-      FileUtils.mkdir_p(File.dirname(path))
-      File.write(path, JSON.generate(pid: 7))
-      expect(lock.holder).to have_attributes(pid: 7, command: nil)
+      it "refuses an exclusive claim" do
+        WorkspaceLockFiles.held_elsewhere(directory, definition) do
+          expect { hold(exclusive) { nil } }.to raise_error(described_class::Held)
+        end
+      end
     end
   end
 
@@ -107,8 +104,8 @@ RSpec.describe Aethor::Pipeline::Runtime::WorkspaceLock do
 
   describe "::Held" do
     it "names an aethor it does not know" do
-      holder = described_class::Holder.new(pid: nil, command: nil, since: nil)
-      expect(described_class::Held.new(holder).message).to include("workspace: aethor (pid ?)")
+      expect(described_class::Held.new(described_class::Holder.unknown).message)
+        .to include("workspace: aethor (pid ?)")
     end
   end
 end

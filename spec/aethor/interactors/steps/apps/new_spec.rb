@@ -19,7 +19,12 @@ RSpec.describe Aethor::Interactors::Steps::Apps::New do
   context "when another verb holds the workspace lock" do
     before do
       allow(Aethor::Pipeline::ProductRoot).to receive(:pack?).and_return(true)
-      holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(pid: 4242, command: "aethor up", since: nil)
+      holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(
+        pid: 4242,
+        command: "aethor up",
+        since: nil,
+        mode: nil,
+      )
       allow(Aethor::Pipeline::Runtime::WorkspaceLock)
         .to receive(:hold)
         .and_raise(Aethor::Pipeline::Runtime::WorkspaceLock::Held.new(holder))

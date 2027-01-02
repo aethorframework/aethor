@@ -838,7 +838,16 @@ lib/aethor/pipeline/runtime/requests.rb
 lib/aethor/pipeline/runtime/result.rb
 lib/aethor/pipeline/runtime/schema.rb
 lib/aethor/pipeline/runtime/start_report.rb
+lib/aethor/pipeline/runtime/workspace_claims.rb
+lib/aethor/pipeline/runtime/workspace_claims/README.md
+lib/aethor/pipeline/runtime/workspace_claims/services.rb
 lib/aethor/pipeline/runtime/workspace_lock.rb
+lib/aethor/pipeline/runtime/workspace_lock/README.md
+lib/aethor/pipeline/runtime/workspace_lock/acquisition.rb
+lib/aethor/pipeline/runtime/workspace_lock/claim.rb
+lib/aethor/pipeline/runtime/workspace_lock/held_locks.rb
+lib/aethor/pipeline/runtime/workspace_lock/holder.rb
+lib/aethor/pipeline/runtime/workspace_lock/records.rb
 lib/aethor/presenters/README.md
 lib/aethor/presenters/doctor.rb
 lib/aethor/presenters/doctor/README.md

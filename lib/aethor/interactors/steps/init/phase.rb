@@ -35,7 +35,7 @@ module Aethor
 
           # The phase's writing part runs holding the workspace lock. A phase that asks a question first overrides this
           # and holds the lock in the step that writes.
-          def hold_workspace(&) = holding_workspace(&)
+          def hold_workspace(&) = holding_workspace(workspace_claims.everything, &)
 
           # A skipped optional step says nothing, even with -v: the step before it (the gate) says why.
           def skip_optional_step(_step); end

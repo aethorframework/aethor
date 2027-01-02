@@ -66,9 +66,16 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Sync do
     end
 
     context "when another verb holds the workspace lock" do
+      include_context "with a workspace without services"
+
       before do
         allow(Aethor::Pipeline::ProductRoot).to receive(:pack?).and_return(true)
-        holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(pid: 4242, command: "aethor up", since: nil)
+        holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(
+          pid: 4242,
+          command: "aethor up",
+          since: nil,
+          mode: nil,
+        )
         allow(Aethor::Pipeline::Runtime::WorkspaceLock)
           .to receive(:hold)
           .and_raise(Aethor::Pipeline::Runtime::WorkspaceLock::Held.new(holder))
@@ -95,5 +102,16 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Sync do
     let(:act) { -> { result } }
     let(:writer) { repositories::SyncRepos }
     let(:write) { :call! }
+  end
+
+  context "with the clones of the workspace" do
+    it_behaves_like "a verb that takes the lock", level: :checkout, name: "cart", mode: :exclusive do
+      let(:act) { -> { result } }
+      let(:declared_services) { %w[cart] }
+    end
+
+    it_behaves_like "a verb that takes the lock", level: :definition, mode: :shared do
+      let(:act) { -> { result } }
+    end
   end
 end

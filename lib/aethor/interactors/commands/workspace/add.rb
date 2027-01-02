@@ -22,7 +22,7 @@ module Aethor
           def call
             return Steps::Apps::New.call!(context) unless context.existing
 
-            holding_workspace do
+            holding_workspace(workspace_claims.everything) do
               Steps::Workspace::AppendRepository.call!(context)
               Init.call!(context)
             end

@@ -20,7 +20,7 @@ module Aethor
           STOP = Mode.new(action: ACTION, prefix: "", success: :stopped, failure: :failed)
           REMOVE = Mode.new(action: :remove, prefix: "remove_", success: :removed, failure: :remove_failed)
 
-          def call = holding_workspace { super }
+          def call = holding_workspace(workspace_claims.stop(service: context.service)) { super }
 
           private
 

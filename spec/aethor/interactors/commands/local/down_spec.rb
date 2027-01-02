@@ -137,4 +137,11 @@ RSpec.describe Aethor::Interactors::Commands::Local::Down do
     let(:writer) { stack }
     let(:write) { :stop }
   end
+
+  context "when it takes the locks of one service" do
+    let(:act) { -> { run("cart") } }
+
+    it_behaves_like "a verb that takes the lock", level: :node, name: "cart", mode: :exclusive
+    it_behaves_like "a verb that takes the lock", level: :definition, mode: :shared
+  end
 end

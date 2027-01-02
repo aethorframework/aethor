@@ -38,7 +38,7 @@ module Aethor
           end
 
           def persist_profile(name)
-            holding_workspace do
+            holding_workspace(workspace_claims.definition) do
               root = Pipeline::ProductRoot.require_pack!
               stage = Pipeline::Pack::Loader.load(root).local_configuration
               announce_switch(Pipeline::Pack::ActiveProfile.switch!(root, name, configuration: stage))

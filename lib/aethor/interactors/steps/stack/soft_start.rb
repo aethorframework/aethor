@@ -51,7 +51,7 @@ module Aethor
 
           def call
             ensure_engine!
-            holding_workspace { soft_start }
+            holding_workspace(workspace_claims.everything) { soft_start }
           end
 
           private

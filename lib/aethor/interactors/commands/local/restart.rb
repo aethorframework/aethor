@@ -29,7 +29,9 @@ module Aethor
           def call
             return fail_unavailable unless Pipeline::Runtime::PlatformStack.available?
 
-            holding_workspace { spin(refreshing_message) { |spinner| restart_stack(spinner) } }
+            holding_workspace(workspace_claims.start(service:)) do
+              spin(refreshing_message) { |spinner| restart_stack(spinner) }
+            end
             announce_apps_portal
           end
 

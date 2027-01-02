@@ -18,9 +18,10 @@ module Aethor
           include Interactors::Concerns::HoldsWorkspaceLock
 
           def call
-            holding_workspace do
+            service = context.service
+            holding_workspace(workspace_claims.start(service:)) do
               Steps::Stack::Start.call!(context)
-              Steps::Reconcile::Apply.call!(context) unless context.service
+              Steps::Reconcile::Apply.call!(context) unless service
             end
           end
         end

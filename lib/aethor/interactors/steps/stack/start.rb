@@ -36,7 +36,7 @@ module Aethor
             warn_untrusted_ca_if_needed
             return fail_unavailable unless Pipeline::Runtime::PlatformStack.available?
 
-            holding_workspace { start_stack }
+            holding_workspace(workspace_claims.start(service:)) { start_stack }
           end
 
           private

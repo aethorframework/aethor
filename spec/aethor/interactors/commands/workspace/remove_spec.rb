@@ -38,7 +38,12 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Remove do
   context "when another verb holds the workspace lock" do
     before do
       allow(Aethor::Pipeline::ProductRoot).to receive(:pack?).and_return(true)
-      holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(pid: 4242, command: "aethor sync", since: nil)
+      holder = Aethor::Pipeline::Runtime::WorkspaceLock::Holder.new(
+        pid: 4242,
+        command: "aethor sync",
+        since: nil,
+        mode: nil,
+      )
       allow(Aethor::Pipeline::Runtime::WorkspaceLock)
         .to receive(:hold)
         .and_raise(Aethor::Pipeline::Runtime::WorkspaceLock::Held.new(holder))
@@ -54,5 +59,12 @@ RSpec.describe Aethor::Interactors::Commands::Workspace::Remove do
     let(:act) { -> { described_class.call(name: "cart") } }
     let(:writer) { remove_service }
     let(:write) { :call! }
+  end
+
+  context "with --delete" do
+    let(:act) { -> { described_class.call(name: "cart", service: "cart", options: { delete: true }) } }
+
+    it_behaves_like "a verb that takes the lock", level: :checkout, name: "cart", mode: :exclusive
+    it_behaves_like "a verb that takes the lock", level: :definition, mode: :exclusive
   end
 end

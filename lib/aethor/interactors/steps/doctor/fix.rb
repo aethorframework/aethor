@@ -83,7 +83,7 @@ module Aethor
             close(report, report.next_steps)
           end
 
-          def fix_machine = holding_workspace { Steps::Workstation::Fix.call!(context) }
+          def fix_machine = holding_workspace(workspace_claims.definition) { Steps::Workstation::Fix.call!(context) }
 
           # @param steps [Array<Pipeline::Doctor::NextStep>] the next steps to list
           # @param notes [Array<Symbol, Array(Symbol, Hash)>] what to say before the summary
